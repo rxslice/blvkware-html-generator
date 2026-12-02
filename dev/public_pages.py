@@ -60,5 +60,8 @@ def publish(retired, output):
         page = re.sub(r'href="/assets/site-shell\.css(?:\?v=[a-f0-9]+)?"',
                       f'href="/assets/site-shell.css?v={css_version}"', shell(page, route))
         path.write_text(page)
+    lab_dir = output / "agent-readiness-lab"
+    lab_dir.mkdir(exist_ok=True)
+    shutil.copyfile(SOURCE / "agent-readiness-lab.html", lab_dir / "index.html")
     for path in (output / 'pricing/embedded.txt', output / 'samples/blvkware-sample-kit-follow-up-agent.zip'):
         path.unlink(missing_ok=True)

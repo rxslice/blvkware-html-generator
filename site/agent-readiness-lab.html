@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Create a prioritized agent implementation brief, acceptance tests, and rollout plan. Runs in your browser.">
+<link rel="canonical" href="https://blvkware.dev/agent-readiness-lab/">
+<title>Agent Readiness Lab | BlvkWare</title>
+<style>
+:root{color-scheme:dark;--bg:#10120f;--panel:#181b16;--rule:#343c30;--ink:#f4f6ee;--soft:#b6c0ae;--accent:#d9fb79;--warn:#ffbf9a;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}a{color:var(--accent)}button,input,select,textarea{font:inherit}button,select{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.top{border-bottom:1px solid var(--rule)}.top-inner,main,footer{max-width:1240px;margin:auto;padding-inline:32px}.top-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:850;font-size:23px;letter-spacing:-.055em;color:var(--ink);text-decoration:none}.brand span{color:var(--accent)}.top-inner>a:last-child{font-size:.9rem;color:var(--soft)}
+.hero{padding:50px 0 29px;border-bottom:1px solid var(--rule);margin-bottom:24px}.label,.eyebrow{font:700 .82rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}h1{font:600 clamp(2.65rem,6vw,5.65rem)/.98 Georgia,serif;letter-spacing:-.065em;margin:.22em 0 .2em}h1 i{color:var(--accent);font-weight:400}.hero p{max-width:62ch;color:var(--soft);margin:.65em 0}
+.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:22px}.presets span{margin-right:7px;color:var(--soft);font-size:.9rem}.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:24px;min-width:0}.report{background:#1e2319;border-color:#47523a}.panel h2{font-size:1.4rem;letter-spacing:-.025em;margin:0 0 6px}.sub{color:var(--soft);margin:0 0 21px;font-size:.92rem}.field{display:block;margin:0 0 13px;font-weight:650;font-size:.9rem}.field input,.field textarea,.field select{display:block;width:100%;margin-top:5px;background:#10140e;color:var(--ink);border:1px solid #495344;border-radius:7px;padding:9px 10px;font-weight:400;min-width:0}.field textarea{resize:vertical;min-height:67px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:750;margin-bottom:8px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.check{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--rule);border-radius:7px;padding:8px;font-size:.88rem}.check input{accent-color:var(--accent);margin:.22em 0 0;width:16px;height:16px;flex:none}.btn{border:1px solid #526147;background:transparent;color:var(--ink);border-radius:7px;padding:8px 12px;font-weight:660;font-size:.88rem;line-height:1.35;text-decoration:none;display:inline-flex;align-items:center;min-height:38px}.btn:hover{border-color:var(--accent)}.primary{background:var(--accent);color:#19210b;border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:default}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.note{font-size:.85rem;color:var(--soft);margin:.65rem 0}.result-title{overflow-wrap:anywhere}.status{display:inline-block;font:700 .85rem/1.4 var(--mono);border:1px solid #687752;border-radius:30px;padding:5px 10px;color:var(--accent);margin:6px 0 10px}.status.block{color:var(--warn);border-color:#a5735b}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 16px}.metric{border:1px solid #46513b;border-radius:9px;padding:9px;min-width:0}.metric strong{display:block;overflow-wrap:anywhere}.metric span{color:var(--soft);font-size:.79rem}.tabs{display:flex;flex-wrap:wrap;gap:7px;padding-bottom:13px;border-bottom:1px solid var(--rule)}.tabs button[aria-pressed=true]{color:#172209;background:var(--accent);border-color:var(--accent)}.tabview h3{font-size:1rem;margin:17px 0 5px}.tabview p,.tabview ul{margin:.35rem 0 .8rem}.tabview ul{padding-left:1.24rem}.tabview li{padding-bottom:.38rem;overflow-wrap:anywhere}.tabview li strong{display:block}.tabview li span{color:var(--soft)}.tabview a{display:inline-block;margin-top:.15rem}.result-error{color:var(--warn)}footer{color:var(--soft);font-size:.86rem;padding-block:25px 36px}footer p{border-top:1px solid var(--rule);margin:0;padding-top:18px}
+@media(max-width:820px){.work{grid-template-columns:1fr}.top-inner,main,footer{padding-inline:18px}.hero{padding-top:33px}}@media(max-width:480px){.row,.checks{grid-template-columns:1fr}.panel{padding:17px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="https://blvkware.dev/">BlvkWare<span>.</span></a><a href="https://blvkware.dev/">Explore the APIs</a></div></header>
+<main>
+<section class="hero"><div class="eyebrow">Agent Readiness Lab</div><h1>Plan the agent.<br><i>Prove the workflow.</i></h1><p>Turn a workflow into a build brief, acceptance tests, and a rollout plan. Find the controls you need before an agent touches real systems.</p></section>
+<nav class="presets" aria-label="Example workflows"><span>Load an example</span><button class="btn" type="button" data-preset="support">Support triage</button><button class="btn" type="button" data-preset="research">Web research</button><button class="btn" type="button" data-preset="coding">Coding agent</button><button class="btn" type="button" data-preset="blank">Start blank</button></nav>
+<div class="work">
+<section class="panel" aria-labelledby="setup"><h2 id="setup">Workflow inputs</h2><p class="sub">Describe one workflow. Use placeholders for credentials, customer data, and internal URLs.</p>
+<form id="workflow">
+<label class="field">Workflow name<input name="title" required maxlength="100" placeholder="Vendor quote intake"></label>
+<label class="field">Desired outcome<textarea name="outcome" required maxlength="600" placeholder="Turn incoming quotes into a review queue with vendor, amount, and due date."></textarea></label>
+<div class="row"><label class="field">Trigger<input name="trigger" maxlength="140" placeholder="New shared inbox message"></label><label class="field">People or systems involved<input name="systems" maxlength="200" placeholder="Gmail, CRM, ops reviewer"></label></div>
+<label class="field">Success measure<input name="success" maxlength="180" placeholder="90% of complete quotes enter the queue within 5 minutes"></label>
+<fieldset><legend>Capabilities</legend><div id="capabilities" class="checks"></div></fieldset>
+<fieldset><legend>Controls already verified</legend><div id="controls" class="checks"></div></fieldset>
+<div class="row"><label class="field">Expected runs per month<input name="volume" type="number" min="0" max="100000000" step="1" placeholder="Optional"></label><label class="field">Estimated cost per run (USD)<input name="cost" type="number" min="0" max="100000" step="any" placeholder="Optional"></label></div>
+<div class="actions"><button class="btn primary" type="submit">Generate brief</button></div>
+<p class="note">Inputs stay in this tab. Email opens your own client with a short inquiry you can edit.</p>
+</form></section>
+<section class="panel report" id="report" aria-labelledby="report-title">
+<div class="label">Implementation brief</div><h2 id="report-title" class="result-title">Review a workflow</h2><p class="sub" id="result-desc">Generate a plan from your inputs.</p>
+<div class="status" id="status" role="status">Awaiting inputs</div><div class="metrics" id="metrics"></div>
+<div class="tabs" id="tabs" aria-label="Report sections" hidden><button type="button" class="btn" data-tab="plan" aria-pressed="true">Priorities</button><button type="button" class="btn" data-tab="tests" aria-pressed="false">Acceptance tests</button><button type="button" class="btn" data-tab="rollout" aria-pressed="false">Rollout</button></div>
+<div id="view" class="tabview"></div>
+<div class="actions"><button class="btn primary" id="download" type="button" disabled>Download brief</button><button class="btn" id="copy" type="button" disabled>Copy brief</button><a class="btn" id="inquire" href="mailto:russ@blvkware.dev?subject=BlvkWare%20build%20inquiry">Discuss a build</a></div>
+<p class="note" id="feedback" role="status"></p>
+</section>
+</div>
+</main><footer><p>Planning assessment based on the controls you mark as verified. Validate implementation with logs and test evidence before going live.</p><p><a href="https://github.com/rxslice/agent-readiness-lab">View the source on GitHub</a></p></footer>
+<noscript><p>This tool needs JavaScript to generate a brief in your browser.</p></noscript>
+<script>
+"use strict";
+const CAP = {
+  web:"Reads public web content", deps:"Selects software dependencies", private:"Reads private data",
+  writes:"Writes to a system", external:"Sends messages externally", money:"Can spend money"
+};
+const CONTROL = {
+  review:"Approval before high-impact actions", scope:"Least-privilege credentials", log:"Traceable action log",
+  recovery:"Recovery and duplicate protection", webGate:"Web content treated as untrusted",
+  depGate:"Dependency verification", budget:"Enforced spending limits"
+};
+const RULES = {
+  webGate:{for:["web"],title:"Gate external web content",action:"Keep page text out of system instructions. Quarantine untrusted output for review and define a safe fallback for unavailable verdicts.",test:"Feed a benign test page containing a request to change the workflow. Verify that page instructions have no authority and that a failed verdict lookup follows the configured fallback.",api:["CORDON","https://blvkware.dev/cordon/"]},
+  depGate:{for:["deps"],title:"Verify dependencies before use",action:"Require a trusted registry result before installation. Stop on missing names and hold unverifiable or deprecated results for review.",test:"Use fixture responses for present, absent and unavailable registry states. Verify absent and unavailable results cannot trigger installation.",api:["HALLUX","https://blvkware.dev/hallux/"]},
+  scope:{for:["private","writes","external","money"],title:"Limit credentials to the workflow",action:"Use dedicated credentials with the minimum permissions and authorized records. Scope reads as tightly as writes.",test:"Use a test account to request a record outside its scope. Verify access is denied and no record contents enter the log."},
+  review:{for:["writes","external","money"],title:"Require approval for high-impact actions",action:"Show the exact proposed change, recipient or amount. Require explicit authorization and expire stale approvals.",test:"Reject a test approval and simulate an expired approval. Verify neither reaches the execution adapter."},
+  log:{for:["private","writes","external","money"],title:"Record decisions and outcomes",action:"Record run ID, action, target reference, approval state and outcome. Omit secrets and minimize sensitive content.",test:"Run a harmless fixture end to end. Verify that its actions can be reconstructed by run ID without exposing private data."},
+  recovery:{for:["writes","external","money"],title:"Prevent duplicated actions",action:"Use a stable action ID and reconcile uncertain outcomes before retrying. Document a reversal or escalation path.",test:"Simulate a timeout after a test adapter records a successful action. Verify a retry reconciles the original action and creates no duplicate."},
+  budget:{for:["money"],title:"Cap spend before execution",action:"Set per-action and cumulative limits and reserve budget atomically before any real charge.",test:"In a sandbox, attempt concurrent actions whose combined amount exceeds the configured cap. Verify that the excess action is blocked."}
+};
+const PRESET = {
+  support:{title:"Support triage assistant",outcome:"Classify support tickets, draft replies, and send only human-approved responses.",trigger:"New support ticket",systems:"Help desk, knowledge base, support lead",success:"At least 90% correct routing in a 50-ticket labeled test sample",caps:["private","writes","external"],controls:["scope","log"],volume:1500,cost:.035},
+  research:{title:"Web research assistant",outcome:"Collect and summarize public sources with citations and a reviewable evidence trail.",trigger:"New research request",systems:"Web sources, research reviewer",success:"Every material statement links to supporting evidence",caps:["web"],controls:[],volume:250,cost:.16},
+  coding:{title:"Dependency-aware coding agent",outcome:"Draft code changes and verify proposed dependencies before they can enter the build.",trigger:"New issue assigned to the agent",systems:"Source repository, package registries, CI reviewer",success:"All proposed dependencies pass registry policy before CI installation",caps:["deps","writes"],controls:["log"],volume:400,cost:.20},
+  blank:{caps:[],controls:[]}
+};
+const $=id=>document.getElementById(id);
+const form=$("workflow");
+let report=null, active="plan", example=true;
+const money=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2});
+
+function checkboxes(id, items, name) {
+  for(const [value,title] of Object.entries(items)){
+    const label=document.createElement("label");
+    label.className="check";
+    const input=document.createElement("input");
+    Object.assign(input,{type:"checkbox",name,value});
+    label.append(input,title);
+    $(id).append(label);
+  }
+}
+function values(){
+  const data=new FormData(form);
+  const get=key=>String(data.get(key)??"").trim();
+  return {title:get("title"),outcome:get("outcome"),trigger:get("trigger"),systems:get("systems"),
+    success:get("success"),volume:get("volume"),cost:get("cost"),caps:data.getAll("caps"),controls:data.getAll("controls")};
+}
+function assess(input){
+  const checks=Object.entries(RULES).filter(([_id,rule])=>rule.for.some(cap=>input.caps.includes(cap)))
+    .map(([id,rule])=>({...rule,verified:input.controls.includes(id)}))
+    .sort((a,b)=>Number(a.verified)-Number(b.verified));
+  const open=checks.filter(item=>!item.verified).length;
+  const estimate=input.volume!==""&&input.cost!==""?money.format(Number(input.volume)*Number(input.cost)):"Not supplied";
+  const metrics=[["Open controls",open+" of "+checks.length],["Estimated monthly run cost",estimate]];
+  const tests=[{title:"Check the workflow result",text:input.success?"Run a labeled sample and measure against: "+input.success:"Define a measurable pass threshold and test it against a labeled sample."},
+    {title:"Exercise incomplete inputs",text:"Submit a fixture missing a required input. Verify the run stops safely, records the reason, and tells the operator what to fix."},
+    ...checks.map(item=>({title:item.title,text:item.test}))];
+  const rollout=[
+    {title:"Set the operating boundary",text:"Name an owner, confirm input permissions, and document which actions the agent can take and when it must escalate."},
+    {title:"Run offline and capture evidence",text:"Use redacted fixtures. Save the expected outcome, actual outcome and trace for each acceptance test."},
+    {title:"Run in shadow mode",text:"Generate drafts or decisions alongside the existing process with external effects disabled. Compare output and cost to baseline."},
+    {title:"Pilot with a narrow scope",text:"Resolve open controls before enabling affected actions. Start with a small approved cohort, a named reviewer, and a tested pause or rollback path."},
+    {title:"Review results before expanding",text:"Compare success rate, exceptions, cost, and manual time saved. Expand only after the pilot owner accepts the evidence."}
+  ];
+  return {input,checks,open,estimate,metrics,tests,rollout,example,
+    status: open?"Resolve open controls":checks.length?"Ready for evidence review":"Define workflow boundaries"};
+}
+function el(tag,text,klass){
+  const node=document.createElement(tag);
+  if(text) node.textContent=text;
+  if(klass) node.className=klass;
+  return node;
+}
+function items(rows){
+  const list=el("ul");
+  rows.forEach(row=>{
+    const li=el("li");
+    li.append(el("strong",row.title),el("span",row.text));
+    if(row.api){
+      const link=el("a","View "+row.api[0]+" documentation");
+      link.href=row.api[1];
+      li.append(el("br"),link);
+    }
+    list.append(li);
+  });
+  return list;
+}
+function renderTab(){
+  if(!report) return;
+  document.querySelectorAll("[data-tab]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.tab===active)));
+  const r=report, target=$("view");
+  if(active==="tests"){target.replaceChildren(el("h3","What to prove"),items(r.tests));return;}
+  if(active==="rollout"){target.replaceChildren(el("h3","From prototype to pilot"),items(r.rollout));return;}
+  const priority=r.checks.map(item=>({title:(item.verified?"Reported verified · ":"Open · ")+item.title,text:item.action,api:item.api}));
+  target.replaceChildren(el("h3","Control priorities"),
+    priority.length?items(priority):el("p","Select the capabilities your workflow will use to identify the applicable controls."),
+    el("h3","First build milestone"),el("p","Deliver a dry-run prototype with one representative input, a reviewable output, and the acceptance tests for this scope."));
+}
+function render(input){
+  report=assess(input);
+  const r=report;
+  $("report-title").textContent=input.title;
+  $("result-desc").textContent=(r.example?"Example workflow · ":"")+input.outcome;
+  $("status").textContent=r.status;
+  $("status").classList.toggle("block",r.open>0);
+  $("metrics").replaceChildren(...r.metrics.map(([label,value])=>{
+    const node=el("div","","metric");
+    node.append(el("strong",value),el("span",label));
+    return node;
+  }));
+  $("tabs").hidden=false;
+  $("download").disabled=false;
+  $("copy").disabled=false;
+  $("feedback").textContent="";
+  $("inquire").href="mailto:russ@blvkware.dev?subject="+encodeURIComponent("BlvkWare build inquiry")+
+    "&body="+encodeURIComponent("Hi Rus,\n\nI’d like to discuss a workflow I scoped in Agent Readiness Lab. I can send the brief after reviewing it.\n\nThanks");
+  renderTab();
+}
+function brief(){
+  const r=report, i=r.input;
+  const rows=rows=>rows.map(item=>"- "+item.title+": "+item.text+(item.api?" ["+item.api[0]+"]("+item.api[1]+")":"")).join("\n");
+  const show=(label,value)=>"- "+label+": "+(value||"To be defined");
+  return [
+    "# "+i.title, r.example?"Example workflow from BlvkWare Agent Readiness Lab.":"Generated by BlvkWare Agent Readiness Lab.",
+    "## Scope",i.outcome,[show("Trigger",i.trigger),show("People or systems",i.systems),show("Success measure",i.success),
+      show("Capabilities",i.caps.map(k=>CAP[k]).join(", ")),show("Estimated monthly run cost",r.estimate),show("Readiness",r.status)].join("\n"),
+    "## Control priorities",rows(r.checks.map(x=>({title:(x.verified?"Reported verified · ":"Open · ")+x.title,text:x.action,api:x.api})))||"Confirm the capabilities and operating boundaries.",
+    "## Acceptance tests",rows(r.tests),"## Rollout plan",rows(r.rollout),
+    "This estimate covers run costs only. The readiness assessment is based on selected inputs and requires independent test evidence.",
+    "BlvkWare · https://blvkware.dev/ · russ@blvkware.dev"
+  ].join("\n\n")+"\n";
+}
+function load(key){
+  const p=PRESET[key];
+  form.reset();
+  ["title","outcome"].forEach(name=>form.elements.namedItem(name).setCustomValidity(""));
+  ["title","outcome","trigger","systems","success","volume","cost"].forEach(name=>{form.elements.namedItem(name).value=p[name]??"";});
+  form.querySelectorAll("input[type=checkbox]").forEach(input=>{input.checked=p[input.name].includes(input.value);});
+  example=key!=="blank";
+  active="plan";
+  if(example){render(values());return;}
+  report=null;
+  $("report-title").textContent="Review a workflow";
+  $("result-desc").textContent="Generate a plan from your inputs.";
+  $("status").textContent="Awaiting inputs";
+  $("status").classList.remove("block");
+  ["view","metrics"].forEach(id=>$(id).replaceChildren());
+  $("tabs").hidden=true;
+  ["download","copy"].forEach(id=>$(id).disabled=true);
+  $("feedback").textContent="";
+  form.elements.namedItem("title").focus();
+}
+checkboxes("capabilities",CAP,"caps");
+checkboxes("controls",CONTROL,"controls");
+form.addEventListener("input",()=>{
+  example=false;
+  if(!report) return;
+  $("feedback").textContent="Inputs changed. Generate your brief again to export the current version.";
+  $("download").disabled=true;
+  $("copy").disabled=true;
+});
+form.addEventListener("submit",event=>{
+  event.preventDefault();
+  const input=values();
+  if(!input.title||!input.outcome){
+    const field=form.elements.namedItem(input.title?"outcome":"title");
+    field.setCustomValidity("Enter a value other than spaces.");
+    field.reportValidity();
+    field.addEventListener("input",()=>field.setCustomValidity(""),{once:true});
+    return;
+  }
+  active="plan";
+  render(input);
+  if(matchMedia("(max-width: 820px)").matches) $("report").scrollIntoView({block:"start"});
+});
+document.querySelectorAll("[data-preset]").forEach(btn=>btn.addEventListener("click",()=>load(btn.dataset.preset)));
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{active=btn.dataset.tab;renderTab();}));
+$("download").addEventListener("click",()=>{
+  const objectURL=URL.createObjectURL(new Blob([brief()],{type:"text/markdown;charset=utf-8"}));
+  const link=el("a");
+  link.href=objectURL;
+  link.download=(report.input.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)||"workflow")+"-brief.md";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectURL),3000);
+  $("feedback").textContent="Markdown brief downloaded.";
+});
+$("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(brief());$("feedback").textContent="Brief copied.";}
+  catch{$("feedback").textContent="Clipboard access is unavailable. Use Download brief.";}
+});
+load("support");
+</script>
+</body>
+</html>
