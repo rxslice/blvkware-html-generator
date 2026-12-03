@@ -1,3 +1,5 @@
+// Copyright 2026 BlvkWare. Business Source License 1.1, including Additional Use Grant.
+// License: https://blvkware.dev/legal/bsl-1.1/
 // Dependency-free Node 22+/Workers client. No automatic paid retries.
 const encoder = new TextEncoder();
 const canonical = v => v === null || typeof v !== 'object' ? JSON.stringify(v)

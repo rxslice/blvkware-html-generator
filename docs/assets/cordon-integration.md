@@ -2,6 +2,8 @@
 
 Dependency-free ES module for Node 22+ and Cloudflare Workers. Copy `cordon.mjs` into your application. No npm release is claimed.
 
+License: [Business Source License 1.1 with BlvkWare's Additional Use Grant](https://blvkware.dev/legal/bsl-1.1/), as in the repository root. Commercial embedding and redistribution inquiries: russ@blvkware.dev.
+
 ```js
 import { createCordonClient, verifyReceipt } from './cordon.mjs';
 const client = createCordonClient({ apiKey: process.env.BLVKWARE_API_KEY });
