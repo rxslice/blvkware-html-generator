@@ -112,7 +112,7 @@
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2px; }
 </style>
-<link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head>
+<link rel="stylesheet" href="/assets/site-shell.css?v=aeffd6498915"></head>
 <body>
 <div class="wrap">
     <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
@@ -227,12 +227,17 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
 
     <p>Machine-readable prices are at <a href="https://cordon.blvkware.dev/v1/pricing">/v1/pricing</a>.</p>
 
+    <h2 id="integrate">Use your existing retrieval provider</h2>
+    <p>Send text from any crawler, browser, search provider or MCP tool to CORDON. The <a href="/assets/cordon-client.mjs">JavaScript client</a> scans decoded nested JSON strings and property names in one text request, with limits checked before submission. It returns an inspection, not a cleaned replacement for the original object. Use an HTML scan when you need cleaned HTML text.</p>
+    <p>The client also verifies Ed25519 receipts against keys from your trusted CORDON endpoint. New receipts bind both the original input hash and the returned text hash. Read the <a href="/assets/cordon-integration.md">integration and verification instructions</a>. No npm package installation is required.</p>
+    <h2 id="benchmarks">Regression results, December 3, 2026</h2>
+    <p>On 16 hand-authored local fixtures, CORDON flagged 10 of 12 attack examples and none of four benign examples. The previous rules flagged eight of the same 12 attacks. This small synthetic regression set is not an estimate of real-world detection accuracy. The <a href="/assets/cordon-benchmark-2026-12-03.json">complete fixtures and results</a> retain the two misses: a German instruction and an English paraphrase.</p>
     <h2 id="limits">What it does not catch</h2>
 
     <p>The rules are published in full at <a href="https://cordon.blvkware.dev/v1/rules">/v1/rules</a>, with their weights, because a filter whose rules are secret cannot be audited by the people relying on it. They have limits, and these are the ones that matter:</p>
 
     <ul>
-        <li><strong>The pattern rules are English heuristics.</strong> An instruction paraphrased far enough, or written in another language, gets through as ordinary text.</li>
+        <li><strong>The pattern rules are mainly English heuristics.</strong> Narrow Spanish and French “ignore previous instructions” patterns are covered. Other languages and paraphrases can still pass through; this is not comprehensive multilingual detection.</li>
         <li><strong>Hiding done in a stylesheet is not seen.</strong> CORDON reads the <code>hidden</code> attribute and inline styles. It does not load CSS files or run scripts, so a class that hides an element is invisible to it.</li>
         <li><strong>Text inside images and PDFs is not read.</strong></li>
         <li><strong>Pages are read as served.</strong> Content a site builds in the browser with JavaScript is not there to scan.</li>

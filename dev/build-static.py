@@ -1546,10 +1546,14 @@ def build_public_pricing():
     dest = Path(OUT_DIR)
     for name in ("catalog.css", "policy.css"):
         shutil.copyfile(source / name, dest / "assets" / name)
+    for name in ("cordon-client.mjs", "cordon-integration.md", "cordon-benchmark-2026-12-03.json"):
+        shutil.copyfile(source / name, dest / "assets" / name)
     catalog_path = dest / ".well-known" / "ai-catalog.json"
     catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
     entries = {e["id"]: e for e in catalog_data["entries"]}
     entries["cordon"]["pricing"].update(CORDON_CATALOG[0]["pricing"])
+    entries["cordon"]["integration"] = {"javascript": "https://blvkware.dev/assets/cordon-client.mjs", "documentation": "https://blvkware.dev/assets/cordon-integration.md", "structuredResults": "Client extracts decoded JSON values and keys for a text inspection; it does not sanitize the original object."}
+    entries["hallux"]["commercialInquiry"] = "https://blvkware.dev/hallux/#commercial"
     pricing = entries["hallux"]["pricing"]
     pricing.pop("proposedPlans", None)
     pricing["note"] = "Free single lookups and prepaid credits are available."

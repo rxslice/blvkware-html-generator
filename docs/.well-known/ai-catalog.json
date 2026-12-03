@@ -128,7 +128,8 @@
         "is this pypi package a hallucination",
         "check if a dependency name is slopsquatted",
         "verify a DOI before citing it"
-      ]
+      ],
+      "commercialInquiry": "https://blvkware.dev/hallux/#commercial"
     },
     {
       "id": "hallux-mcp",
@@ -199,7 +200,12 @@
         "read this web page safely",
         "strip prompt injection from html",
         "fetch a url without hidden instructions"
-      ]
+      ],
+      "integration": {
+        "javascript": "https://blvkware.dev/assets/cordon-client.mjs",
+        "documentation": "https://blvkware.dev/assets/cordon-integration.md",
+        "structuredResults": "Client extracts decoded JSON values and keys for a text inspection; it does not sanitize the original object."
+      }
     },
     {
       "id": "cordon-mcp",
@@ -256,5 +262,5 @@
     "privacy": "https://blvkware.dev/privacy/",
     "refunds": "https://blvkware.dev/refund/"
   },
-  "updated": "2026-11-21T00:00:00Z"
+  "updated": "2026-12-03T00:00:00Z"
 }
