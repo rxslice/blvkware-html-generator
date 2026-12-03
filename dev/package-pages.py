@@ -34,7 +34,7 @@ def package(root, target):
                 rb"\{\{HALLUX_[A-Z0-9_]+\}\}", path.read_bytes()):
             raise ValueError(f"Unresolved HALLUX token: {relative}")
         files.append(relative)
-    missing = sorted(set(REQUIRED) - {str(p) for p in files})
+    missing = sorted(set(REQUIRED) - {p.as_posix() for p in files})
     if missing:
         raise ValueError("Missing release files: " + ", ".join(missing))
     if (root / "CNAME").read_text().strip() != "blvkware.dev":

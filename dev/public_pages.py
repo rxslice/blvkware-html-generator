@@ -45,12 +45,12 @@ def publish(retired, output):
     for route in (*retired, 'hire'):
         path = output / route / 'index.html'
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text((SOURCE / 'retired.html').read_text())
+        path.write_text((SOURCE / 'retired.html').read_text(encoding='utf-8'), encoding='utf-8')
     for slug, source in (("hallux/checkout", "hallux-checkout.html"), ("docs/payment", "payment-public.html")):
         shutil.copyfile(SOURCE / source, output / slug / "index.html")
     for path in output.rglob('*.html'):
-        page = path.read_text()
-        route = '/' + str(path.parent.relative_to(output)).strip('.') + '/'
+        page = path.read_text(encoding='utf-8')
+        route = '/' + path.parent.relative_to(output).as_posix().strip('.') + '/'
         if 'http-equiv="refresh"' in page[:1500].lower():
             continue
         if route == '/docs/hallux-spec/':
@@ -59,7 +59,7 @@ def publish(retired, output):
                           '<a href="/pricing/#credits">Compare credit packs</a>.</p><h3>Settlement</h3>', page, flags=re.S)
         page = re.sub(r'href="/assets/site-shell\.css(?:\?v=[a-f0-9]+)?"',
                       f'href="/assets/site-shell.css?v={css_version}"', shell(page, route))
-        path.write_text(page)
+        path.write_text(page, encoding='utf-8')
     lab_dir = output / "agent-readiness-lab"
     lab_dir.mkdir(exist_ok=True)
     shutil.copyfile(SOURCE / "agent-readiness-lab.html", lab_dir / "index.html")
