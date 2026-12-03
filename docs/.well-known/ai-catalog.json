@@ -227,34 +227,23 @@
   "collections": [],
   "roadmap": [
     {
+      "id": "toll",
+      "name": "Toll",
+      "summary": "Meter MCP calls, enforce spending budgets, and invoice for usage.",
+      "status": "in-development"
+    },
+    {
       "id": "watchpin",
       "name": "Watchpin",
       "summary": "Pin MCP tool definitions and detect drift after approval.",
       "status": "in-development"
     },
     {
-      "id": "beacon",
-      "name": "Beacon",
-      "summary": "Check remote MCP availability, latency and version.",
-      "status": "planned"
-    },
-    {
-      "id": "burnlist",
-      "name": "Burnlist",
-      "summary": "Look up published credential revocations by fingerprint.",
-      "status": "planned"
-    },
-    {
       "id": "toolhug",
       "name": "ToolHug",
-      "summary": "Load compact manifests and retrieve full tool definitions on demand.",
-      "status": "planned"
-    },
-    {
-      "id": "flight-recorder",
-      "name": "Flight Recorder",
-      "summary": "Verify and export shared hash-chained agent action logs.",
-      "status": "planned"
+      "summary": "Load compact tool manifests through the SDK.",
+      "status": "planned",
+      "delivery": "sdk-only"
     }
   ],
   "policy": {

@@ -1192,7 +1192,7 @@ def build_not_found_page():
     style = shell[shell.index("<style>"):shell.index("</style>") + len("</style>")]
     links = (
         ("/#catalog", "API catalog", "Explore HALLUX and CORDON."),
-        ("/#roadmap", "Roadmap", "See the five planned infrastructure projects."),
+        ("/#roadmap", "Roadmap", "See current product priorities and work in development."),
         ("/pricing/", "API pricing", "Compare HALLUX and CORDON usage rates."),
     )
     cards = "".join('<li class="guide"><a href="%s"><span class="g-title">%s</span>'
@@ -1559,14 +1559,12 @@ def build_public_pricing():
         "pricing": "https://blvkware.dev/pricing/",
     })
     catalog_data["roadmap"] = [
-        {"id": slug, "name": name, "summary": summary, "status": "in-development" if slug == "watchpin" else "planned"}
-        for slug, name, summary in (
-            ("watchpin", "Watchpin", "Pin MCP tool definitions and detect drift after approval."),
-            ("beacon", "Beacon", "Check remote MCP availability, latency and version."),
-            ("burnlist", "Burnlist", "Look up published credential revocations by fingerprint."),
-            ("toolhug", "ToolHug", "Load compact manifests and retrieve full tool definitions on demand."),
-            ("flight-recorder", "Flight Recorder", "Verify and export shared hash-chained agent action logs."),
-        )
+        {"id": "toll", "name": "Toll", "summary": "Meter MCP calls, enforce spending budgets, and invoice for usage.",
+         "status": "in-development"},
+        {"id": "watchpin", "name": "Watchpin", "summary": "Pin MCP tool definitions and detect drift after approval.",
+         "status": "in-development"},
+        {"id": "toolhug", "name": "ToolHug", "summary": "Load compact tool manifests through the SDK.",
+         "status": "planned", "delivery": "sdk-only"},
     ]
     catalog_data["policy"].update({
         "licensing": "https://blvkware.dev/legal/",

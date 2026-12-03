@@ -1,6 +1,12 @@
 # BlvkWare developer infrastructure
 
-[BlvkWare.dev](https://blvkware.dev/) publishes HALLUX and CORDON, open-source developer tools, and the Cloudflare infrastructure roadmap. The upcoming projects are Watchpin, Beacon, Burnlist, ToolHug and Flight Recorder.
+[BlvkWare.dev](https://blvkware.dev/) publishes developer infrastructure for agents. The [public roadmap](https://blvkware.dev/#roadmap) lists these priorities in order:
+
+1. **CORDON** (live): inspect web content before an agent uses it.
+2. **HALLUX** (live): verify package names and other identifiers against their registries.
+3. **Toll** (in development): per-call MCP metering, budgets, and invoicing.
+
+Watchpin remains in development for MCP tool-definition drift. ToolHug is planned as an SDK feature, not a standalone API.
 
 Run `python dev/build-static.py --catalog-site` from a full clone to regenerate the public storefront using the committed API release artifacts. GitHub Pages serves `docs/`. The full release build also regenerates API documentation using the HALLUX sibling repository. The legacy configurator supports existing licence holders.
 
@@ -116,7 +122,7 @@ Worth stating plainly, since the point of publishing these is that you can check
 
 ---
 
-## Roadmap
+## Archived Lab roadmap notes
 
 - Screenshots and a recorded walkthrough in this README
 - Per-tool documentation pages with worked examples

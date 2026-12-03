@@ -8,7 +8,8 @@ Verification APIs and developer infrastructure for agents using HTTP and MCP.
 - Payment: https://blvkware.dev/docs/payment/
 - Open-source package gate: https://blvkware.dev/pkgguard/
 - Model benchmark: https://github.com/rxslice/slopbench
-- Planned on Cloudflare Workers: Watchpin (tool-definition drift), Beacon (MCP health), Burnlist (credential revocation), ToolHug (compact manifests), Flight Recorder (shared audit log). These projects have no released endpoints. https://blvkware.dev/#roadmap
+- Product priorities, in order: CORDON (live), HALLUX (live), Toll (per-call MCP metering, budgets, and invoicing; in development). https://blvkware.dev/#roadmap
+- Watchpin (tool-definition drift) is in development. ToolHug (compact tool manifests) is planned as an SDK feature, not a standalone API.
 - Contact: russ@blvkware.dev
 - Human pricing: https://blvkware.dev/pricing/
 - Authoritative rates: https://api.blvkware.dev/hallux/v1/pricing and https://cordon.blvkware.dev/v1/pricing
