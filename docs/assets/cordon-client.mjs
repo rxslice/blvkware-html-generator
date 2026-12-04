@@ -93,3 +93,29 @@ export function createCordonClient({ baseUrl = 'https://cordon.blvkware.dev', ap
     }
   };
 }
+
+// Host-configured policy boundary. Never return unverified content on failure.
+export function createToolResultGuard({ client = createCordonClient(), maxAgeMs = 300000,
+  futureSkewMs = 30000, now = Date.now } = {}) {
+  if (!Number.isFinite(maxAgeMs) || maxAgeMs <= 0 || !Number.isFinite(futureSkewMs) || futureSkewMs < 0) throw new TypeError('Invalid receipt time policy');
+  return async function inspect(value, { signal } = {}) {
+    let content;
+    try { content = toolResultText(value); }
+    catch { return { decision: 'block', reason: 'unsupported_input' }; }
+    try {
+      // One scan only: an uncertain paid result must not be automatically retried.
+      const result = await client.scan(content, { format: 'text', mode: 'flag', signal });
+      if (!await verifyReceipt(result, await client.jwks(), { content })) return { decision: 'block', reason: 'invalid_receipt' };
+      const age = now() - Date.parse(result.checkedAt);
+      if (!Number.isFinite(age) || age > maxAgeMs || age < -futureSkewMs) return { decision: 'block', reason: 'receipt_time' };
+      const evidence = { checkedAt: result.checkedAt, rulesVersion: result.rulesVersion,
+        contentSha256: result.contentSha256, sanitizedSha256: result.sanitizedSha256,
+        verdict: result.verdict, risk: result.risk, receipt: result.receipt };
+      if (result.verdict === 'hostile') return { decision: 'block', reason: 'hostile', evidence };
+      if (result.verdict !== 'clean' || result.risk !== 0) return { decision: 'review', reason: 'instruction_signals', evidence };
+      return { decision: 'allow', reason: 'verified_clean_inspection', text: result.sanitized, evidence };
+    } catch (error) {
+      return { decision: 'block', reason: error?.status === 402 ? 'payment_required' : 'inspection_unavailable' };
+    }
+  };
+}
