@@ -1546,7 +1546,7 @@ def build_public_pricing():
     dest = Path(OUT_DIR)
     for name in ("catalog.css", "policy.css"):
         shutil.copyfile(source / name, dest / "assets" / name)
-    for name in ("cordon-client.mjs", "cordon-integration.md", "cordon-benchmark-2026-12-03.json"):
+    for name in ("cordon-client.mjs", "cordon-integration.md", "cordon-benchmark-2026-12-03.json", "cordon-langchain-pilot.zip"):
         shutil.copyfile(source / name, dest / "assets" / name)
     catalog_path = dest / ".well-known" / "ai-catalog.json"
     catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
@@ -1577,6 +1577,28 @@ def build_public_pricing():
         "refunds": "https://blvkware.dev/refund/",
     })
     catalog_data["updated"] = max(catalog_data["updated"], "2026-11-21T00:00:00Z")
+    # Content-addressed downloads avoid stale CDN copies across releases.
+    import hashlib
+    versioned = {}
+    for name in ("cordon-langchain-pilot.zip", "cordon-client.mjs", "cordon-integration.md"):
+        payload = (source / name).read_bytes()
+        if name.endswith(".md"):
+            for old, new in versioned.items():
+                payload = payload.replace(("/assets/" + old).encode(), ("/assets/" + new).encode())
+        asset = Path(name)
+        versioned[name] = asset.stem + "-" + hashlib.sha256(payload).hexdigest()[:12] + asset.suffix
+        (dest / "assets" / versioned[name]).write_bytes(payload)
+    integration = entries["cordon"]["integration"]
+    integration["langchain"] = {"download": "https://blvkware.dev/assets/cordon-langchain-pilot.zip", "testedVersion": "1.6.10", "status": "tested-local-integration", "externalAdoptionVerified": False}
+    for page_path in dest.rglob("*.html"):
+        page_text = page_path.read_text(encoding="utf-8")
+        for old, new in versioned.items():
+            page_text = page_text.replace("/assets/" + old, "/assets/" + new)
+        page_path.write_text(page_text, encoding="utf-8")
+    catalog_text = json.dumps(catalog_data)
+    for old, new in versioned.items():
+        catalog_text = catalog_text.replace("/assets/" + old, "/assets/" + new)
+    catalog_data = json.loads(catalog_text)
     catalog_path.write_text(json.dumps(catalog_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     hallux = entries["hallux"]["pricing"]
     rate = Decimal(hallux["amount"])

@@ -48,3 +48,7 @@ Fetch keys only from your configured trusted CORDON origin or pin an independent
 MCP hosts can use `https://cordon.blvkware.dev/mcp` with `cordon_scan_tool_result`, passing `{result: toolResult}` directly. REST clients can POST the same body to `/v1/scan-tool-result`. Both use exactly the published `toolResultText` representation and text pricing, with 400,000-character, 10,000-node, and depth-32 limits checked before billing. The receipt authenticates that inspected text, not JSON structure or the original provider. The returned `sanitized` field is text, not a cleaned object. For strings/HTML use `cordon_scan`; for URL retrieval use `cordon_read`.
 
 Repeated calls consume quota/credits even for identical input. The MCP tools advertise `idempotentHint: false`; reconcile ambiguous paid outcomes before retrying.
+
+## LangChain adapter
+
+[Download the tested LangChain 1.6.10 adapter](/assets/cordon-langchain-pilot.zip). The archive includes the client, adapter, locked dependencies, tests and license. Extract it, run `npm ci --ignore-scripts` and `npm test` inside `sdk/langchain`, then follow its README. A complete local createAgent tool loop is tested with a model fixture; no external platform adoption or paid inference is implied. Text-only ToolMessages are supported. Commands, images and other modalities are withheld.
