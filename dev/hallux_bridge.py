@@ -1418,6 +1418,11 @@ def _methodology_page(source, ledger, panel=None):
         "address every <code>/v1/stats</code> response links to.</p>"
         + markdown_to_html(_spec_section(source, "6.", 2))
         + _panel_section(panel)
+        + "<h2>Dated transition evidence</h2>"
+        "<p>The production Worker retains absence-to-found observations separately from its lookup cache. "
+        "<code>durableValidatedRegistrationTransitions</code> counts distinct identifiers with recorded absence and a registry publication timestamp after first observation but no later than the found observation. "
+        "It starts with the December 3, 2026 release; there is no inferred historical backfill. Missing, earlier, or future publication dates do not qualify. "
+        "The older <code>validatedRegistrationTransitions</code> remains cache-dependent. Counts overlap: do not sum them. Neither count proves malicious intent.</p>"
         + "<h2>The thresholds in force</h2>"
         "<p>Generated from the constants the ledger runs on, so this table "
         "cannot describe a rule the service does not apply.</p>"

@@ -5,7 +5,7 @@
   "serverInfo": {
     "name": "hallux",
     "title": "HALLUX by BlvkWare",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "description": "Checks that a package, container image, repository or DOI an agent recalled actually exists before it installs, imports or cites it. Flags phantoms (names models invent) and squats (phantoms someone has since registered).",
   "iconUrl": "https://blvkware.dev/assets/logo-192.png",
