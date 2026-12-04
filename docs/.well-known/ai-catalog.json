@@ -202,11 +202,17 @@
         "fetch a url without hidden instructions"
       ],
       "integration": {
-        "javascript": "https://blvkware.dev/assets/cordon-client.mjs",
-        "documentation": "https://blvkware.dev/assets/cordon-integration.md",
+        "javascript": "https://blvkware.dev/assets/cordon-client-6e513aab4779.mjs",
+        "documentation": "https://blvkware.dev/assets/cordon-integration-bc3a75d1900e.md",
         "structuredResults": "Decoded JSON keys and values are inspected as text; the original object is not sanitized.",
         "structuredMcpTool": "cordon_scan_tool_result",
-        "structuredRest": "https://cordon.blvkware.dev/v1/scan-tool-result"
+        "structuredRest": "https://cordon.blvkware.dev/v1/scan-tool-result",
+        "langchain": {
+          "download": "https://blvkware.dev/assets/cordon-langchain-pilot-46b4d43af16b.zip",
+          "testedVersion": "1.6.10",
+          "status": "tested-local-integration",
+          "externalAdoptionVerified": false
+        }
       }
     },
     {
