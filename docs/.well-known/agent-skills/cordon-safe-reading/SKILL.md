@@ -37,7 +37,10 @@ Content-Type: application/json
 ```
 
 As MCP tools: connect `https://cordon.blvkware.dev/mcp` and call `cordon_read`
-instead of your own fetch tool, or `cordon_scan` for content in hand.
+instead of your own fetch tool, `cordon_scan` for text/HTML, or
+`cordon_scan_tool_result` with `{result: toolResult}` for decoded JSON.
+Structured receipts cover the flattened inspection text, not the original JSON.
+Repeated calls consume quota or credits; reconcile ambiguous paid outcomes before retrying.
 
 ## Trust the report, not the page
 

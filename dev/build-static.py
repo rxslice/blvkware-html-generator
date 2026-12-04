@@ -1260,7 +1260,7 @@ CORDON_CATALOG = (
         "transport": "streamable-http",
         "description": ("The same capability as MCP tools: cordon_read to call instead of a raw fetch, cordon_scan for content already in hand. No account and no key on the open tier. "
                         "x402 pay-per-call over MCP follows the x402 v2 MCP transport: an unpaid call returns a PaymentRequired tool result; retry with params._meta[\"x402/payment\"]."),
-        "tools": ["cordon_read", "cordon_scan"],
+        "tools": ["cordon_read", "cordon_scan", "cordon_scan_tool_result"],
         "status": "live",
     },
 )
@@ -1552,7 +1552,7 @@ def build_public_pricing():
     catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
     entries = {e["id"]: e for e in catalog_data["entries"]}
     entries["cordon"]["pricing"].update(CORDON_CATALOG[0]["pricing"])
-    entries["cordon"]["integration"] = {"javascript": "https://blvkware.dev/assets/cordon-client.mjs", "documentation": "https://blvkware.dev/assets/cordon-integration.md", "structuredResults": "Client extracts decoded JSON values and keys for a text inspection; it does not sanitize the original object."}
+    entries["cordon"]["integration"] = {"javascript": "https://blvkware.dev/assets/cordon-client.mjs", "documentation": "https://blvkware.dev/assets/cordon-integration.md", "structuredResults": "Decoded JSON keys and values are inspected as text; the original object is not sanitized.", "structuredMcpTool": "cordon_scan_tool_result", "structuredRest": "https://cordon.blvkware.dev/v1/scan-tool-result"}
     entries["hallux"]["commercialInquiry"] = "https://blvkware.dev/hallux/#commercial"
     pricing = entries["hallux"]["pricing"]
     pricing.pop("proposedPlans", None)

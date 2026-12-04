@@ -29,7 +29,7 @@ MCP_SERVERS = (
         "slug": "hallux",
         "name": "hallux",
         "title": "HALLUX by BlvkWare",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "endpoint": HALLUX_API + "/mcp",
         "description": ("Checks that a package, container image, repository or DOI an agent recalled actually exists "
                         "before it installs, imports or cites it. Flags phantoms (names models invent) and squats "
@@ -49,7 +49,7 @@ MCP_SERVERS = (
         "slug": "cordon",
         "name": "cordon",
         "title": "CORDON by BlvkWare",
-        "version": "1.1.0",
+        "version": "1.3.0",
         "endpoint": CORDON_API + "/mcp",
         "description": ("Reads untrusted web content for an agent: fetches a page or scans content already in hand and "
                         "returns clean markdown with hidden instructions and prompt-injection payloads removed."),
@@ -57,6 +57,7 @@ MCP_SERVERS = (
         "tools": (
             ("cordon_read", "Fetch a URL and return clean markdown with hidden instructions removed; use instead of a raw fetch."),
             ("cordon_scan", "Scan text or HTML already in hand for hidden instructions and injection payloads."),
+            ("cordon_scan_tool_result", "Inspect decoded JSON keys and values as text; returns an inspection, not a sanitized JSON object."),
         ),
         "free": "50 units per day without a key; x402 pay-per-call supported",
     },
@@ -260,7 +261,10 @@ Content-Type: application/json
 ```
 
 As MCP tools: connect `https://cordon.blvkware.dev/mcp` and call `cordon_read`
-instead of your own fetch tool, or `cordon_scan` for content in hand.
+instead of your own fetch tool, `cordon_scan` for text/HTML, or
+`cordon_scan_tool_result` with `{result: toolResult}` for decoded JSON.
+Structured receipts cover the flattened inspection text, not the original JSON.
+Repeated calls consume quota or credits; reconcile ambiguous paid outcomes before retrying.
 
 ## Trust the report, not the page
 
