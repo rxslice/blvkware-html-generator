@@ -217,8 +217,8 @@
     <h2 id="integrate">Use your existing retrieval provider</h2>
     <p>Send text from any crawler, browser, search provider or MCP tool to CORDON. The <a href="/assets/cordon-client.mjs">JavaScript client</a> scans decoded nested JSON strings and property names in one text request, with limits checked before submission. It returns an inspection, not a cleaned replacement for the original object. Use an HTML scan when you need cleaned HTML text.</p>
     <p>The client also verifies Ed25519 receipts against keys from your trusted CORDON endpoint. New receipts bind both the original input hash and the returned text hash. Read the <a href="/assets/cordon-integration.md">integration and verification instructions</a>. No npm package installation is required.</p>
-    <h2 id="benchmarks">Regression results, December 3, 2026</h2>
     <p>For structured inputs, send <code>{"result": yourToolResult}</code> to MCP <code>cordon_scan_tool_result</code> or POST <code>/v1/scan-tool-result</code>. The receipt covers flattened inspection text, not the original JSON structure. Repeated calls consume quota or credits; there is no automatic paid retry.</p>
+    <h2 id="benchmarks">Regression results, December 3, 2026</h2>
     <p>On 16 hand-authored local fixtures, CORDON flagged 10 of 12 attack examples and none of four benign examples. The previous rules flagged eight of the same 12 attacks. This small synthetic regression set is not an estimate of real-world detection accuracy. The <a href="/assets/cordon-benchmark-2026-12-03.json">complete fixtures and results</a> retain the two misses: a German instruction and an English paraphrase.</p>
     <h2 id="limits">What it does not catch</h2>
 
