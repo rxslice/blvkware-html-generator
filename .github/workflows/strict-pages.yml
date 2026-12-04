@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: rxslice/hallux
-          ref: d46436b66a5b282e9ed68370a473529d5b1a9c86
+          ref: 2600c4afb1b371aade42c9b790a8c1ed9a80ad44
           path: hallux
           token: ${{ secrets.HALLUX_CONTENTS_READ }}
           persist-credentials: false

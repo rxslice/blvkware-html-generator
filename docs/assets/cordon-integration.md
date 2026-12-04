@@ -1,5 +1,30 @@
 # CORDON JavaScript integration
 
+## Agent-platform policy adapter
+
+Use this at the boundary between an untrusted tool response and the agent's context. Configure it in trusted host code, never from a tool result:
+
+```js
+import { createCordonClient, createToolResultGuard } from './cordon.mjs';
+const guard = createToolResultGuard({
+  client: createCordonClient({ apiKey: process.env.BLVKWARE_API_KEY }),
+  maxAgeMs: 300_000,
+  futureSkewMs: 30_000
+});
+const decision = await guard(toolResult);
+if (decision.decision === 'allow') {
+  // Feed only this verified text into the agent as untrusted data.
+  agentContext.addToolText(decision.text); // replace with your host's API
+} else {
+  // Host-owned review/block handling. Do not forward the original toolResult.
+  reviewQueue.record(decision); // replace with your host's API
+}
+```
+
+The context/review calls above are integration placeholders, not a claimed platform SDK. The guard returns `allow`, `review`, or `block`; only `allow` includes text. It verifies both receipt hashes and the signature, enforces a five-minute age window by default, and requires a clean verdict with zero signed risk. Review/block responses retain signed evidence when available but omit raw content. Transport errors, payment-required responses, invalid signatures, and stale/future receipts block. Unsupported inputs fail before a network call. Each valid invocation performs one scan and a trusted key lookup; there is no automatic scan retry or cross-tenant result cache.
+
+This is an inspection policy, not a guarantee of safety or permission to execute instructions. Flattening loses JSON structure; applications that require an object must design their own reviewed reconstruction path. Binary content and encoded payloads are outside this adapter's inspection coverage. Deploy in a measured shadow pilot first to establish latency and review burden; do not represent a local integration as external platform adoption.
+
 Dependency-free ES module for Node 22+ and Cloudflare Workers. Copy `cordon.mjs` into your application. No npm release is claimed.
 
 License: [Business Source License 1.1 with BlvkWare's Additional Use Grant](https://blvkware.dev/legal/bsl-1.1/), as in the repository root. Commercial embedding and redistribution inquiries: russ@blvkware.dev.
