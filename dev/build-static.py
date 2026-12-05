@@ -1548,6 +1548,7 @@ def build_public_pricing():
         shutil.copyfile(source / name, dest / "assets" / name)
     for name in ("cordon-client.mjs", "cordon-integration.md", "cordon-benchmark-2026-12-03.json", "cordon-langchain-pilot.zip"):
         shutil.copyfile(source / name, dest / "assets" / name)
+    shutil.copyfile(source / "web-bot-auth-jwks.json", dest / ".well-known" / "http-message-signatures-directory")
     catalog_path = dest / ".well-known" / "ai-catalog.json"
     catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
     entries = {e["id"]: e for e in catalog_data["entries"]}
