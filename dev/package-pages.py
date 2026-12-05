@@ -8,7 +8,7 @@ import tarfile
 import tempfile
 
 REQUIRED = (
-    "CNAME", ".nojekyll", "index.html", "pricing/index.html", "hallux/index.html",
+    ".well-known/http-message-signatures-directory", "CNAME", ".nojekyll", "index.html", "pricing/index.html", "hallux/index.html",
     "cordon/index.html", "hallux/checkout/index.html", "docs/payment/index.html",
     "terms/index.html", "privacy/index.html", "refund/index.html", "legal/index.html",
     "robots.txt", "sitemap.xml", ".well-known/ai-catalog.json", ".well-known/mcp.json",
