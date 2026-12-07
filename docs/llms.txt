@@ -1,16 +1,29 @@
 # BlvkWare
-Verification APIs and developer infrastructure for agents using HTTP and MCP.
-- API catalog with endpoints, pricing and access details: https://blvkware.dev/.well-known/ai-catalog.json
-- MCP discovery: https://blvkware.dev/.well-known/mcp/server-cards.json
-- HALLUX checks package names and identifiers: https://blvkware.dev/hallux/
-- CORDON reads and inspects web content: https://blvkware.dev/cordon/
-- Authentication: https://blvkware.dev/auth.md
-- Payment: https://blvkware.dev/docs/payment/
-- Open-source package gate: https://blvkware.dev/pkgguard/
-- Model benchmark: https://github.com/rxslice/slopbench
-- Product priorities, in order: CORDON (live), HALLUX (live), Toll (per-call MCP metering, budgets, and invoicing; in development). https://blvkware.dev/#roadmap
-- Watchpin (tool-definition drift) is in development. ToolHug (compact tool manifests) is planned as an SDK feature, not a standalone API.
-- Contact: russ@blvkware.dev
-- Human pricing: https://blvkware.dev/pricing/
-- Authoritative rates: https://api.blvkware.dev/hallux/v1/pricing and https://cordon.blvkware.dev/v1/pricing
-- Service terms, privacy, refunds and software/data licences: https://blvkware.dev/legal/
+
+> Hosted APIs and Model Context Protocol (MCP) servers for AI agent workflows. CORDON inspects untrusted content before inference. HALLUX verifies identifiers before an agent acts on them.
+
+## Pick the API
+
+- [CORDON: prompt injection detection and web-to-Markdown](https://blvkware.dev/cordon/#agent-quickstart): Use for public webpages, fetched text or HTML, and structured JSON tool results. Use `cordon_read`, `cordon_scan`, or `cordon_scan_tool_result`. Inspection is a risk signal, not a guarantee.
+- [HALLUX: registry and package verification](https://blvkware.dev/hallux/#agent-quickstart): Check whether packages, images, repositories, and DOIs exist at their authoritative source. Use `hallux_check`, `hallux_check_command`, or `hallux_check_manifest`. Existence is not a security audit; `unknown` is not verified.
+- [pkgguard: local pre-install gate](https://blvkware.dev/pkgguard/): Use when you need a CLI or CI gate. Use HALLUX for a hosted API.
+
+## Connect and make a call
+
+- [CORDON OpenAPI](https://cordon.blvkware.dev/openapi.json): HTTP operations and inputs.
+- [HALLUX OpenAPI](https://api.blvkware.dev/hallux/openapi.json): HTTP operations and inputs.
+- [CORDON MCP](https://cordon.blvkware.dev/mcp): Streamable HTTP.
+- [HALLUX MCP](https://api.blvkware.dev/hallux/mcp): Streamable HTTP.
+- [MCP server cards](https://blvkware.dev/.well-known/mcp/server-cards.json): Both servers, tool names, and versions.
+- [API linkset](https://blvkware.dev/.well-known/api-catalog): Standard API discovery document.
+- [Agent catalog](https://blvkware.dev/.well-known/ai-catalog.json): Endpoints, usage, and integration details.
+- [Agent skills](https://blvkware.dev/.well-known/agent-skills/index.json): Installable workflow guidance.
+- [Search for Agents](https://blvkware.dev/.well-known/search?q=api%20quickstart): Search this website using a GET request with a URL-encoded `q`; results are Markdown.
+
+## Access and support
+
+- [Authentication](https://blvkware.dev/auth.md): Free-tier access and key handling.
+- [Pricing](https://blvkware.dev/pricing/): Free limits, prepaid packs, and per-unit prices.
+- [Payment guide](https://blvkware.dev/docs/payment/): Supported ways to pay.
+- [Product roadmap](https://blvkware.dev/#roadmap): CORDON and HALLUX are live; Toll is in development.
+- [Legal and contact](https://blvkware.dev/legal/): Terms, privacy, refunds, licenses, and support.
