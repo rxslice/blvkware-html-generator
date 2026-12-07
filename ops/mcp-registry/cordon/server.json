@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.blvkware/cordon",
+  "title": "CORDON Prompt Injection Detection",
+  "description": "Flag prompt injection in web pages, text, HTML and JSON tool results for AI agents.",
+  "version": "1.3.0",
+  "websiteUrl": "https://blvkware.dev/cordon/",
+  "icons": [
+    {
+      "src": "https://blvkware.dev/assets/logo-192.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "192x192"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://cordon.blvkware.dev/mcp"
+    }
+  ]
+}

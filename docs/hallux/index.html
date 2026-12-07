@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HALLUX: the hallucination ledger | BlvkWare</title>
-    <meta name="description" content="Does this package exist? HALLUX checks a name against its registry before an AI agent installs it. Free tier, no account, one curl command.">
+    <title>HALLUX: Package Verification API and MCP Server | BlvkWare</title>
+    <meta name="description" content="Check whether npm, PyPI and other packages exist before an AI agent installs them. HALLUX also verifies container images and DOIs. Free HTTP API and MCP tier.">
     <link rel="canonical" href="https://blvkware.dev/hallux/">
     <meta name="robots" content="index, follow">
-    <meta property="og:title" content="HALLUX: the hallucination ledger | BlvkWare">
-    <meta property="og:description" content="A registry of identifiers that do not exist but that models confidently believe do. Check a package name before you install it.">
+    <meta property="og:title" content="HALLUX: Package Verification API and MCP Server | BlvkWare">
+    <meta property="og:description" content="Check whether npm, PyPI and other packages exist before an AI agent installs them. HALLUX also verifies container images and DOIs. Free HTTP API and MCP tier.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blvkware.dev/hallux/">
     <meta property="og:image" content="https://blvkware.dev/assets/og/hallux.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://blvkware.dev/assets/og/hallux.png">
@@ -117,15 +117,19 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
 
     <div class="eyebrow">Verification infrastructure</div>
-    <h1>HALLUX</h1>
+    <h1>HALLUX: Package Verification API</h1>
 
-    <p class="lede">A registry of identifiers that do not exist, but that models confidently believe do. Check a package name against its registry before anything installs it, and find out whether the name is one that language models invent.</p>
+    <p class="lede">Check whether an npm or PyPI package exists before an AI agent installs it. HALLUX is a hosted HTTP API and MCP server for checking package names, container images, GitHub repositories, and DOIs against their authoritative sources. It distinguishes missing identifiers from registry outages.</p>
+
+    <h2 id="agent-quickstart">Agent quickstart</h2>
+    <p>Use <code>hallux_check</code> for an identifier, <code>hallux_check_command</code> before running an install command, and <code>hallux_check_manifest</code> for a dependency file. Existence is not a safety audit. Treat an <code>unknown</code> verdict as unverified.</p>
+    <p><a href="https://api.blvkware.dev/hallux/openapi.json">OpenAPI specification</a> · MCP endpoint: <code>https://api.blvkware.dev/hallux/mcp</code> · <a href="/pricing/">Free limits and paid usage</a></p>
 
     
 
     <p>An agent writes <code>pip install requests-oauth2-helper</code>. The name is plausible, the agent is confident, and the package has never existed. Either the install fails and the agent burns a retry loop, or somebody has already registered that name because they watched a model emit it a thousand times.</p>
 
-    <p>The second case is called slopsquatting. It is the only supply-chain attack where the attacker's target list is generated for them, for free, by the victims' own tooling.</p>
+    <p>The second case is called slopsquatting. Repeatedly invented names create a supply-chain risk even when most package suggestions are accurate.</p>
 
     <h2 id="try">Try it now</h2>
 
