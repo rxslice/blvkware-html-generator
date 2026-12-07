@@ -48,3 +48,23 @@ Persist per-run state in D1 or Durable Object storage using at least:
 - **Indexing & Agent Discoverability**: Verify `sitemap.xml`, `robots.txt`, canonical links, structured metadata (OpenGraph/JSON-LD), and machine-readable agent/API specs (such as `llms.txt`, OpenAPI, and product docs) return `200` with accurate live product state—and never ship accidental `noindex` headers or stale index entries.
 - **Product & Quality Sweeps**: Scheduled quality checks must assert functional responses (live API JSON payloads, downloadable/previewable product artifacts, checkout/fulfillment flows, and non-broken assets), never treating an HTTP `200` HTML shell alone as passing.
 
+
+### Public API release smoke check
+
+From a full website checkout with Node.js 22 or newer, run:
+
+```sh
+node dev/check-live-apis.mjs
+```
+
+Run once after deploying the Workers and their corresponding discovery pages.
+The check makes one public HALLUX lookup and uses three CORDON free-tier units:
+one for structured inspection and two for reading the public pricing page. It
+verifies signed CORDON output, MCP initialization and tool discovery, and
+agreement across live pricing and the published catalog. A nonzero exit means
+a public check failed; investigate before declaring the release verified. Shared
+free-tier limits or a transient upstream outage can also cause failures.
+
+This check takes no credentials and does not buy credit or touch billing
+records. It is not a substitute for the Worker release/schema gate, a staging
+payment test, or an independently authorized live purchase and fulfillment check.
