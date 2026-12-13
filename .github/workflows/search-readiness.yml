@@ -1,0 +1,132 @@
+name: Search readiness audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 12 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/search-readiness.yml'
+permissions:
+  contents: read
+concurrency:
+  group: search-readiness
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Inspect every sitemap page and the published HTML inventory
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, json, os, re, time, urllib.request, urllib.error
+          import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          BASE="https://blvkware.dev"
+          ROOT=Path("docs")
+          class Page(HTMLParser):
+              def __init__(self, html):
+                  super().__init__(convert_charrefs=True)
+                  self.canon=[]; self.meta={}; self.title=""; self.h1=0; self.schemas=[]
+                  self.in_title=False; self.ld=None; self.refresh=False; self.lang=""
+                  self.feed(html)
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=="html": self.lang=a.get("lang","")
+                  if tag=="title": self.in_title=True
+                  if tag=="h1": self.h1+=1
+                  if tag=="meta":
+                      self.meta[a.get("name","").lower()]=a.get("content","")
+                      if a.get("http-equiv","").lower()=="refresh": self.refresh=True
+                  if tag=="link" and "canonical" in a.get("rel","").lower().split(): self.canon.append(a.get("href",""))
+                  if tag=="script" and a.get("type","").lower()=="application/ld+json": self.ld=""
+              def handle_endtag(self, tag):
+                  if tag=="title": self.in_title=False
+                  if tag=="script" and self.ld is not None:
+                      try: self.schemas.append(json.loads(self.ld))
+                      except ValueError: self.schemas.append(None)
+                      self.ld=None
+              def handle_data(self,data):
+                  if self.in_title: self.title+=data
+                  if self.ld is not None: self.ld+=data
+          def urls(xml):
+              result=[n.text.strip() for n in ET.fromstring(xml).findall("{*}url/{*}loc") if n.text]
+              if len(set(result))!=len(result): raise ValueError("Duplicate sitemap URLs")
+              for url in result:
+                  u=urlsplit(url)
+                  if u.scheme!="https" or u.netloc!="blvkware.dev" or u.query or u.fragment or not u.path.endswith("/") or ".." in u.path.split("/"):
+                      raise ValueError("Unexpected sitemap URL: "+url)
+              return result
+          def inspect(html, url):
+              p=Page(html); issues=[]
+              if not p.title.strip(): issues.append("missing title")
+              if not p.meta.get("description","").strip(): issues.append("missing description")
+              if p.canon!=[url]: issues.append("canonical mismatch or missing")
+              if "noindex" in p.meta.get("robots","").lower(): issues.append("noindex")
+              if p.refresh: issues.append("meta refresh")
+              if p.h1!=1: issues.append("H1 count="+str(p.h1))
+              if not p.lang: issues.append("missing language")
+              if None in p.schemas: issues.append("invalid JSON-LD")
+              return issues,p
+          def fetch(url):
+              req=urllib.request.Request(url,headers={"User-Agent":"BlvkWareSearchReadiness/1.0","Accept":"text/html,application/xml,text/plain;q=0.9,*/*;q=0.5"})
+              start=time.monotonic()
+              with urllib.request.urlopen(req,timeout=18) as res:
+                  if res.geturl()!=url: raise ValueError("redirect to "+res.geturl())
+                  body=res.read(3_000_001)
+                  if len(body)>3_000_000: raise ValueError("response exceeds audit limit")
+                  return body.decode("utf-8"),round((time.monotonic()-start)*1000),res.headers.get("X-Robots-Tag","")
+          source=urls((ROOT/"sitemap.xml").read_text(encoding="utf-8"))
+          print("Source sitemap URLs:",len(source))
+          errors=[]; warnings=[]; live=[]
+          for url in source:
+              path=ROOT/urlsplit(url).path.lstrip("/")/"index.html"
+              if not path.is_file(): errors.append(url+" missing source page"); continue
+              issues,p=inspect(path.read_text(encoding="utf-8"),url)
+              if issues: warnings.append("SOURCE "+url+" | "+", ".join(issues))
+          other=[]
+          for path in ROOT.rglob("index.html"):
+              route="/"+path.parent.relative_to(ROOT).as_posix().strip(".") 
+              if route!="/": route+="/"
+              if BASE+route in source: continue
+              p=Page(path.read_text(encoding="utf-8"))
+              if "noindex" not in p.meta.get("robots","").lower() and not p.refresh:
+                  other.append(route)
+          print("Indexable-looking pages outside source sitemap:",len(other))
+          for route in sorted(other): print("OUTSIDE SITEMAP",route)
+          try:
+              robots,_,_=fetch(BASE+"/robots.txt")
+              if not re.search(r"(?im)^sitemap:\s*https://blvkware\.dev/sitemap\.xml\s*$",robots):
+                  errors.append("Live robots.txt missing sitemap reference")
+              xml,_,_=fetch(BASE+"/sitemap.xml"); published=urls(xml)
+              print("Live sitemap URLs:",len(published))
+              if set(published)!=set(source): warnings.append("Live/source sitemap difference; check deployment revision")
+          except Exception as e:
+              errors.append("Live sitemap or robots fetch: "+str(e)); published=source
+          def check(url):
+              try:
+                  html,ms,header=fetch(url); issues,p=inspect(html,url)
+                  if "noindex" in header.lower(): issues.append("X-Robots-Tag noindex")
+                  return (url,ms,len(html.encode()),issues,p.title)
+              except Exception as e: return (url,0,0,["fetch failed: "+str(e)],"")
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+              live=list(executor.map(check,published))
+          for url,ms,size,issues,title in live:
+              print(("WARN" if issues else "PASS"),url,ms,"ms",size,"bytes", "|", "; ".join(issues) or title)
+              if issues: warnings.append("LIVE "+url+" | "+", ".join(issues))
+          print("Warnings:",len(warnings))
+          for w in warnings: print(w)
+          for e in errors: print("ERROR",e)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as out:
+              out.write("## Search readiness audit\n\n")
+              out.write(f"Source sitemap: {len(source)} URLs; live checked: {len(live)}; live clean: {sum(not x[3] for x in live)}.\n\n")
+              out.write("\n".join("- "+x for x in warnings+errors)+"\n\n")
+              out.write("This is an HTTP/HTML audit, not Google indexing confirmation or field Core Web Vitals. Response timings are not LCP, INP or CLS.\n")
+          if errors or warnings: raise SystemExit(1)
+          PY
