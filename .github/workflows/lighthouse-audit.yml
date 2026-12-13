@@ -1,0 +1,60 @@
+name: Commercial page Lighthouse audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lighthouse-audit.yml'
+  schedule:
+    - cron: '37 12 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: commercial-page-lighthouse
+  cancel-in-progress: false
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [mobile, desktop]
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install Lighthouse CLI and audit public pages
+        env:
+          DEVICE: ${{ matrix.device }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          npm install --prefix "$RUNNER_TEMP/lh" --no-audit --no-fund --ignore-scripts lighthouse@12.8.2
+          LH="$RUNNER_TEMP/lh/node_modules/.bin/lighthouse"
+          mkdir -p "$RUNNER_TEMP/lh-results"
+          args=()
+          if [[ "$DEVICE" == desktop ]]; then args+=(--preset=desktop); fi
+          for page in home hallux cordon pricing; do
+            route="/$page/"
+            if [[ "$page" == home ]]; then route="/"; fi
+            "$LH" "https://blvkware.dev$route" "${args[@]}" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/lh-results/$page.json" --quiet --max-wait-for-load=45000
+          done
+          python3 - <<'PY'
+          import os,json,pathlib
+          rows=[]
+          for f in sorted((pathlib.Path(os.environ["RUNNER_TEMP"])/"lh-results").glob("*.json")):
+              report=json.loads(f.read_text()); a=report["audits"]
+              if report.get("runtimeError"): raise SystemExit("Lighthouse runtime error on "+f.stem)
+              row={"page":f.stem,"device":os.environ["DEVICE"],"scores":{k:round(v["score"]*100) if v["score"] is not None else None for k,v in report["categories"].items()},
+                  "metrics":{k:a[k].get("numericValue") for k in ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time","first-contentful-paint"]},
+                  "findings":[{"id":k,"title":v["title"],"display":v.get("displayValue","")} for k,v in a.items() if v.get("score") is not None and v["score"]<0.9 and v.get("scoreDisplayMode") in ("binary","numeric","metricSavings")][:30]}
+              rows.append(row)
+              print("LAB_RESULT "+json.dumps(row))
+          assert len(rows)==4
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              out.write("## Lighthouse "+os.environ["DEVICE"]+" lab results\n\n")
+              out.write("```json\n"+json.dumps(rows,indent=2)+"\n```\n")
+              out.write("Lab LCP, CLS and TBT; not Search Console field data or measured real-user INP.\n")
+          PY
