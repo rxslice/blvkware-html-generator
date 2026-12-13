@@ -1541,6 +1541,23 @@ def point_social_cards():
 RETIRED_ROUTES = ('agents', 'sample-kit', 'scan', 'design', 'recovery-os', 'ai-employee', 'what-is-an-ai-agent', 'ai-agent-pricing', 'ai-agent-permissions', 'how-agents-are-controlled', 'quote-follow-up-automation', 'ai-automation-for-plumbers', 'augur', 'scry', 'guides')
 
 
+WATCHPIN_ENTRY = {
+    "id": "watchpin",
+    "name": "Watchpin",
+    "type": "application/openapi+json",
+    "url": "https://api.blvkware.dev/openapi.json",
+    "endpoint": "https://api.blvkware.dev/watchpin/v1/inspect",
+    "documentation": "https://api.blvkware.dev/watchpin",
+    "description": "Vet an MCP server before an agent connects: fetches its live tool definitions, scans for tool poisoning (hidden instructions, exfiltration, shadowing, credential parameters, invisible characters) and reports drift since the version you pinned. Verdict ALLOW / REVIEW / BLOCK / UNVERIFIED.",
+    "tools": ["watchpin_inspect", "watchpin_reputation"],
+    "mcp": "https://api.blvkware.dev/mcp",
+    "pricing": {"model": "per-inspection", "currency": "USD", "pricePerInspection": 0.008, "reputationLookup": 0,
+                "note": "Failed connections are not charged. Pay with a bk_live_ key or account-less via x402 (USDC on Base)."},
+    "status": "live",
+    "representativeQueries": ["is this MCP server safe to connect", "detect MCP tool poisoning", "MCP rug pull detection", "pin MCP tool definitions"],
+}
+
+
 def build_public_pricing():
     source = Path(ROOT) / "site"
     dest = Path(OUT_DIR)
@@ -1563,10 +1580,10 @@ def build_public_pricing():
         "privacyPolicy": "https://blvkware.dev/privacy/",
         "pricing": "https://blvkware.dev/pricing/",
     })
+    if "watchpin" not in entries:
+        catalog_data["entries"].append(WATCHPIN_ENTRY)
     catalog_data["roadmap"] = [
         {"id": "toll", "name": "Toll", "summary": "Meter MCP calls, enforce spending budgets, and invoice for usage.",
-         "status": "in-development"},
-        {"id": "watchpin", "name": "Watchpin", "summary": "Pin MCP tool definitions and detect drift after approval.",
          "status": "in-development"},
         {"id": "toolhug", "name": "ToolHug", "summary": "Load compact tool manifests through the SDK.",
          "status": "planned", "delivery": "sdk-only"},
