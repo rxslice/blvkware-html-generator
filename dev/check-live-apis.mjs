@@ -85,6 +85,18 @@ async function checkMcp(base, card, health, expectedTools) {
 }
 
 const checks = [
+  ['Live checkout configuration and webhook method guard', async () => {
+    const config = await json(hallux + '/v1/billing/config');
+    const p = config.paddle;
+    assert.equal(config.mode, 'live', 'PayPal mode is not live');
+    assert.equal(p?.environment, 'live', 'Paddle environment is not live');
+    assert.equal(p?.available, true, 'Paddle checkout is not available');
+    assert(typeof p.client_token === 'string' && p.client_token.startsWith('live_'), 'live client token unavailable');
+    assert.deepEqual(Object.keys(p.prices || {}).sort(), ['feed-annual', 'feed-monthly', 'team-annual', 'team-monthly']);
+    assert(Object.values(p.prices).every(id => typeof id === 'string' && /^pri_[a-z0-9]+$/.test(id)), 'invalid public price identifier');
+    const res = await request('https://api.blvkware.dev/webhooks/paddle', { statuses: [405] });
+    await res.body?.cancel();
+  }],
   ['HALLUX REST resolves a known package', async () => {
     const r = await json(hallux + '/v1/check/pkg.pypi/requests');
     assert.equal(r.verdict, 'exists');
@@ -140,4 +152,4 @@ for (const [i, outcome] of outcomes.entries()) {
     process.exitCode = 1;
   }
 }
-console.log('Coverage: free public API only. No purchase, settlement, paid key, or admin check performed.');
+console.log('Coverage: free public API and checkout readiness only. No purchase, settlement, paid key, or admin check performed.');
