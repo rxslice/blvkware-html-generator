@@ -34,20 +34,22 @@ jobs:
               def __init__(self, html):
                   super().__init__(convert_charrefs=True)
                   self.canon=[]; self.meta={}; self.title=""; self.h1=0; self.schemas=[]
-                  self.in_title=False; self.ld=None; self.refresh=False; self.lang=""
+                  self.in_title=False; self.in_head=False; self.ld=None; self.refresh=False; self.lang=""
                   self.feed(html)
               def handle_starttag(self, tag, attrs):
                   a=dict(attrs)
                   if tag=="html": self.lang=a.get("lang","")
-                  if tag=="title": self.in_title=True
+                  if tag=="head": self.in_head=True
+                  if tag=="title" and self.in_head: self.in_title=True
                   if tag=="h1": self.h1+=1
-                  if tag=="meta":
+                  if tag=="meta" and self.in_head:
                       self.meta[a.get("name","").lower()]=a.get("content","")
                       if a.get("http-equiv","").lower()=="refresh": self.refresh=True
-                  if tag=="link" and "canonical" in a.get("rel","").lower().split(): self.canon.append(a.get("href",""))
+                  if tag=="link" and self.in_head and "canonical" in a.get("rel","").lower().split(): self.canon.append(a.get("href",""))
                   if tag=="script" and a.get("type","").lower()=="application/ld+json": self.ld=""
               def handle_endtag(self, tag):
                   if tag=="title": self.in_title=False
+                  if tag=="head": self.in_head=False
                   if tag=="script" and self.ld is not None:
                       try: self.schemas.append(json.loads(self.ld))
                       except ValueError: self.schemas.append(None)
