@@ -226,7 +226,11 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <h2 id="private-npm">Can HALLUX check a private npm scope?</h2>
     <p>No. The hosted <code>hallux_check_command</code> tool checks public npm. It cannot read your project’s <code>.npmrc</code> or accept a private registry or scope exclusion. For <code>@company/widget</code>, <code>absent</code> says nothing about your internal registry. A public match with the same name does not verify the internal package either.</p>
     <p>For a mixed monorepo, separate public and internal dependencies locally before sending anything. Check only public names with HALLUX. Verify internal names and versions against the authenticated registry mapped to the scope, and pause the install if you cannot confirm them. Never approve a package on its scope alone.</p>
-    <p>The standard Claude Code hook sends install command text to HALLUX. Keep it off commands that contain private names or credentials. Do not submit mixed manifests to the hosted service.</p>
+    <p>By default, the Claude Code hook sends the Bash command string (up to 4,000 characters), including surrounding shell text. Never include credentials. Keep mixed manifests and confidential commands out of direct hosted requests.</p>
+    <h3>Keep private scopes local in Claude Code</h3>
+    <p>Use the <a href="https://github.com/rxslice/blvkware-html-generator/blob/main/claude-plugins/blvkware-guard/scripts/hallux-hook.mjs">BlvkWare Guard 1.1.0 hook</a> as your only HALLUX Bash PreToolUse hook. Run the downloaded file with <code>node /path/to/hallux-hook.mjs</code>. Set <code>BLVKWARE_PRIVATE_NPM_SCOPES=@acme,@internal</code> in its environment with your exact scopes. Older hooks ignore this setting.</p>
+    <p>With that setting, <code>npm install lodash @acme/billing</code> sends only <code>npm i lodash</code>. A blocked public package still stops the install. Private-only installs and unsupported npm command forms stay local for review. Other scopes and unscoped names are treated as public.</p>
+    <p>Before checking a private package, run <code>npm config get @acme:registry</code> in the project and confirm the expected private URL. Then run <code>npm view @acme/billing@2.3.1 version</code> with authorized access. Pause unless it returns the expected version. The hook does not authenticate to your registry or approve a scope automatically.</p>
 
     <h2 id="coverage">Coverage</h2>
 
