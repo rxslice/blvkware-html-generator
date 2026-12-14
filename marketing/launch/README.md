@@ -7,6 +7,7 @@ so nothing here posts itself.
 |---|---|---|
 | `kits.md` | Product Hunt, LinkedIn, X, Reddit, Indie Hackers, Google Ads, Meta ads | Business owners |
 | `hallux.md` | Show HN, developer subreddits, X, MCP directories | Developers, agent builders |
+| `cordon.md` | CORDON Show HN, Reddit, Smithery and mcp.so listing text (December 2026, built around the published evaluation) | Developers, agent builders |
 | `check.py` | Holds every block to its platform limit, the site's prices and the copy rules | You, before pasting |
 | `LAUNCH-DAY.md` | The Product Hunt day, hour by hour (Central time), PH rules, what to check if something breaks | You, on 29 September |
 
@@ -31,7 +32,8 @@ checks a day) that no longer matches the catalog or HALLUX.
 | X | **Posted 2026-09-23** by @BlvkWare: full HALLUX thread (3 posts, `og/hallux.png` on the first), [status 2102654767977640348](https://x.com/BlvkWare/status/2102654767977640348) | Kits thread later (`kits.md` X 1-4) |
 | Indie Hackers | **Product page live 2026-09-23**: [BlvkWare Agent Kits](https://www.indiehackers.com/product/blvkware-agent-kits) (motivation max 220 chars; tags AI, B2B, Bots, Productivity; solo, bootstrapped, Sales & Transactions). Account `AIWinLab` still cannot publish (re-checked 2026-09-27: "Publishing is open to established members. Leave a couple of comments") | You: leave 2 or 3 genuine comments on IH posts to unlock; then post `IH title`/`IH body` on launch day. Revenue data is optional |
 | Product Hunt | **Scheduled for 2026-09-29 12:01am PDT**: [BlvkWare Agent Kits](https://www.producthunt.com/products/blvkware-agent-kits) with `PH *` copy, thumbnail, 5 gallery images, tags AI / Productivity / No-Code, first comment | Done 2026-09-25: demo on YouTube (https://youtu.be/zI-yY7rHAv0, channel @blvkware), 3rd in the PH gallery; animated `ph-thumbnail.gif` as the launch thumbnail; shoutouts Claude Code, Product Hunt, GitHub (the user's words) plus Gumroad and Netlify. Be around on the 29th to answer comments; share the link on X/LinkedIn that morning. **Audited 2026-09-27**: all fields, gallery, video, GIF thumbnail, 5 shoutouts, pricing (paid) present; pinned first comment and description updated to describe the runtime (they said "not running software"). PH pre-launch dashboard: every item ticked. 12 reply drafts, `X launch day` and a LinkedIn comment added to `kits.md`. No PH promo code set (optional, your pricing call) |
-| Reddit, LinkedIn | Copy in `kits.md` and `hallux.md` | Your accounts |
+| Reddit, LinkedIn | Copy in `kits.md`, `hallux.md` and `cordon.md` | Your accounts |
+| CORDON listings (checked 2026-12-14) | Official MCP Registry `dev.blvkware/cordon` 1.1.0 active; Glama lists HALLUX and CORDON. **Not on Smithery** (only `blvkware/hallux`), **not on mcp.so** (HALLUX issue #4310 still unanswered) | You: Smithery "Add server" and an mcp.so issue, text in `cordon.md` |
 | Gumroad listings | **Done 2026-09-23**, refreshed 2026-09-27 (runtime bullets, new covers; "What it is not" now says not hosted software), verified on the public pages | Nothing |
 
 ## Results (checked 2026-10-02)
