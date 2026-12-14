@@ -445,6 +445,8 @@ STATIC_TOOLS = [
 
 # Every canonical URL on the site, with a crawl priority.
 FIELD_GUIDES = (
+    "slopsquatting",
+    "ai-agent-security",
     "indirect-prompt-injection",
     "mcp-tool-result-security",
     "ai-package-hallucination",

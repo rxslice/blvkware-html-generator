@@ -20,6 +20,12 @@
 - [Agent skills](https://blvkware.dev/.well-known/agent-skills/index.json): Installable workflow guidance.
 - [Search for Agents](https://blvkware.dev/.well-known/search?q=api%20quickstart): Search this website using a GET request with a URL-encoded `q`; results are Markdown.
 
+## Agent security guides
+
+- [What is slopsquatting?](https://blvkware.dev/slopsquatting/): See how an invented dependency can become a real install risk, what 97 missing suggestions tell us, and how to check a package before installing it.
+- [How does an indirect prompt injection attack occur?](https://blvkware.dev/indirect-prompt-injection/): Follow a supplier quote from a web page to an AI agent, see how outside instructions influence a decision, and test ten ways text enters an extractor.
+- [AI agent security risks and tools](https://blvkware.dev/ai-agent-security/): Compare CORDON and HALLUX for web content, MCP tool results and package checks. See which decisions still need separate permissions and review.
+
 ## Access and support
 
 - [Authentication](https://blvkware.dev/auth.md): Free-tier access and key handling.
