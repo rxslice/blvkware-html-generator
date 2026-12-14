@@ -130,7 +130,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
 
     <main>
-        <div class="eyebrow">HALLUX subscription <span id="sandbox-badge" class="sandbox" hidden>Sandbox</span></div>
+        <div class="eyebrow">HALLUX subscription <span id="sandbox-badge" class="sandbox" hidden></span></div>
         <h1>Subscribe to HALLUX <span id="plan-name">Team</span></h1>
         <p class="lede">One API key, unmetered checks on <a href="/hallux/">HALLUX</a> and <a href="/cordon/">CORDON</a>. Compare monthly and annual plans below. Paddle is the merchant of record and handles tax, receipts and cancellation.</p>
 
@@ -185,11 +185,12 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
             </section>
 
             <section class="card pay" aria-label="Payment">
-                <div id="checkout-loading" class="loading"><span class="spin" aria-hidden="true"></span><span>Loading secure checkout&hellip;</span></div>
+                <div id="checkout-loading" class="loading" hidden><span class="spin" aria-hidden="true"></span><span>Loading secure checkout&hellip;</span></div>
 
-                <div id="checkout-closed" class="closed" hidden>
-                    <h2>Subscriptions open soon</h2>
-                    <p>Team and Feed are not sold through the site yet. You can check identifiers today with prepaid credit at $0.0008 per identifier, and the open tier is free with no account.</p>
+                <noscript><p>Enable JavaScript to use Paddle checkout, or <a href="mailto:russ@blvkware.dev">contact BlvkWare about Team or Feed</a>.</p></noscript>
+                <div id="checkout-closed" class="closed" role="status" hidden>
+                    <h2 id="checkout-closed-title"></h2>
+                    <p>Prepaid credits work across HALLUX and CORDON. You can also try the free tier without an account.</p>
                     <div class="row">
                         <a class="btn" id="buy-credits" href="https://api.blvkware.dev/buy">Buy prepaid credit</a>
                         <a class="btn ghost" href="mailto:russ@blvkware.dev?subject=HALLUX%20subscription">Talk to us about Team or Feed</a>
@@ -307,6 +308,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         el.hidden = false;
     }
     function showClosed() {
+        setText("checkout-closed-title", "Subscription checkout is temporarily unavailable");
         show("checkout-loading", false);
         document.querySelector(".pay").classList.add("is-closed");
         show("checkout-agree", false);
@@ -328,7 +330,9 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     async function boot() {
         readPlanFromUrl();
         renderPlan();
+        show("checkout-loading", true);
         if (STAGING) {
+            setText("sandbox-badge", "Sandbox");
             show("sandbox-badge", true);
             document.querySelectorAll('a[href="/hallux/recover/"]').forEach(function (link) {
                 link.search = "?env=staging";
@@ -377,7 +381,6 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
             showCheckoutError("Checkout configuration mismatch. Please contact " + CONTACT + ".");
             return;
         }
-        if (STAGING) show("sandbox-badge", true);
 
         try { await loadPaddle(); } catch (e) { showCheckoutError(); return; }
         if (STAGING) Paddle.Environment.set(expectedEnvironment);
@@ -413,6 +416,9 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     // Paddle's signed webhook can turn the key on.
     async function startCheckout() {
         var mine = ++state.opening;
+        show("checkout-closed", false);
+        document.querySelector(".pay").classList.remove("is-closed");
+        show("checkout-agree", true);
         show("checkout-error", false);
         show("checkout-loading", true);
         var res;
