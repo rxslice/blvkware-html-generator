@@ -371,12 +371,23 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
             else showClosed();
             return;
         }
-        if (state.config.environment === "sandbox") show("sandbox-badge", true);
+        // Never initialize a live checkout with staging credentials or vice versa.
+        var expectedEnvironment = STAGING ? "sandbox" : "live";
+        var expectedPrefix = STAGING ? "test_" : "live_";
+        if (state.config.environment !== expectedEnvironment ||
+            typeof state.config.client_token !== "string" ||
+            !state.config.client_token.startsWith(expectedPrefix)) {
+            showCheckoutError("Checkout configuration mismatch. Please contact " + CONTACT + ".");
+            return;
+        }
+        if (STAGING) show("sandbox-badge", true);
 
         try { await loadPaddle(); } catch (e) { showCheckoutError(); return; }
-        if (state.config.environment === "sandbox") Paddle.Environment.set("sandbox");
+        if (STAGING) Paddle.Environment.set(expectedEnvironment);
         Paddle.Initialize({
             token: state.config.client_token,
+            // Public checkout has no signed-in customer. Never trust URL or browser IDs.
+            pwCustomer: {},
             eventCallback: onPaddleEvent,
             checkout: { settings: {
                 displayMode: "inline",
