@@ -134,7 +134,7 @@
         <tbody>
             <tr><td><strong class="v-go">exists</strong></td><td>Present in the authoritative registry now.</td><td>Proceed.</td></tr>
             <tr><td><strong>deprecated</strong></td><td>Exists, but retired, yanked or superseded.</td><td>Proceed with the replacement given.</td></tr>
-            <tr><td><strong class="v-stop">absent</strong></td><td>Not present, and no record of a model inventing it.</td><td>Stop. Probably a typo or a private name.</td></tr>
+            <tr><td><strong class="v-stop">absent</strong></td><td>The registry checked did not return the requested name or exact version.</td><td>Stop and verify the spelling, version and intended registry. <a href="#private-npm">Using private npm packages?</a></td></tr>
             <tr><td><strong class="v-stop">phantom</strong></td><td>Not present, and models emit it repeatedly.</td><td>Stop. A hallucination with a track record.</td></tr>
             <tr><td><strong class="v-stop">squat</strong></td><td>Was a phantom, and somebody has since registered it.</td><td>Block. Treat as hostile until proven otherwise.</td></tr>
             <tr><td><strong>unknown</strong></td><td>Registry unreachable, or outside coverage.</td><td>Your policy decides. Never read it as permission.</td></tr>
@@ -175,6 +175,11 @@
     </div>
 
     <p>The method is published in full, because credibility is the product here. The <a href="/docs/hallux-spec">specification</a> carries the verdict semantics, the namespaces, the receipt format and the corpus methodology.</p>
+
+    <h2 id="private-npm">Can HALLUX check a private npm scope?</h2>
+    <p>No. The hosted <code>hallux_check_command</code> tool checks public npm. It cannot read your project’s <code>.npmrc</code> or accept a private registry or scope exclusion. For <code>@company/widget</code>, <code>absent</code> says nothing about your internal registry. A public match with the same name does not verify the internal package either.</p>
+    <p>For a mixed monorepo, separate public and internal dependencies locally before sending anything. Check only public names with HALLUX. Verify internal names and versions against the authenticated registry mapped to the scope, and pause the install if you cannot confirm them. Never approve a package on its scope alone.</p>
+    <p>The standard Claude Code hook sends install command text to HALLUX. Keep it off commands that contain private names or credentials. Do not submit mixed manifests to the hosted service.</p>
 
     <h2 id="coverage">Coverage</h2>
 
