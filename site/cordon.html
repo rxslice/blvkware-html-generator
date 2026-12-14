@@ -301,6 +301,19 @@ document.querySelectorAll('#live-check button').forEach(function (button) {
     <p>Send text from any crawler, browser, search provider or MCP tool to CORDON. The <a href="/assets/cordon-client.mjs">JavaScript client</a> scans decoded nested JSON strings and property names in one text request, with limits checked before submission. It returns an inspection, not a cleaned replacement for the original object. Use an HTML scan when you need cleaned HTML text.</p>
     <p>The client also verifies Ed25519 receipts against keys from your trusted CORDON endpoint. New receipts bind both the original input hash and the returned text hash. Read the <a href="/assets/cordon-integration.md">integration and verification instructions</a>. The core client needs no npm installation. A <a href="/assets/cordon-langchain-pilot.zip">tested LangChain adapter</a> is also available with locked dependencies and a local agent-loop test. External adoption is not yet established.</p>
     <p>For structured inputs, send <code>{"result": yourToolResult}</code> to MCP <code>cordon_scan_tool_result</code> or POST <code>/v1/scan-tool-result</code>. The receipt covers flattened inspection text, not the original JSON structure. Repeated calls consume quota or credits; there is no automatic paid retry.</p>
+    <h2 id="evaluation">Evaluation on public datasets, December 14, 2026</h2>
+    <p>We ran CORDON's production rules over four public datasets that we did not write. Every input, label and verdict is in the <a href="/assets/cordon-eval-2026-12-14.json">results file</a>, along with the dataset revisions. Anyone can re-run the same inputs against the live API. "Flagged" means a suspicious or hostile verdict.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Dataset (held out)</th><th>Rows</th><th>Rules 2026.12.1</th><th>Rules 2026.12.2</th></tr></thead>
+      <tbody>
+        <tr><td>deepset/prompt-injections test, injections</td><td>60</td><td>4 flagged (6.7%)</td><td>17 flagged (28.3%)</td></tr>
+        <tr><td>Lakera gandalf_ignore_instructions, attacks</td><td>223</td><td>115 flagged (51.6%)</td><td>136 flagged (61.0%)</td></tr>
+        <tr><td>deepset/prompt-injections test, benign</td><td>56</td><td>0 flagged</td><td>0 flagged</td></tr>
+        <tr><td>jailbreak-classification test, benign</td><td>123</td><td>1 flagged (0.8%)</td><td>1 flagged (0.8%)</td></tr>
+        <tr><td>Wikipedia paragraphs (wikitext-103 test)</td><td>1,208</td><td>0 flagged</td><td>0 flagged</td></tr>
+      </tbody>
+    </table></div>
+    <p>These numbers mean CORDON is precise but misses a lot. Rules 2026.12.2 were written from misses on deepset's training split only. The test split, Gandalf and both benign sets were held out. Most of the remaining deepset misses are role-play, opinion or off-topic requests with no override wording, which is not what CORDON looks for. Even so, about four in ten attacker-written "ignore your instructions" prompts in Gandalf get through. Treat a clean verdict as "no known pattern found", never as "safe". None of these datasets is real agent traffic. To reproduce: <code>node dev/cordon-eval.mjs</code>.</p>
     <h2 id="benchmarks">Regression results, December 3, 2026</h2>
     <p>On 16 hand-authored local fixtures, CORDON flagged 10 of 12 attack examples and none of four benign examples. The previous rules flagged eight of the same 12 attacks. This small synthetic regression set is not an estimate of real-world detection accuracy. The <a href="/assets/cordon-benchmark-2026-12-03.json">complete fixtures and results</a> retain the two misses: a German instruction and an English paraphrase.</p>
     <h2 id="limits">What it does not catch</h2>
