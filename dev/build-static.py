@@ -444,6 +444,13 @@ STATIC_TOOLS = [
 ]
 
 # Every canonical URL on the site, with a crawl priority.
+FIELD_GUIDES = (
+    "indirect-prompt-injection",
+    "mcp-tool-result-security",
+    "ai-package-hallucination",
+    "npm-package-verification",
+    "pypi-package-verification",
+)
 SITEMAP = [
     ("/", "1.0", "weekly"),
     ("/build/", "0.9", "monthly"),
@@ -468,7 +475,7 @@ SITEMAP = [
     ("/terms/", "0.3", "yearly"),
     ("/refund/", "0.3", "yearly"),
     ("/legal/", "0.3", "yearly"),
-]
+] + [(f"/{slug}/", "0.8", "monthly") for slug in FIELD_GUIDES]
 
 
 def sync_faq_schema(html):
@@ -558,6 +565,12 @@ def write_seo_files():
     sources.update({"/%s/" % slug: "site/" + src for src, slug in MARKETING_PAGES})
     sources.update({"/%s/" % t["slug"]: t["src"] for t in TOOLS})
     sources.update({"/%s/" % slug: "site/" + src for slug, src in STATIC_TOOLS})
+
+    for slug in FIELD_GUIDES:
+        sources[f"/{slug}/"] = f"site/{slug}.html"
+        target = Path(OUT_DIR) / slug
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(ROOT) / "site" / (slug + ".html"), target / "index.html")
 
     def lastmod(loc):
         src = sources.get(loc)
