@@ -144,6 +144,9 @@
         "hallux_check_manifest",
         "hallux_watch",
         "hallux_report",
+        "watchpin_inspect",
+        "watchpin_reputation",
+        "watchpin_monitor",
         "hallux_account"
       ],
       "status": "live",
@@ -203,7 +206,7 @@
       ],
       "integration": {
         "javascript": "https://blvkware.dev/assets/cordon-client-6e513aab4779.mjs",
-        "documentation": "https://blvkware.dev/assets/cordon-integration-bc3a75d1900e.md",
+        "documentation": "https://blvkware.dev/assets/cordon-integration-0e77ce4f0e13.md",
         "structuredResults": "Decoded JSON keys and values are inspected as text; the original object is not sanitized.",
         "structuredMcpTool": "cordon_scan_tool_result",
         "structuredRest": "https://cordon.blvkware.dev/v1/scan-tool-result",
@@ -293,5 +296,5 @@
     "privacy": "https://blvkware.dev/privacy/",
     "refunds": "https://blvkware.dev/refund/"
   },
-  "updated": "2026-12-13T00:00:00Z"
+  "updated": "2026-12-14T00:00:00Z"
 }
