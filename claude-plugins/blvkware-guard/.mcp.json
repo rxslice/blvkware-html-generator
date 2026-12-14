@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "blvkware": { "type": "http", "url": "https://api.blvkware.dev/mcp" }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "blvkware",
+  "description": "BlvkWare verification tools for agents: block installs of hallucinated packages and vet MCP servers before connecting.",
+  "owner": {
+    "name": "BlvkWare",
+    "url": "https://blvkware.dev"
+  },
+  "plugins": [
+    {
+      "name": "blvkware-guard",
+      "source": "./claude-plugins/blvkware-guard",
+      "description": "Checks every package in a Bash install command with HALLUX before it runs (denies hallucinated and slopsquatted names), and adds Watchpin tools to vet MCP servers for tool poisoning and rug pulls.",
+      "category": "security",
+      "tags": [
+        "security",
+        "supply-chain",
+        "slopsquatting",
+        "mcp",
+        "tool-poisoning"
+      ]
+    }
+  ]
+}
