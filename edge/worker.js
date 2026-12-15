@@ -18,6 +18,7 @@
 import { agentCard, handleA2A } from "./a2a.js";
 import { handleApi } from "./x402.js";
 import { profile as ucpProfile, handleUcp, handleHandoff } from "./ucp.js";
+import { serveAcp } from "./acp.js";
 
 const ISSUER = "https://blvkware.dev";
 
@@ -60,6 +61,7 @@ export default {
       if (p === "/.well-known/agent-card.json" || p === "/.well-known/agent.json") return json(agentCard(url.origin), 200, cacheable());
       if (p === "/a2a" || p === "/a2a/") return handleA2A(request, env, url.origin, seal, open);
       if (p === "/api" || p.startsWith("/api/")) return handleApi(request, url);
+      if (p === "/.well-known/acp.json" || p.startsWith("/acp/v1/")) return await serveAcp(request, env, url, handleUcp);
       if (p === "/.well-known/ucp") return json(await ucpProfile(url.origin, env), 200, { "cache-control": "public, max-age=600" });
       if (p.startsWith("/ucp/v1/")) return handleUcp(request, env, url);
       if (p.startsWith("/checkout/ucp/")) return handleHandoff(request, env, url);
