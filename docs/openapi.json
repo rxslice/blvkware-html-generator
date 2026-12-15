@@ -1,0 +1,63 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BlvkWare Pay-per-call API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://blvkware.dev"
+    }
+  ],
+  "paths": {
+    "/api/v1/read": {
+      "get": {
+        "operationId": "cordonRead",
+        "summary": "Read a public page through CORDON",
+        "description": "Pay per request in USDC on Base via x402 v2. Read the live amount and payment terms from Payment-Required. Retry with Payment-Signature.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Absolute HTTP(S) page URL."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CORDON verdict and cleaned Markdown.",
+            "headers": {
+              "Payment-Response": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Base64-encoded x402 settlement response."
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid page URL."
+          },
+          "402": {
+            "description": "x402 payment required.",
+            "headers": {
+              "Payment-Required": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Base64-encoded x402 payment requirements."
+              }
+            }
+          },
+          "503": {
+            "description": "Pay-per-call service unavailable."
+          }
+        }
+      }
+    }
+  }
+}
