@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#111410;color:#eef2df;font:16px/1.55 Manrope,system-ui,sans-serif;color-scheme:dark}
-main,header,footer{width:min(100% - 36px,1060px);margin:auto}
-header,footer,nav,.actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-header,footer{justify-content:space-between;border-bottom:1px solid #41463c;padding:22px 0}
+main,footer{width:min(100% - 36px,1060px);margin:auto}
+footer,.actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+footer{justify-content:space-between;border-bottom:1px solid #41463c;padding:22px 0}
 footer{border-top:1px solid #41463c;border-bottom:0}
-a{color:inherit;text-underline-offset:4px}header a:first-child{font-weight:800;text-decoration:none;font-size:21px}
+a{color:inherit;text-underline-offset:4px}
 b,a:hover,small,output{color:#d7f75e}p{color:#c2cbb8;max-width:70ch}small{font:13px monospace;letter-spacing:.08em}
 section{padding:52px 0;border-bottom:1px solid #41463c}
 h1,h2,h3{line-height:1.1;letter-spacing:-.04em;margin:16px 0}
@@ -27,14 +27,14 @@ button.secondary{color:inherit;background:none}button:disabled{opacity:.45;curso
 output{display:block;margin:16px 0;overflow-wrap:anywhere}
 article{margin-top:14px}article p{max-width:none}article li{margin:12px 0}
 :focus-visible{outline:3px solid #d7f75e;outline-offset:3px}
-@media(max-width:750px){.grid{grid-template-columns:1fr;gap:18px}section{padding:32px 0}header,nav{gap:12px}}
+@media(max-width:750px){.grid{grid-template-columns:1fr;gap:18px}section{padding:32px 0}}
 @media print{body{background:white;color:black}header,footer,#review,#monitor,.actions{display:none}article{break-inside:avoid;background:none}p,b,small{color:black}section{padding:0}main{width:100%}}
 </style><link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head>
 <body><header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
-<header><a href="/">BlvkWare<b>.</b></a><nav><a href="#review">Tool audit</a><a href="#monitor">Watchpin</a><a href="/pricing/">Pricing</a></nav></header>
+
 <main>
 <section id="review">
-<small>MCP / TOOL PERMISSIONS</small>
+<small>MCP / TOOL PERMISSIONS</small> · <a href="#monitor">Monitor a server ↓</a>
 <h1>Which tools need <b>human approval?</b></h1>
 <p>Paste a tools/list response to flag actions that can send data, change records or move money. Preview the findings for free, then get a checklist for each tool.</p>
 <div class="grid"><div>
@@ -45,6 +45,7 @@ article{margin-top:14px}article p{max-width:none}article li{margin:12px 0}
 <output id="summary" aria-live="polite"></output></div>
 <aside><small>PRINTABLE REPORT</small><h3>$49 per tool list</h3>
 <p>Get a review decision, suggested controls and acceptance tests for every flagged tool. This automated review uses rules applied to declared metadata. Runtime behavior requires separate verification.</p>
+<details><summary>Example report entry</summary><p><b>send_email · Require approval</b></p><p>External communication. Require destination approval and show the outgoing content. A new recipient should pause for confirmation.</p></details>
 <p><a href="https://api.blvkware.dev/buy?source=audit" target="_blank" rel="noopener">Buy 61,250 credits with PayPal ↗</a></p>
 <p>Save the key shown after payment. Return here with the same JSON to unlock the report. Reopening the identical list with that key is free.</p>
 <label for="auditKey">Prepaid API key</label><input type="password" id="auditKey" autocomplete="off" placeholder="bk_…">
@@ -71,7 +72,7 @@ article{margin-top:14px}article p{max-width:none}article li{margin:12px 0}
 <script>
 const el=id=>document.getElementById(id);
 const api='https://api.blvkware.dev';
-let preview,report;
+let preview,report,sample;
 function add(parent,tag,text){
  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
 }
@@ -98,6 +99,7 @@ function invalidate(){
 el('manifest').oninput=invalidate;
 el('example').onclick=()=>{
  invalidate();el('manifest').value=JSON.stringify({tools:[{name:'send_email',description:'Email an external recipient',annotations:{readOnlyHint:true},inputSchema:{type:'object',properties:{recipient:{type:'string'}}}},{name:'list_templates',description:'List message templates',inputSchema:{type:'object',additionalProperties:false}}]},null,2);
+ sample=el('manifest').value;
  el('preview').click();
 };
 bind('preview','summary',async()=>{
@@ -110,8 +112,11 @@ bind('preview','summary',async()=>{
  const {summary:s,digest}=await call('/v1/tool-audit','POST',null,{tools});
  if(raw!==el('manifest').value)return;
  preview={tools,digest};
- el('summary').textContent=s.tools+' tools · '+s.approvals+' need approval · '+s.findings+' rule matches. '+s.categories.join(' · ');
- el('purchase').disabled=false;
+ el('summary').textContent='Tools reviewed · '+s.tools+' | Approvals · '+s.approvals+' | Rule matches · '+s.findings+' — '+s.categories.join(' · ');
+ if(raw===sample){
+  preview=null;
+  el('purchaseStatus').textContent='Sample preview. Paste your own definitions to purchase a report.';
+ }else el('purchase').disabled=false;
 });
 bind('purchase','purchaseStatus',async()=>{
  const key=el('auditKey').value.trim();
