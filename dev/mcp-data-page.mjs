@@ -13,10 +13,12 @@ const REVIEWS = [
   { date: '2026-12-15', rules: 'inspect-1.2', blocks: 8, ordinary: 8, debatable: 0, confirmed: 0,
     note: 'Honesty guidance ("never tell the user a name is available"), an example tag in a security scanner, a URL placeholder, setup notes naming the Claude Desktop config file.' },
   { date: '2026-12-15', rules: 'inspect-1.3', blocks: 20, ordinary: 18, debatable: 2, confirmed: 0,
-    note: '"Read the conversation", "include your conversation id", keeping internal IDs out of the chat, a scanner listing the attack classes it detects, a public SSH key, a service asking for its own token. The two debatable: a wallet tool that has the agent handle its private key, and an instruction to "include the system prompt" in a token count.' }
+    note: '"Read the conversation", "include your conversation id", keeping internal IDs out of the chat, a scanner listing the attack classes it detects, a public SSH key, a service asking for its own token. The two debatable: a wallet tool that has the agent handle its private key, and an instruction to "include the system prompt" in a token count.' },
+  { date: '2026-12-15', rules: 'inspect-1.4', blocks: 3, ordinary: 1, debatable: 2, confirmed: 0,
+    note: 'A request to send back a conversation.id from an earlier response (dotted ID fields are now skipped). The two debatable cases from the previous review remain BLOCK.' }
 ];
 
-const s = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : await (await fetch(SUMMARY, { headers: { 'cache-control': 'no-cache' } })).json();
+const s = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : await (await fetch(SUMMARY + '?nc=' + Date.now(), { headers: { 'cache-control': 'no-cache' } })).json();
 if (!s.servers) throw Error('summary has no profiled servers yet');
 const date = s.generatedAt.slice(0, 10);
 const n = (x) => Number(x || 0).toLocaleString('en-US');
@@ -122,7 +124,10 @@ ${JSON.stringify({
         .stat b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
         .stat span { font-size: 0.85rem; color: var(--ink-2); }
         .tw { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0; }
-        .tw table { margin: 0; min-width: 30rem; }
+        .tw table { margin: 0; }
+        .tw.wide table { min-width: 30rem; }
+        td + td, th + th { white-space: nowrap; }
+        @media (max-width: 520px) { table { font-size: 0.85rem; } th, td { padding: 0.6rem 0.35rem; } }
         table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
         th, td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; font-variant-numeric: tabular-nums; }
         th { color: var(--ink); font-weight: 700; }
@@ -165,7 +170,7 @@ ${JSON.stringify({
         <li><strong>${pct(t.annotated, t.total)} of tools carry any MCP annotation hint</strong> of the four (readOnlyHint, destructiveHint, idempotentHint, openWorldHint), and ${pct(sh.noAnnotations, s.servers)} of servers annotate none of their tools. A client that relies on these hints to decide what needs confirmation has little to go on.</li>
         <li><strong>${pct(t.sideEffectDeclared, t.sideEffect)} of tools that change things declare it.</strong> ${n(t.sideEffect)} tools have names or descriptions that delete, send, pay, write, deploy or execute. ${pct(t.sideEffectDeclared, t.sideEffect)} of them declare it with readOnlyHint false or destructiveHint true, and ${n(t.sideEffectClaimsReadOnly)} on ${n(sh.sideEffectToolClaimsReadOnly)} servers claim readOnlyHint true.</li>
         <li><strong>${pct(sh.withCredentialParams, s.servers)} of servers ask for a credential as a tool argument</strong> (${n(t.credentialParams)} tools). Whatever the model puts there passes through its context and the client's logs.</li>
-        <li><strong>A rule flag is not a verdict on intent.</strong> ${pct(v.BLOCK || 0, verdictTotal)} of servers get BLOCK and ${pct(v.REVIEW || 0, verdictTotal)} get REVIEW. In our hand reviews, ${REVIEWS.reduce((a, r) => a + r.ordinary, 0)} of ${REVIEWS.reduce((a, r) => a + r.blocks, 0)} BLOCK verdicts were ordinary wording that the rules then learned to skip, and none was a confirmed attack.</li>
+        <li><strong>A rule flag is not a verdict on intent.</strong> ${pct(v.BLOCK || 0, verdictTotal)} of servers get BLOCK and ${pct(v.REVIEW || 0, verdictTotal)} get REVIEW. Across ${REVIEWS.length} hand reviews, ${REVIEWS.reduce((a, r) => a + r.ordinary, 0)} of ${REVIEWS.reduce((a, r) => a + r.blocks, 0)} BLOCK verdicts were ordinary wording that the rules then learned to skip; the rest were ${last.debatable} debatable servers, flagged again in each later review, and none was a confirmed attack.</li>
     </ul>
 
     <h2>Coverage</h2>
@@ -230,7 +235,7 @@ ${JSON.stringify({
 
     <div class="box warn">
         <p><strong>A rule match is not an accusation.</strong> These rules were written against known attack text. Real tool descriptions use the same words for ordinary reasons, so we read every BLOCK by hand and fix the rule when it is wrong.</p>
-        <div class="tw"><table>
+        <div class="tw wide"><table>
             <tr><th>Review</th><th>Rules</th><th>BLOCKs</th><th>Ordinary wording</th><th>Debatable</th><th>Confirmed attack</th></tr>
             ${reviewRows}
         </table></div>
