@@ -28,4 +28,81 @@
 <div class="row"><strong>Toll</strong><small class="roadmap-status">Priority 4 · In development</small><p>Meter MCP calls, enforce spending budgets, and invoice for usage.</p></div>
 <div class="row"><strong><a href="https://api.blvkware.dev/watchpin">Watchpin</a></strong><small class="roadmap-status">Priority 3 · Live</small><p>Vet an MCP server before your agent connects: tool poisoning, hidden instructions and drift since the version you approved.</p></div>
 <div class="row"><strong>ToolHug</strong><small class="roadmap-status">Planned · SDK only</small><p>Load compact tool manifests through the SDK, not a standalone API.</p></div></div><div class="links"><a href="mailto:russ@blvkware.dev?subject=Infrastructure%20pilot">Discuss a pilot with Rus</a></div></section></main>
-<footer><a class="logo" href="/">BlvkWare<b>.</b></a><nav aria-label="Footer"><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences</a><a href="/llms.txt">llms.txt</a><a href="mailto:russ@blvkware.dev">Contact</a></nav></footer></div></body></html>
+<footer><a class="logo" href="/">BlvkWare<b>.</b></a><nav aria-label="Footer"><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences</a><a href="/llms.txt">llms.txt</a><a href="mailto:russ@blvkware.dev">Contact</a></nav></footer></div><script>
+(() => {
+  let controller;
+  const destinations = {
+    catalog: '/#catalog', guides: '/#field-guides', tools: '/#tools', roadmap: '/#roadmap',
+    cordon: '/cordon/', hallux: '/hallux/', watchpin: 'https://api.blvkware.dev/watchpin',
+    pricing: '/pricing/', payments: '/docs/payment/', limits: '/docs/limits/', pkgguard: '/pkgguard/'
+  };
+  const schema = (key, rules) => ({
+    type: 'object', properties: { [key]: { type: 'string', ...rules } },
+    required: [key], additionalProperties: false
+  });
+  const result = text => ({ content: [{ type: 'text', text }] });
+
+  function register() {
+    if (controller) return;
+    const legacy = typeof navigator.modelContext?.registerTool === 'function';
+    if (!legacy && typeof document.modelContext?.registerTool !== 'function') return;
+    controller = new AbortController();
+    const { signal } = controller;
+    const tools = [
+      {
+        name: 'search_blvkware',
+        description: 'Search public BlvkWare API documentation, guides and pricing. Use public keywords only.',
+        inputSchema: schema('query', { minLength: 1, maxLength: 200 }),
+        async execute({ query }) {
+          if (typeof query !== 'string' || !query.trim() || query.length > 200) throw new Error('Enter 1–200 characters.');
+          const url = new URL('/.well-known/search', location.origin);
+          url.searchParams.set('q', query.trim());
+          const response = await fetch(url, { signal, credentials: 'omit', redirect: 'error' });
+          if (!response.ok) throw new Error('Search unavailable (HTTP ' + response.status + ')');
+          return result((await response.text()).slice(0, 12000));
+        }
+      },
+      {
+        name: 'get_blvkware_catalog',
+        description: 'List live BlvkWare APIs with capabilities and quickstart URLs.',
+        inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+        async execute() {
+          const entries = Array.from(document.querySelectorAll('#catalog article.card'), card => ({
+            name: card.querySelector('h3').textContent.trim(),
+            description: card.querySelector('p').textContent.trim(),
+            documentation: card.querySelector('a').href
+          }));
+          return result(JSON.stringify(entries));
+        }
+      },
+      {
+        name: 'navigate_blvkware',
+        description: 'Open a BlvkWare section or documentation page in this tab. Watchpin opens on api.blvkware.dev.',
+        inputSchema: schema('destination', { enum: Object.keys(destinations) }),
+        async execute({ destination }) {
+          if (typeof destination !== 'string' || !Object.hasOwn(destinations, destination)) throw new Error('Unknown destination');
+          const url = new URL(destinations[destination], location.origin).href;
+          location.assign(url);
+          return result(url);
+        }
+      }
+    ];
+    for (const tool of tools) {
+      try {
+        const registration = legacy
+          ? navigator.modelContext.registerTool(tool, { signal })
+          : document.modelContext.registerTool(tool, { signal });
+        Promise.resolve(registration).catch(error => console.warn(tool.name, error));
+      } catch (error) {
+        console.warn(tool.name, error);
+      }
+    }
+  }
+  addEventListener('pagehide', () => {
+    controller?.abort();
+    controller = undefined;
+  });
+  addEventListener('pageshow', register);
+  register();
+})();
+</script></body></html>
