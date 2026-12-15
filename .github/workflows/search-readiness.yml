@@ -122,6 +122,37 @@ jobs:
           for url,ms,size,issues,title in live:
               print(("WARN" if issues else "PASS"),url,ms,"ms",size,"bytes", "|", "; ".join(issues) or title)
               if issues: warnings.append("LIVE "+url+" | "+", ".join(issues))
+          # Compare crawler-visible discovery resources with the public site.
+          import hashlib
+          def discovery(path):
+              try:
+                  body,ms,_=fetch(BASE+path)
+                  if path.endswith(".json") or path=="/.well-known/api-catalog":
+                      data=json.loads(body)
+                      if not data: raise ValueError("empty JSON")
+                      if path.endswith("agent-skills/index.json"):
+                          for skill in data["skills"]:
+                              link=urlsplit(skill["url"])
+                              if link.scheme!="https" or link.netloc!="blvkware.dev" or not link.path.startswith("/.well-known/agent-skills/"):
+                                  raise ValueError("invalid skill URL")
+                              md,_,_=fetch(BASE+link.path)
+                              if "sha256:"+hashlib.sha256(md.encode()).hexdigest()!=skill["digest"]:
+                                  raise ValueError("skill digest mismatch "+link.path)
+                  elif path.startswith("/.well-known/search"):
+                      if not body.strip() or "<html" in body.lower(): raise ValueError("expected search results")
+                  elif path.endswith("/"):
+                      issues,_=inspect(body,BASE+path)
+                      if issues: raise ValueError(", ".join(issues))
+                  elif not body.strip() or "<html" in body.lower(): raise ValueError("expected text")
+                  print("DISCOVERY",path,ms,"ms",len(body),"characters")
+              except Exception as e:
+                  print("DISCOVERY CHECK",path,str(e))
+                  if path not in ("/integrations/", "/.well-known/search?q=api%20quickstart"):
+                      warnings.append("DISCOVERY "+path+" "+str(e))
+          for endpoint in ("/llms.txt","/auth.md","/.well-known/api-catalog","/.well-known/ai-catalog.json",
+                           "/.well-known/mcp/server-cards.json","/.well-known/mcp/server-card.json",
+                           "/.well-known/agent-skills/index.json","/.well-known/search?q=api%20quickstart","/integrations/"):
+              discovery(endpoint)
           print("Warnings:",len(warnings))
           for w in warnings: print(w)
           for e in errors: print("ERROR",e)
