@@ -14,7 +14,7 @@
       "get": {
         "operationId": "cordonRead",
         "summary": "Read a public page through CORDON",
-        "description": "Pay per request in USDC on Base via x402 v2. Read the live amount and payment terms from Payment-Required. Retry with Payment-Signature.",
+        "description": "Pay 0.0016 USDC on Base using MPP EVM charge or x402 v2. Follow the live 402 challenge and retry with Authorization: Payment or Payment-Signature.",
         "parameters": [
           {
             "name": "url",
@@ -36,6 +36,12 @@
                   "type": "string"
                 },
                 "description": "Base64-encoded x402 settlement response."
+              },
+              "Payment-Receipt": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "MPP settlement receipt for a successful MPP charge."
               }
             }
           },
@@ -43,21 +49,40 @@
             "description": "Missing or invalid page URL."
           },
           "402": {
-            "description": "x402 payment required.",
+            "description": "MPP or x402 payment required.",
             "headers": {
               "Payment-Required": {
                 "schema": {
                   "type": "string"
                 },
                 "description": "Base64-encoded x402 payment requirements."
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "MPP EVM charge challenge."
               }
             }
           },
           "503": {
             "description": "Pay-per-call service unavailable."
           }
+        },
+        "x-payment-info": {
+          "method": "evm",
+          "intent": "charge",
+          "amount": "1600",
+          "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "description": "One CORDON page read for 0.0016 USDC on Base (6 decimals)."
         }
       }
     }
+  },
+  "x-service-info": {
+    "categories": [
+      "security",
+      "developer-tools"
+    ]
   }
 }
