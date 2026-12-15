@@ -469,6 +469,7 @@ SITEMAP = [
     ("/legal/bsl-1.1/", "0.3", "yearly"),
     ("/vendor-renewal-tracker/", "0.9", "monthly"),
     ("/subscription-audit/", "0.85", "monthly"),
+    ("/audit/", "0.8", "monthly"),
     ("/agent-readiness-lab/", "0.8", "monthly"),
     ("/pkgguard/", "0.95", "weekly"),
     ("/vendor-renewal-tracker/calculator/", "0.8", "monthly"),

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>MCP tool audit and Watchpin monitoring | BlvkWare</title>
+<meta name="description" content="Review MCP tool permissions, preview approval risks for free and get a printable control checklist. Monitor public MCP servers for changes with Watchpin.">
+<link rel="canonical" href="https://blvkware.dev/audit/">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111410;color:#eef2df;font:16px/1.55 Manrope,system-ui,sans-serif;color-scheme:dark}
+main,header,footer{width:min(100% - 36px,1060px);margin:auto}
+header,footer,nav,.actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between;border-bottom:1px solid #41463c;padding:22px 0}
+footer{border-top:1px solid #41463c;border-bottom:0}
+a{color:inherit;text-underline-offset:4px}header a:first-child{font-weight:800;text-decoration:none;font-size:21px}
+b,a:hover,small,output{color:#d7f75e}p{color:#c2cbb8;max-width:70ch}small{font:13px monospace;letter-spacing:.08em}
+section{padding:52px 0;border-bottom:1px solid #41463c}
+h1,h2,h3{line-height:1.1;letter-spacing:-.04em;margin:16px 0}
+h1{font-size:clamp(40px,6vw,74px);max-width:18ch}h2{font-size:clamp(30px,4vw,46px)}h3{font-size:23px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;margin-top:30px}
+aside,article{background:#1c211a;border:1px solid #41463c;border-radius:14px;padding:24px;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;padding:12px 15px;border-radius:8px;border:1px solid #586250}
+input,textarea{display:block;width:100%;background:#0d100c;margin:7px 0 18px;color:inherit}
+textarea,pre{font:14px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+button{background:#d7f75e;color:#111410;font-weight:800;cursor:pointer}
+button.secondary{color:inherit;background:none}button:disabled{opacity:.45;cursor:wait}
+output{display:block;margin:16px 0;overflow-wrap:anywhere}
+article{margin-top:14px}article p{max-width:none}article li{margin:12px 0}
+:focus-visible{outline:3px solid #d7f75e;outline-offset:3px}
+@media(max-width:750px){.grid{grid-template-columns:1fr;gap:18px}section{padding:32px 0}header,nav{gap:12px}}
+@media print{body{background:white;color:black}header,footer,#review,#monitor,.actions{display:none}article{break-inside:avoid;background:none}p,b,small{color:black}section{padding:0}main{width:100%}}
+</style><link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head>
+<body><header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
+<header><a href="/">BlvkWare<b>.</b></a><nav><a href="#review">Tool audit</a><a href="#monitor">Watchpin</a><a href="/pricing/">Pricing</a></nav></header>
+<main>
+<section id="review">
+<small>MCP / TOOL PERMISSIONS</small>
+<h1>Which tools need <b>human approval?</b></h1>
+<p>Paste a tools/list response to flag actions that can send data, change records or move money. Preview the findings for free, then get a checklist for each tool.</p>
+<div class="grid"><div>
+<label for="manifest">MCP tool definitions · up to 150 tools</label>
+<textarea id="manifest" rows="10" spellcheck="false" placeholder='{"tools":[{"name":"send_email","description":"Send a message","inputSchema":{"type":"object"}}]}'></textarea>
+<div class="actions"><button id="preview">Preview free</button><button class="secondary" id="example">Try sample data</button></div>
+<p>Submit public or redacted definitions only. BlvkWare processes the names, descriptions, input schemas and read-only hints. The purchase record keeps a fingerprint for repeat access.</p>
+<output id="summary" aria-live="polite"></output></div>
+<aside><small>PRINTABLE REPORT</small><h3>$49 per tool list</h3>
+<p>Get a review decision, suggested controls and acceptance tests for every flagged tool. This automated review uses rules applied to declared metadata. Runtime behavior requires separate verification.</p>
+<p><a href="https://api.blvkware.dev/buy?source=audit" target="_blank" rel="noopener">Buy 61,250 credits with PayPal ↗</a></p>
+<p>Save the key shown after payment. Return here with the same JSON to unlock the report. Reopening the identical list with that key is free.</p>
+<label for="auditKey">Prepaid API key</label><input type="password" id="auditKey" autocomplete="off" placeholder="bk_…">
+<button id="purchase" disabled>Use 61,250 credits · $49</button>
+<output id="purchaseStatus"></output></aside></div>
+</section>
+<section id="report" hidden><small>BLVKWARE / MCP REVIEW</small><h2>Tool approval checklist</h2>
+<p id="receipt"></p><div class="actions"><button id="print">Print or save PDF</button><button id="download" class="secondary">Download JSON</button></div>
+<p>Scope covers declared tool metadata. Verify each control in your own environment before granting access.</p><div id="rows"></div></section>
+<section id="monitor"><small>WATCHPIN / CHANGE ALERTS</small><h2>Know when an MCP server changes.</h2>
+<p>Watchpin checks a public MCP server every six hours and sends a signed webhook when its tool definitions drift or the verdict worsens.</p>
+<div class="grid"><div>
+<label for="endpoint">Public MCP endpoint</label><input id="endpoint" type="url" placeholder="https://example.com/mcp">
+<label for="callback">Your HTTPS webhook</label><input id="callback" type="url" placeholder="https://example.com/alerts">
+<label for="monitorKey">BlvkWare API key</label><input type="password" id="monitorKey" autocomplete="off" placeholder="bk_…">
+<div class="actions"><button id="start">Start &amp; renew · $1 per 30 days</button><button class="secondary" id="list">Manage monitors</button></div>
+<output id="watchStatus" aria-live="polite"></output>
+<pre id="secret"></pre></div>
+<aside><small>PER SERVER</small><h3>1,250 credits every 30 days</h3>
+<p>Starting a monitor authorizes automatic renewal from your credit balance. Team includes 25 monitors and Feed includes monitoring. Coverage ends if your plan or balance cannot cover renewal.</p>
+<p><a href="https://api.blvkware.dev/buy?source=monitor" target="_blank" rel="noopener">Get 6,250 credits for $5 ↗</a></p>
+<p>Save the signing secret when shown. Verify the X-Watchpin-Signature header with HMAC-SHA256 over the raw webhook body. Use Manage monitors to stop checks and future renewals.</p></aside></div><div id="monitors"></div></section>
+</main><footer><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/refund/">Refunds</a><a href="mailto:russ@blvkware.dev">Support</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+const api='https://api.blvkware.dev';
+let preview,report;
+function add(parent,tag,text){
+ const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+async function call(path,method,key,body){
+ const headers={};
+ if(key)headers.Authorization='Bearer '+key;
+ if(body)headers['Content-Type']='application/json';
+ const response=await fetch(api+path,{method,headers,body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store',redirect:'error'});
+ const data=await response.json();
+ if(!response.ok)throw Error(data.message||data.error||'Request failed');
+ return data;
+}
+function bind(id,status,task){
+ const button=el(id);
+ button.onclick=async()=>{
+  button.disabled=true;el(status).textContent='Working…';
+  try{await task()}catch(error){el(status).textContent=error.message}
+  finally{button.disabled=id==='purchase'&&!preview}
+ };
+}
+function invalidate(){
+ preview=null;el('purchase').disabled=true;el('report').hidden=true;el('summary').textContent='';el('purchaseStatus').textContent='';
+}
+el('manifest').oninput=invalidate;
+el('example').onclick=()=>{
+ invalidate();el('manifest').value=JSON.stringify({tools:[{name:'send_email',description:'Email an external recipient',annotations:{readOnlyHint:true},inputSchema:{type:'object',properties:{recipient:{type:'string'}}}},{name:'list_templates',description:'List message templates',inputSchema:{type:'object',additionalProperties:false}}]},null,2);
+ el('preview').click();
+};
+bind('preview','summary',async()=>{
+ invalidate();
+ const raw=el('manifest').value;
+ const input=JSON.parse(raw);
+ const list=input.result?.tools||input.tools||input;
+ if(!Array.isArray(list))throw Error('Paste a tools/list response or a JSON array of tool definitions.');
+ const tools=list.map(({name,description,inputSchema,annotations})=>({name,description,inputSchema,annotations:{readOnlyHint:annotations?.readOnlyHint}}));
+ const {summary:s,digest}=await call('/v1/tool-audit','POST',null,{tools});
+ if(raw!==el('manifest').value)return;
+ preview={tools,digest};
+ el('summary').textContent=s.tools+' tools · '+s.approvals+' need approval · '+s.findings+' rule matches. '+s.categories.join(' · ');
+ el('purchase').disabled=false;
+});
+bind('purchase','purchaseStatus',async()=>{
+ const key=el('auditKey').value.trim();
+ if(!key||!preview)throw Error('Preview the tool list and enter your key.');
+ const current=preview;
+ report=await call('/v1/tool-audit','POST',key,{...current,purchase:true,credits:61250});
+ el('purchaseStatus').textContent=report.charged?'61,250 credits used.':'Previously unlocked. No additional charge.';
+ el('receipt').textContent=report.issued+' · '+report.summary.tools+' tools · '+report.digest.slice(0,16);
+ const rows=el('rows');rows.replaceChildren();
+ for(const row of report.rows){
+  const article=add(rows,'article','');add(article,'small',row.action);add(article,'h3',row.name);
+  if(!row.controls.length)add(article,'p','No rule matched. Confirm the tool’s actual permissions and side effects before enabling it.');
+  for(const c of row.controls){add(article,'b',c.reason);add(article,'p',c.control+' '+c.test)}
+ }
+ el('report').hidden=false;el('report').scrollIntoView();
+});
+el('print').onclick=()=>window.print();
+el('download').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='BlvkWare-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+const monitorPath='/watchpin/v1/monitors';
+function watchKey(){const key=el('monitorKey').value.trim();if(!key)throw Error('Enter your BlvkWare key.');return key}
+bind('start','watchStatus',async()=>{
+ const key=watchKey(),url=el('endpoint').value.trim(),callbackUrl=el('callback').value.trim();
+ if(![url,callbackUrl].every(x=>x.startsWith('https://')))throw Error('Enter both HTTPS addresses.');
+ const result=await call(monitorPath,'POST',key,{url,callbackUrl});
+ el('watchStatus').textContent='Active through '+result.paidUntil+' · '+result.charged+' credits used.';
+ el('secret').textContent='Save this signing secret now. It is shown once.\n'+result.secret;
+});
+el('monitorKey').oninput=()=>{el('monitors').replaceChildren();el('secret').textContent='';el('watchStatus').textContent=''};
+bind('list','watchStatus',async()=>{
+ const key=watchKey(),{monitors}=await call(monitorPath,'GET',key);
+ const root=el('monitors');root.replaceChildren();el('watchStatus').textContent=monitors.length+' active monitors';
+ for(const m of monitors){
+  const article=add(root,'article','');add(article,'h3',m.endpoint);add(article,'p',m.currentVerdict+' · Paid through '+m.paidUntil+' · '+m.callbackUrl);
+  const stop=add(article,'button','Stop monitoring');stop.className='secondary';
+  stop.onclick=async()=>{
+   if(!confirm('Stop checks and renewals immediately for '+m.endpoint+'?'))return;
+   try{await call(monitorPath+'/'+encodeURIComponent(m.monitorId),'DELETE',key);article.remove();el('watchStatus').textContent='Monitor stopped.'}catch(e){el('watchStatus').textContent=e.message}
+  };
+ }
+});
+</script></body></html>
