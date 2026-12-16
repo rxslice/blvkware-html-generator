@@ -268,7 +268,7 @@ ${JSON.stringify({
     <div class="cta">
         <h2 style="margin-top:0">Check a server before your agent connects</h2>
         <p>Watchpin inspects any MCP server for tool poisoning and tells you if its tools changed since you approved them. $0.008 per inspection, free last-known reputation, and monitors that alert on drift.</p>
-        <a class="btn" href="https://api.blvkware.dev/watchpin">Watchpin</a><a class="btn-2" href="/pricing/#plans">Feed plan for registries</a>
+        <a class="btn" href="https://api.blvkware.dev/watchpin">Watchpin</a><a class="btn-2" href="/watchpin-feed/">Feed licence for registries</a>
     </div>
 
     <footer class="foot">
