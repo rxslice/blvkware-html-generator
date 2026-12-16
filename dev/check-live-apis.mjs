@@ -5,6 +5,7 @@ import { toolResultText, verifyReceipt } from '../docs/assets/cordon-client.mjs'
 const site = 'https://blvkware.dev';
 const hallux = 'https://api.blvkware.dev/hallux';
 const cordon = 'https://cordon.blvkware.dev';
+const filehunter = 'https://filehunter.blvkware.dev';
 const protocol = '2025-06-18';
 const accept = 'application/json, text/event-stream';
 const timeout = 20_000;
@@ -81,6 +82,7 @@ async function checkMcp(base, card, health, expectedTools) {
   const { result } = await rpc(url, { id: 2, method: 'tools/list' }, headers);
   const live = new Set(result.tools.map(t => t.name));
   const published = new Set(card.tools.map(t => t.name));
+  assert.deepEqual(published, live, card.serverInfo.name + ' live tools differ from published card');
   for (const tool of expectedTools) assert(live.has(tool) && published.has(tool), `missing documented tool: ${tool}`);
 }
 
@@ -129,6 +131,25 @@ const checks = [
       checkMcp(hallux, servers.find(s => s.serverInfo.name === 'hallux'), h, ['hallux_check', 'hallux_check_command', 'hallux_check_manifest']),
       checkMcp(cordon, servers.find(s => s.serverInfo.name === 'cordon'), c, ['cordon_read', 'cordon_scan', 'cordon_scan_tool_result']),
     ]);
+  }],
+  ['FileHunter MCP, OpenAPI, manifest and published client agree', async () => {
+    const [card, health, spec, schema, client, checksum] = await Promise.all([
+      json(site + '/.well-known/mcp/filehunter.json'), json(filehunter + '/health'),
+      json(filehunter + '/openapi.json'), json(site + '/filehunter/tools.json'),
+      request(site + '/filehunter/filehunter.mjs'), request(site + '/filehunter/filehunter.sha256')
+    ]);
+    assert.equal(health.status, 'ok');
+    const names = ['file_search', 'file_manifest', 'file_verify', 'file_check', 'file_compare'];
+    await checkMcp(filehunter, card, health, names);
+    for (const name of names) {
+      assert(spec.paths['/v1/' + name]?.post, 'Missing HTTP operation ' + name);
+      assert((schema.tools || schema).some(t => t.name === name && t.inputSchema), 'Missing schema ' + name);
+    }
+    const digest = await crypto.subtle.digest('SHA-256', await client.arrayBuffer());
+    assert.equal((await checksum.text()).trim(), Buffer.from(digest).toString('hex') + '  filehunter.mjs');
+    const data = await json(filehunter + '/v1/file_manifest', {body:{source:'pypi', project:'httpx', revision:'0.28.1', extension:'whl'}});
+    assert.equal(data.items[0].filename, 'httpx-0.28.1-py3-none-any.whl');
+    assert.match(data.items[0].sha256, /^[a-f0-9]{64}$/);
   }],
   ['Published rates, purchase links and prepaid packs agree', async () => {
     const [{ entries }, h, c] = await Promise.all([

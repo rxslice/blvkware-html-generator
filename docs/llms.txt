@@ -4,6 +4,8 @@
 
 ## Pick the API
 
+- [Watchpin](https://api.blvkware.dev/watchpin) shares [HALLUX MCP](https://api.blvkware.dev/hallux/mcp). Use watchpin_reputation for free reputation checks. Get approval before paid inspections or recurring monitoring. [Watchpin skill](https://blvkware.dev/.well-known/agent-skills/watchpin/SKILL.md)
+
 - [FileHunter](https://blvkware.dev/filehunter/) · [MCP](https://filehunter.blvkware.dev/mcp) · [OpenAPI](https://filehunter.blvkware.dev/openapi.json): Find release assets, Python wheels and model weights. Use file_manifest for direct links, file_check for metadata drift, file_compare for revisions and file_verify for SHA-256 comparisons. [Tool input schemas](https://blvkware.dev/filehunter/tools.json) · [Agent skill](https://blvkware.dev/.well-known/agent-skills/filehunter/SKILL.md).
 
 - [CORDON: prompt injection detection and web-to-Markdown](https://blvkware.dev/cordon/#agent-quickstart): Use for public webpages, fetched text or HTML, and structured JSON tool results. Use `cordon_read`, `cordon_scan`, or `cordon_scan_tool_result`. Inspection is a risk signal, not a guarantee.
@@ -39,5 +41,5 @@
 - [Authentication](https://blvkware.dev/auth.md): Free-tier access and key handling.
 - [Pricing](https://blvkware.dev/pricing/): Free limits, prepaid packs, and per-unit prices.
 - [Payment guide](https://blvkware.dev/docs/payment/): Supported ways to pay.
-- [Product roadmap](https://blvkware.dev/#roadmap): CORDON and HALLUX are live; Toll is in development.
+- [Product roadmap](https://blvkware.dev/#roadmap): CORDON, HALLUX, Watchpin and FileHunter are live; Toll is in development.
 - [Legal and contact](https://blvkware.dev/legal/): Terms, privacy, refunds, licenses, and support.

@@ -44,6 +44,18 @@
       "description": "Report identifiers a model produced that turned out not to exist."
     },
     {
+      "name": "watchpin_reputation",
+      "description": "Look up a public MCP endpoint's last recorded verdict and fingerprint for free."
+    },
+    {
+      "name": "watchpin_inspect",
+      "description": "Inspect public MCP tool definitions and compare with an approved pin. Paid inspection."
+    },
+    {
+      "name": "watchpin_monitor",
+      "description": "Enroll an approved server for recurring checks and signed webhook alerts. Requires a key and renewal approval."
+    },
+    {
       "name": "hallux_account",
       "description": "Show credits, plan and pricing for the key in use, or free-tier status."
     }

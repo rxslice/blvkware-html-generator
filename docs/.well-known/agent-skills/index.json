@@ -2,6 +2,13 @@
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [
     {
+      "name": "watchpin",
+      "type": "skill-md",
+      "description": "Review public MCP server reputation, inspect tool definitions and monitor changes to an approved fingerprint.",
+      "url": "https://blvkware.dev/.well-known/agent-skills/watchpin/SKILL.md",
+      "digest": "sha256:bfba6a7eb58e247e315acf4bacb25026862b6fff833bbd00529a257a6a283036"
+    },
+    {
       "name": "filehunter",
       "type": "skill-md",
       "description": "Find GitHub releases, PyPI wheels and model files, compare revisions and check SHA-256 digests over MCP or HTTP.",
