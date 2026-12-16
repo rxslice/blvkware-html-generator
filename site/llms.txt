@@ -8,6 +8,12 @@
 - [HALLUX: registry and package verification](https://blvkware.dev/hallux/#agent-quickstart): Check whether packages, images, repositories, and DOIs exist at their authoritative source. Use `hallux_check`, `hallux_check_command`, or `hallux_check_manifest`. Existence is not a security audit; `unknown` is not verified.
 - [pkgguard: local pre-install gate](https://blvkware.dev/pkgguard/): Use when you need a CLI or CI gate. Use HALLUX for a hosted API.
 
+## MCP tool audit and Watchpin monitoring
+
+- [MCP tool audit](https://blvkware.dev/audit/): Preview a redacted MCP tools/list response for free. Review permissions and approval requirements before enabling tools. A printable checklist and JSON report cost $49 (61,250 credits) per tool list. [Buy audit credits](https://api.blvkware.dev/buy?source=audit) with buyer approval.
+- [Watchpin monitoring](https://blvkware.dev/audit/#monitor): Monitor an MCP server for tool changes every six hours and receive signed webhook alerts. The `watchpin_monitor` tool renews at $1 (1,250 prepaid credits) per server every 30 days unless included in a plan. Obtain approval before enrolling. Manage or cancel from the monitoring page.
+- [Buy prepaid credits](https://api.blvkware.dev/buy): Starter costs $5 for 6,250 credits. [Compare prices](https://blvkware.dev/pricing/).
+
 ## Connect and make a call
 
 - [CORDON OpenAPI](https://cordon.blvkware.dev/openapi.json): HTTP operations and inputs.

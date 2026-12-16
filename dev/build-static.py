@@ -1602,9 +1602,22 @@ def build_public_pricing():
         "termsOfService": "https://blvkware.dev/terms/",
         "privacyPolicy": "https://blvkware.dev/privacy/",
         "pricing": "https://blvkware.dev/pricing/",
+        "mcpToolAudit": {
+            "name": "MCP tool audit",
+            "url": "https://blvkware.dev/audit/",
+            "description": "Free permission preview for redacted MCP tool definitions. Printable approval checklist and JSON report cost $49 per tool list.",
+        },
+        "watchpinMonitoring": {
+            "name": "Watchpin monitoring",
+            "url": "https://blvkware.dev/audit/#monitor",
+            "description": "MCP server change alerts every six hours via signed webhooks. Renews at $1 per server every 30 days from prepaid credits unless included in a plan.",
+        },
     })
     if "watchpin" not in entries:
         catalog_data["entries"].append(WATCHPIN_ENTRY)
+    watchpin = entries.get("watchpin", WATCHPIN_ENTRY)
+    if "watchpin_monitor" not in watchpin["tools"]:
+        watchpin["tools"].append("watchpin_monitor")
     catalog_data["roadmap"] = [
         {"id": "toll", "name": "Toll", "summary": "Meter MCP calls, enforce spending budgets, and invoice for usage.",
          "status": "in-development"},

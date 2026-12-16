@@ -10,7 +10,17 @@
     "identifier": "did:web:blvkware.dev",
     "termsOfService": "https://blvkware.dev/terms/",
     "privacyPolicy": "https://blvkware.dev/privacy/",
-    "pricing": "https://blvkware.dev/pricing/"
+    "pricing": "https://blvkware.dev/pricing/",
+    "mcpToolAudit": {
+      "name": "MCP tool audit",
+      "url": "https://blvkware.dev/audit/",
+      "description": "Free permission preview for redacted MCP tool definitions. Printable approval checklist and JSON report cost $49 per tool list."
+    },
+    "watchpinMonitoring": {
+      "name": "Watchpin monitoring",
+      "url": "https://blvkware.dev/audit/#monitor",
+      "description": "MCP server change alerts every six hours via signed webhooks. Renews at $1 per server every 30 days from prepaid credits unless included in a plan."
+    }
   },
   "trust": {
     "verificationMethod": "domain",
@@ -251,7 +261,8 @@
       "description": "Vet an MCP server before an agent connects: fetches its live tool definitions, scans for tool poisoning (hidden instructions, exfiltration, shadowing, credential parameters, invisible characters) and reports drift since the version you pinned. Verdict ALLOW / REVIEW / BLOCK / UNVERIFIED.",
       "tools": [
         "watchpin_inspect",
-        "watchpin_reputation"
+        "watchpin_reputation",
+        "watchpin_monitor"
       ],
       "mcp": "https://api.blvkware.dev/mcp",
       "pricing": {
