@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://blvkware.dev/filehunter/">
 <meta property="og:image" content="https://blvkware.dev/assets/logo-512.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FileHunter","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","url":"https://blvkware.dev/filehunter/","downloadUrl":"https://blvkware.dev/filehunter/filehunter.mjs","softwareVersion":"1.0.0","softwareRequirements":"Node.js 22 or later for local MCP","description":"Read-only MCP tools for finding direct GitHub, PyPI and Hugging Face files, comparing versions and checking publisher SHA-256 digests.","publisher":{"@type":"Organization","name":"BlvkWare","url":"https://blvkware.dev/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FileHunter","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","url":"https://blvkware.dev/filehunter/","downloadUrl":"https://blvkware.dev/filehunter/filehunter.mjs","softwareVersion":"1.1.0","softwareRequirements":"Node.js 22 or later for local MCP","description":"Read-only MCP tools for finding direct GitHub, PyPI and Hugging Face files, comparing versions and checking publisher SHA-256 digests.","publisher":{"@type":"Organization","name":"BlvkWare","url":"https://blvkware.dev/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <style>
 *{box-sizing:border-box} :root{color-scheme:dark;--lime:#d7f75e;--ink:#f0f3e7;--soft:#b8c1ae;--line:#3b4436;--mono:'DM Mono',monospace}
@@ -75,15 +75,15 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <section class="section" id="connect"><h2>Connect over MCP</h2><div>
 <h3>Hosted MCP server</h3>
 <p>Add this Streamable HTTP URL to your MCP client. The free preview requires no key and allows 30 requests per minute per IP at each edge location.</p>
-<pre tabindex="0">https://filehunter.blvkware.dev/mcp</pre>
+<pre>https://filehunter.blvkware.dev/mcp</pre>
 <p>Prefer HTTP? Use the <a href="https://filehunter.blvkware.dev/openapi.json">OpenAPI specification</a> or try this request.</p>
-<pre tabindex="0">curl https://filehunter.blvkware.dev/v1/file_manifest \
+<pre>curl https://filehunter.blvkware.dev/v1/file_manifest \
   -H 'Content-Type: application/json' \
   -d '{"source":"pypi","project":"httpx","extension":"whl"}'</pre>
 <h3>Local MCP server</h3>
 <p>Run the free server locally with Node.js 22 or later. Download the module, check its <a href="/filehunter/filehunter.sha256">SHA-256 checksum</a> and set the absolute file path in your MCP client.</p>
 <div class="actions"><a class="action" download href="/filehunter/filehunter.mjs">Download filehunter.mjs</a><a href="/.well-known/agent-skills/filehunter/SKILL.md">Agent instructions</a></div>
-<pre tabindex="0">{
+<pre>{
   "mcpServers": {
     "filehunter": {
       "command": "node",
@@ -100,11 +100,12 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <dt><code>file_search</code></dt><dd>Find GitHub repositories and Hugging Face models by keyword. Confirm the publisher before choosing a project.</dd>
 <dt><code>file_manifest</code></dt><dd>Get a file list for a project or revision. Filter by extension, filename terms and byte limit. Pass the returned revision and next offset to continue a stable search.</dd>
 <dt><code>file_check</code></dt><dd>Save a fingerprint of the whole listing. On the next run, supply it as <code>previous_sha256</code> to detect metadata changes, including a replacement under an existing filename.</dd>
+<dt><code>file_verify_batch</code></dt><dd>Check up to 25 files from one release in a single lookup. Send source, project, revision and a files array with each public filename and locally computed sha256. Keep the request under 16 KiB. Review mismatches and unknown results separately. Only all_matched=true confirms every digest.</dd>
 <dt><code>file_compare</code></dt><dd>Compare two releases by filename and digest. Files with insufficient evidence are marked unknown. Renames appear as removals and additions.</dd>
 <dt><code>file_verify</code></dt><dd>Compare a SHA-256 computed by your own client with a published digest for the exact filename and revision. A missing digest yields unknown.</dd>
 </dl>
 <h3>Example arguments for file_manifest</h3>
-<pre tabindex="0">{"source":"pypi","project":"httpx",
+<pre>{"source":"pypi","project":"httpx",
  "revision":"0.28.1","extension":"whl"}</pre>
 <p>Use <a href="/hallux/">HALLUX</a> to check an identifier before lookup and <a href="/cordon/">CORDON</a> to inspect untrusted text in a workflow.</p>
 </div></section>

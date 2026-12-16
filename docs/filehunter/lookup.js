@@ -45,11 +45,13 @@ form.onsubmit = async event => {
     for (const control of form.elements) control.disabled = false;
   }
 };
-if (navigator.modelContext?.registerTool) {
+const context = navigator.modelContext?.registerTool ? navigator.modelContext : document.modelContext;
+if (typeof context?.registerTool === "function") {
   for (const { name, description, inputSchema } of tools) {
-    navigator.modelContext.registerTool({
+    try { Promise.resolve(context.registerTool({
       name, description, inputSchema,
       execute: async args => ({ content: [{ type: "text", text: JSON.stringify(await run(name, args)) }] }),
-    });
+    })).catch(() => console.warn("Unable to register", name));
+    } catch { console.warn("Unable to register", name); }
   }
 }
