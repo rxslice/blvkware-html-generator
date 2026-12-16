@@ -1,6 +1,12 @@
 {
   "servers": [
     {
+      "name": "filehunter",
+      "url": "https://filehunter.blvkware.dev/mcp",
+      "transport": "streamable-http",
+      "card": "https://blvkware.dev/.well-known/mcp/filehunter.json"
+    },
+    {
       "name": "hallux",
       "url": "https://api.blvkware.dev/hallux/mcp",
       "transport": "streamable-http",

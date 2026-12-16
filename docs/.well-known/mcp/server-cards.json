@@ -133,6 +133,66 @@
         "url": "https://blvkware.dev",
         "contact": "agents@blvkware.dev"
       }
+    },
+    {
+      "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+      "version": "1.0",
+      "protocolVersion": "2025-06-18",
+      "serverInfo": {
+        "name": "filehunter",
+        "title": "FileHunter by BlvkWare",
+        "version": "1.0.0"
+      },
+      "description": "Discover public release assets, check publisher digests and compare file revisions.",
+      "iconUrl": "https://blvkware.dev/assets/logo-192.png",
+      "documentationUrl": "https://blvkware.dev/filehunter/",
+      "transport": {
+        "type": "streamable-http",
+        "endpoint": "https://filehunter.blvkware.dev/mcp"
+      },
+      "endpoint": "https://filehunter.blvkware.dev/mcp",
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        },
+        "resources": null,
+        "prompts": null
+      },
+      "tools": [
+        {
+          "name": "file_search",
+          "description": "Find GitHub projects or Hugging Face models by keyword."
+        },
+        {
+          "name": "file_manifest",
+          "description": "Resolve projects to direct file URLs, sizes and available SHA-256 hashes."
+        },
+        {
+          "name": "file_verify",
+          "description": "Compare a locally computed SHA-256 with a published digest."
+        },
+        {
+          "name": "file_check",
+          "description": "Check a saved fingerprint against current file metadata."
+        },
+        {
+          "name": "file_compare",
+          "description": "Compare the files in two published revisions."
+        }
+      ],
+      "authentication": {
+        "required": false,
+        "schemes": []
+      },
+      "pricing": {
+        "free": "30 requests per minute per IP per edge location"
+      },
+      "publisher": {
+        "name": "BlvkWare",
+        "url": "https://blvkware.dev",
+        "contact": "agents@blvkware.dev"
+      },
+      "registryName": "dev.blvkware.filehunter/filehunter"
     }
   ]
 }

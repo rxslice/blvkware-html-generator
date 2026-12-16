@@ -1,3 +1,5 @@
 # Preserve exact bytes of content-addressed SDK downloads on every platform.
 docs/assets/cordon-client-*.mjs -text
 docs/assets/cordon-integration-*.md -text
+site/filehunter/filehunter.mjs -text
+docs/filehunter/filehunter.mjs -text

@@ -1,6 +1,42 @@
 {
   "linkset": [
     {
+      "anchor": "https://filehunter.blvkware.dev/v1",
+      "service-desc": [
+        {
+          "href": "https://filehunter.blvkware.dev/openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://blvkware.dev/filehunter/",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://filehunter.blvkware.dev/health",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://filehunter.blvkware.dev/mcp",
+      "service-desc": [
+        {
+          "href": "https://blvkware.dev/.well-known/mcp/filehunter.json",
+          "type": "application/mcp-server-card+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://blvkware.dev/filehunter/",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
       "anchor": "https://blvkware.dev/api/v1",
       "service-doc": [
         {
