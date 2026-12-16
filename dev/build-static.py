@@ -422,6 +422,7 @@ MARKETING_PAGES = [
     # prices are written in the page and the page points at /v1/pricing on the
     # service as the machine-readable source.
     ("cordon.html", "cordon"),
+    ("integrations.html", "integrations"),
     # Original measurement: one public test page through eighteen HTML readers.
     # Its table is generated from site/data/hidden-text-readers-2026-11.csv.
     ("hidden-text-html-extractors.html", "hidden-text-html-extractors"),
@@ -461,6 +462,7 @@ SITEMAP = [
     ("/build/", "0.9", "monthly"),
     ("/hallux/", "0.9", "weekly"),
     ("/cordon/", "0.9", "weekly"),
+    ("/integrations/", "0.7", "monthly"),
     ("/hidden-text-html-extractors/", "0.85", "monthly"),
     ("/ai-package-hallucination-data/", "0.85", "monthly"),
     ("/mcp-server-security-data/", "0.85", "weekly"),
@@ -1669,6 +1671,9 @@ def build_catalog_site():
     shutil.copyfile(SITE, os.path.join(OUT_DIR, "index.html"))
     for slug in ("legal", "terms", "privacy", "refund"):
         shutil.copyfile(Path(ROOT) / "site" / (slug + ".html"), Path(OUT_DIR) / slug / "index.html")
+    integrations = Path(OUT_DIR) / "integrations"
+    integrations.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(Path(ROOT) / "site" / "integrations.html", integrations / "index.html")
     build_public_pricing()
     build_not_found_page()
     write_seo_files()
