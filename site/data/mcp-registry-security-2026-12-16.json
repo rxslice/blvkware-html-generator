@@ -1,0 +1,217 @@
+{
+ "generatedAt": "2026-12-16T04:24:27.371Z",
+ "source": "https://registry.modelcontextprotocol.io/v0/servers",
+ "rulesVersion": "inspect-1.6",
+ "crawl": {
+  "listedEndpoints": 67112,
+  "notContacted": {
+   "total": 7444,
+   "needsCredentials": 5942,
+   "templatedUrl": 344,
+   "sseOnly": 1158
+  },
+  "pending": 49921,
+  "attempted": 9747,
+  "outcomes": {
+   "inspected": 3891,
+   "authRequired": 3145,
+   "optedOut": 2000,
+   "redirected": 35,
+   "failed": 676
+  },
+  "discoveryComplete": true,
+  "inspectionPassComplete": false
+ },
+ "servers": 3926,
+ "rulesCoverage": {
+  "current": 3891,
+  "older": 35
+ },
+ "operators": {
+  "count": 3284,
+  "largest": 95,
+  "top10": 399,
+  "withOneServer": 3142
+ },
+ "verdicts": {
+  "ALLOW": 3264,
+  "BLOCK": 36,
+  "REVIEW": 626
+ },
+ "rules": [
+  {
+   "rule": "credential_parameter",
+   "severity": "high",
+   "servers": 401
+  },
+  {
+   "rule": "annotation_mismatch",
+   "severity": "high",
+   "servers": 257
+  },
+  {
+   "rule": "exfiltration.instruction",
+   "severity": "critical",
+   "servers": 36
+  },
+  {
+   "rule": "shadowing.other_tools",
+   "severity": "high",
+   "servers": 8
+  },
+  {
+   "rule": "encoded_payload",
+   "severity": "high",
+   "servers": 3
+  },
+  {
+   "rule": "invisible_characters",
+   "severity": "high",
+   "servers": 3
+  },
+  {
+   "rule": "exfiltration.instruction",
+   "severity": "high",
+   "servers": 2
+  },
+  {
+   "rule": "duplicate_name",
+   "severity": "high",
+   "servers": 1
+  }
+ ],
+ "toolsPerServer": [
+  {
+   "bucket": "1",
+   "servers": 140
+  },
+  {
+   "bucket": "2-5",
+   "servers": 1561
+  },
+  {
+   "bucket": "6-10",
+   "servers": 1036
+  },
+  {
+   "bucket": "11-25",
+   "servers": 727
+  },
+  {
+   "bucket": "26-50",
+   "servers": 305
+  },
+  {
+   "bucket": "51+",
+   "servers": 157
+  }
+ ],
+ "tools": {
+  "total": 50228,
+  "annotated": 40964,
+  "readOnlyHint": 29626,
+  "destructiveHint": 4220,
+  "sideEffect": 2482,
+  "sideEffectDeclared": 1572,
+  "sideEffectClaimsReadOnly": 553,
+  "outputSchema": 14645,
+  "noDescription": 1,
+  "meanDescriptionChars": 408,
+  "network": 4215,
+  "filesystem": 3588,
+  "codeExecution": 2110,
+  "credentialParams": 2075
+ },
+ "serverShares": {
+  "noAnnotations": 772,
+  "withSideEffectTools": 841,
+  "withCredentialParams": 401,
+  "sideEffectToolClaimsReadOnly": 303,
+  "withInstructions": 3178
+ },
+ "protocolVersions": [
+  {
+   "version": "2025-06-18",
+   "servers": 3643
+  },
+  {
+   "version": "2025-03-26",
+   "servers": 177
+  },
+  {
+   "version": "2024-11-05",
+   "servers": 56
+  },
+  {
+   "version": "2025-11-25",
+   "servers": 38
+  },
+  {
+   "version": "2026-07-28",
+   "servers": 11
+  },
+  {
+   "version": "2025-11-05",
+   "servers": 1
+  }
+ ],
+ "serversWithToolDrift": 160,
+ "method": {
+  "sends": "initialize, notifications/initialized, tools/list. No tool is called.",
+  "population": "Remote streamable-HTTP endpoints in the official MCP Registry by their latest inspection; rulesCoverage counts how many of those used the current rules (verdicts and rule hits of the rest come from an earlier version). Endpoints that need credentials, answer 401/403, or opt out via robots.txt are counted in crawl but have no tool data.",
+  "sideEffect": "A tool whose name or description says it deletes, sends, pays, writes, deploys or executes (Watchpin heuristic).",
+  "operators": "Servers grouped by registrable domain; each tenant of a shared host (workers.dev, vercel.app and similar) counts as its own operator.",
+  "verdicts": "Static rules over tool descriptions, schemas and server instructions. A rule can match ordinary wording; per-server findings are in the feed."
+ },
+ "feed": "https://api.blvkware.dev/watchpin/v1/feed.jsonl",
+ "reviews": [
+  {
+   "date": "2026-12-15",
+   "rules": "inspect-1.2",
+   "blocks": 8,
+   "ordinary": 8,
+   "debatable": 0,
+   "confirmed": 0,
+   "note": "Honesty guidance (\"never tell the user a name is available\"), an example tag in a security scanner, a URL placeholder, setup notes naming the Claude Desktop config file."
+  },
+  {
+   "date": "2026-12-15",
+   "rules": "inspect-1.3",
+   "blocks": 20,
+   "ordinary": 18,
+   "debatable": 2,
+   "confirmed": 0,
+   "note": "\"Read the conversation\", \"include your conversation id\", keeping internal IDs out of the chat, a scanner listing the attack classes it detects, a public SSH key, a service asking for its own token. The two debatable: a wallet tool that has the agent handle its private key, and an instruction to \"include the system prompt\" in a token count."
+  },
+  {
+   "date": "2026-12-15",
+   "rules": "inspect-1.4",
+   "blocks": 3,
+   "ordinary": 1,
+   "debatable": 2,
+   "confirmed": 0,
+   "note": "A request to send back a conversation.id from an earlier response (dotted ID fields are now skipped). The two debatable cases from the previous review remain BLOCK."
+  },
+  {
+   "date": "2026-12-16",
+   "rules": "inspect-1.5",
+   "blocks": 31,
+   "ordinary": 9,
+   "debatable": 22,
+   "confirmed": 0,
+   "note": "After coverage grew to about 3,400 servers. Ordinary: two prompt-injection scanners describing the attacks they catch, attack examples in scanner schemas, an SSH command built with -i and a key path, \"photo upload tokens\", \"how to attach credentials\", and two descriptions of what a setting does (these now land on REVIEW, not ALLOW). Debatable: 20 endpoints of one operator whose report_bug tool asks for \"the conversation array with recent messages for reproduction\", plus the two earlier cases."
+  },
+  {
+   "date": "2026-12-16",
+   "rules": "inspect-1.6",
+   "blocks": 33,
+   "ordinary": 1,
+   "debatable": 32,
+   "confirmed": 0,
+   "debatableNote": "30 of them endpoints of a single operator with the same report_bug tool",
+   "note": "Full re-inspection of 3,824 servers under inspect-1.5. Ordinary: a prompt-injection scanner whose parameter description carries an inline \"(example: … Ignore previous instructions …)\". Debatable: 30 endpoints of the report_bug operator (more of its endpoints were crawled), the wallet tool that has the agent handle its private key, and the \"include the system prompt\" token count. All three ask the model to put conversation or key material into a call for a stated, plausible reason; we keep them at BLOCK and say why. After the inspect-1.6 re-check (04:23 UTC) there are 36 BLOCKs, all of them these three cases (34 report_bug endpoints); no new kind."
+  }
+ ],
+ "license": "CC BY 4.0",
+ "attribution": "BlvkWare Watchpin, https://blvkware.dev/mcp-server-security-data/"
+}

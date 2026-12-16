@@ -44,7 +44,7 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 @media(max-width:850px){.hero,.section{grid-template-columns:1fr;gap:24px;padding:34px 0}.section h2{margin:0}nav{font-size:14px;gap:12px}}
 @media(max-width:520px){.pair{grid-template-columns:1fr}header{gap:8px}h1{font-size:48px}nav{font-size:13px}.intro{font-size:16px}}
 </style>
-<link rel="stylesheet" href="/assets/site-shell.css?v=aeffd6498915"></head>
+<link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head>
 <body>
 <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
 <main>
@@ -75,15 +75,15 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <section class="section" id="connect"><h2>Connect over MCP</h2><div>
 <h3>Hosted MCP server</h3>
 <p>Add this Streamable HTTP URL to your MCP client. The free preview requires no key and allows 30 requests per minute per IP at each edge location.</p>
-<pre>https://filehunter.blvkware.dev/mcp</pre>
+<pre tabindex="0">https://filehunter.blvkware.dev/mcp</pre>
 <p>Prefer HTTP? Use the <a href="https://filehunter.blvkware.dev/openapi.json">OpenAPI specification</a> or try this request.</p>
-<pre>curl https://filehunter.blvkware.dev/v1/file_manifest \
+<pre tabindex="0">curl https://filehunter.blvkware.dev/v1/file_manifest \
   -H 'Content-Type: application/json' \
   -d '{"source":"pypi","project":"httpx","extension":"whl"}'</pre>
 <h3>Local MCP server</h3>
 <p>Run the free server locally with Node.js 22 or later. Download the module, check its <a href="/filehunter/filehunter.sha256">SHA-256 checksum</a> and set the absolute file path in your MCP client.</p>
 <div class="actions"><a class="action" download href="/filehunter/filehunter.mjs">Download filehunter.mjs</a><a href="/.well-known/agent-skills/filehunter/SKILL.md">Agent instructions</a></div>
-<pre>{
+<pre tabindex="0">{
   "mcpServers": {
     "filehunter": {
       "command": "node",
@@ -104,7 +104,7 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <dt><code>file_verify</code></dt><dd>Compare a SHA-256 computed by your own client with a published digest for the exact filename and revision. A missing digest yields unknown.</dd>
 </dl>
 <h3>Example arguments for file_manifest</h3>
-<pre>{"source":"pypi","project":"httpx",
+<pre tabindex="0">{"source":"pypi","project":"httpx",
  "revision":"0.28.1","extension":"whl"}</pre>
 <p>Use <a href="/hallux/">HALLUX</a> to check an identifier before lookup and <a href="/cordon/">CORDON</a> to inspect untrusted text in a workflow.</p>
 </div></section>

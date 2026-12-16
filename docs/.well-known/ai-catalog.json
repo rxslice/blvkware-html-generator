@@ -252,35 +252,6 @@
       ]
     },
     {
-      "id": "watchpin",
-      "name": "Watchpin",
-      "type": "application/openapi+json",
-      "url": "https://api.blvkware.dev/openapi.json",
-      "endpoint": "https://api.blvkware.dev/watchpin/v1/inspect",
-      "documentation": "https://api.blvkware.dev/watchpin",
-      "description": "Vet an MCP server before an agent connects: fetches its live tool definitions, scans for tool poisoning (hidden instructions, exfiltration, shadowing, credential parameters, invisible characters) and reports drift since the version you pinned. Verdict ALLOW / REVIEW / BLOCK / UNVERIFIED.",
-      "tools": [
-        "watchpin_inspect",
-        "watchpin_reputation",
-        "watchpin_monitor"
-      ],
-      "mcp": "https://api.blvkware.dev/mcp",
-      "pricing": {
-        "model": "per-inspection",
-        "currency": "USD",
-        "pricePerInspection": 0.008,
-        "reputationLookup": 0,
-        "note": "Failed connections are not charged. Pay with a bk_live_ key or account-less via x402 (USDC on Base)."
-      },
-      "status": "live",
-      "representativeQueries": [
-        "is this MCP server safe to connect",
-        "detect MCP tool poisoning",
-        "MCP rug pull detection",
-        "pin MCP tool definitions"
-      ]
-    },
-    {
       "id": "filehunter",
       "name": "FileHunter API",
       "type": "application/openapi+json",
@@ -317,6 +288,35 @@
       "identifier": "urn:air:blvkware.dev:server:filehunter-mcp",
       "displayName": "FileHunter MCP server",
       "endpoint": "https://filehunter.blvkware.dev/mcp"
+    },
+    {
+      "id": "watchpin",
+      "name": "Watchpin",
+      "type": "application/openapi+json",
+      "url": "https://api.blvkware.dev/openapi.json",
+      "endpoint": "https://api.blvkware.dev/watchpin/v1/inspect",
+      "documentation": "https://api.blvkware.dev/watchpin",
+      "description": "Vet an MCP server before an agent connects: fetches its live tool definitions, scans for tool poisoning (hidden instructions, exfiltration, shadowing, credential parameters, invisible characters) and reports drift since the version you pinned. Verdict ALLOW / REVIEW / BLOCK / UNVERIFIED.",
+      "tools": [
+        "watchpin_inspect",
+        "watchpin_reputation",
+        "watchpin_monitor"
+      ],
+      "mcp": "https://api.blvkware.dev/mcp",
+      "pricing": {
+        "model": "per-inspection",
+        "currency": "USD",
+        "pricePerInspection": 0.008,
+        "reputationLookup": 0,
+        "note": "Failed connections are not charged. Pay with a bk_live_ key or account-less via x402 (USDC on Base)."
+      },
+      "status": "live",
+      "representativeQueries": [
+        "is this MCP server safe to connect",
+        "detect MCP tool poisoning",
+        "MCP rug pull detection",
+        "pin MCP tool definitions"
+      ]
     }
   ],
   "collections": [],
