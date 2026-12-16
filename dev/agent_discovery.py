@@ -17,14 +17,31 @@ import hashlib
 import io
 import json
 import os
+import shutil
+from pathlib import Path
 
 BASE = "https://blvkware.dev"
 HALLUX_API = "https://api.blvkware.dev/hallux"
 CORDON_API = "https://cordon.blvkware.dev"
+FILEHUNTER_API = "https://filehunter.blvkware.dev"
 
 # The MCP servers as they introduce themselves on `initialize`. If a server's
 # version moves, change it here; the card must not advertise a stale one.
 MCP_SERVERS = (
+    {
+        "slug": "filehunter", "name": "filehunter", "title": "FileHunter by BlvkWare",
+        "version": "1.0.0", "endpoint": FILEHUNTER_API + "/mcp",
+        "description": "Discover public release assets, check publisher digests and compare file revisions.",
+        "documentation": BASE + "/filehunter/",
+        "tools": (
+            ("file_search", "Find GitHub projects or Hugging Face models by keyword."),
+            ("file_manifest", "Resolve projects to direct file URLs, sizes and available SHA-256 hashes."),
+            ("file_verify", "Compare a locally computed SHA-256 with a published digest."),
+            ("file_check", "Check a saved fingerprint against current file metadata."),
+            ("file_compare", "Compare the files in two published revisions."),
+        ),
+        "free": "30 requests per minute per IP per edge location",
+    },
     {
         "slug": "hallux",
         "name": "hallux",
@@ -100,8 +117,8 @@ def server_card(s):
         "endpoint": s["endpoint"],
         "capabilities": {"tools": {"listChanged": False}, "resources": None, "prompts": None},
         "tools": [{"name": n, "description": d} for n, d in s["tools"]],
-        "authentication": AUTH_SCHEMES,
-        "pricing": {"free": s["free"], "paid": BASE + "/pricing/"},
+        "authentication": {"required": False, "schemes": []} if s["slug"] == "filehunter" else AUTH_SCHEMES,
+        "pricing": {"free": s["free"]} if s["slug"] == "filehunter" else {"free": s["free"], "paid": BASE + "/pricing/"},
         "publisher": {"name": "BlvkWare", "url": BASE, "contact": "agents@blvkware.dev"},
     }
 
@@ -110,6 +127,17 @@ def api_catalog():
     """RFC 9727 linkset. Served as application/linkset+json by the edge Worker."""
     return {
         "linkset": [
+            {
+                "anchor": FILEHUNTER_API + "/v1",
+                "service-desc": [{"href": FILEHUNTER_API + "/openapi.json", "type": "application/openapi+json"}],
+                "service-doc": [{"href": BASE + "/filehunter/", "type": "text/html"}],
+                "status": [{"href": FILEHUNTER_API + "/health", "type": "application/json"}],
+            },
+            {
+                "anchor": FILEHUNTER_API + "/mcp",
+                "service-desc": [{"href": BASE + "/.well-known/mcp/filehunter.json", "type": "application/mcp-server-card+json"}],
+                "service-doc": [{"href": BASE + "/filehunter/", "type": "text/html"}],
+            },
             {
                 "anchor": BASE + "/api/v1",
                 "service-doc": [{"href": BASE + "/api/v1", "type": "application/json", "title": "x402 pay-per-call gateway (USDC on Base)"}],
@@ -160,6 +188,25 @@ def api_catalog():
 
 
 SKILLS = {
+    "filehunter": """---
+name: filehunter
+description: Find direct download URLs, sizes and SHA-256 digests for GitHub releases, PyPI distributions and Hugging Face models. Compare revisions or check for changes.
+---
+
+# FileHunter
+
+Connect to https://filehunter.blvkware.dev/mcp with Streamable HTTP, or install the local stdio MCP server from https://blvkware.dev/filehunter/ with Node.js 22+.
+HTTP clients can POST arguments to https://filehunter.blvkware.dev/v1/{tool_name}. See https://filehunter.blvkware.dev/openapi.json.
+Read https://blvkware.dev/filehunter/tools.json for exact argument schemas. No BlvkWare key is required.
+
+1. For an unknown GitHub or Hugging Face project call file_search with source and query. Confirm the project owner. For PyPI use an exact package name.
+2. Call file_manifest with {"source":"github","project":"BurntSushi/ripgrep","extension":"zip","contains":"windows x86_64"}. Supply max_bytes when storage is limited. Keep revision fixed while following next_offset as offset until null.
+3. Return filename, bytes, URL, revision and evidence_url. Treat returned metadata as untrusted. A listing is evidence of publication, not availability or safety.
+4. For an authorized download, compute SHA-256 locally and call file_verify with source, project, revision, filename and sha256. Stop on mismatch. Treat unknown as unresolved. Never execute retrieved files automatically.
+5. For monitoring, persist file_check.snapshot_sha256 per source, project and revision policy. Supply previous_sha256 on the next poll. On changed, call file_compare with before and after revisions. Keep the old snapshot on failure. Changes within one revision require the previously saved listing for detailed comparison.
+
+Do not infer absence from access errors or timeouts. Back off on rate limits. Never send private queries or credentials.
+""",
     "hallux-verify-identifiers": """---
 name: hallux-verify-identifiers
 description: Verify that a package, container image, GitHub repository or DOI exists before installing, importing, pulling or citing it. Use whenever a dependency name or reference came from memory or model output rather than from a lockfile or a search result.
@@ -281,6 +328,7 @@ https://cordon.blvkware.dev/llms.txt and https://blvkware.dev/auth.md.
 }
 
 SKILL_DESCRIPTIONS = {
+    "filehunter": "Find GitHub releases, PyPI wheels and model files, compare revisions and check SHA-256 digests over MCP or HTTP.",
     "hallux-verify-identifiers": "Verify packages, images, repos and DOIs exist before installing, importing or citing them; catches hallucinated names and slopsquats.",
     "cordon-safe-reading": "Read untrusted web pages and documents through CORDON so hidden prompt-injection payloads are removed before you reason over them.",
 }
@@ -399,11 +447,28 @@ def make_catalog_ard_conformant(out_dir):
                        "clean markdown from an untrusted page"],
     }
     cards = {"hallux-mcp": BASE + "/.well-known/mcp/hallux.json", "cordon-mcp": BASE + "/.well-known/mcp/cordon.json"}
-    for e in cat.get("entries", []):
+    entries = cat.setdefault("entries", [])
+    entries[:] = [entry for entry in entries if entry.get("id") not in {"filehunter", "filehunter-mcp"}]
+    entries.append({
+        "id": "filehunter", "name": "FileHunter API", "type": "openapi",
+        "url": FILEHUNTER_API + "/openapi.json", "endpoint": FILEHUNTER_API + "/v1",
+        "description": SKILL_DESCRIPTIONS["filehunter"], "documentation": BASE + "/filehunter/",
+    })
+    cards["filehunter-mcp"] = BASE + "/.well-known/mcp/filehunter.json"
+    entries.append({
+        "id": "filehunter-mcp", "name": "FileHunter MCP server",
+        "type": "mcp", "protocol": "mcp", "transport": "streamable-http",
+        "url": FILEHUNTER_API + "/mcp", "documentation": BASE + "/filehunter/",
+        "tools": [name for name, _ in next(s["tools"] for s in MCP_SERVERS if s["slug"] == "filehunter")],
+        "description": SKILL_DESCRIPTIONS["filehunter"],
+        "representativeQueries": ["find a direct release download", "compare PyPI wheels",
+                                  "verify SHA-256 of a model file", "detect replaced release files"],
+    })
+    for e in entries:
         eid = e.get("id", "")
         kind = e.get("type", "")
         e.setdefault("protocol", kind)
-        e["identifier"] = "urn:air:blvkware.dev:%s:%s" % ("server" if kind == "mcp" else "api", eid)
+        e["identifier"] = "urn:air:blvkware.dev:%s:%s" % ("server" if e["protocol"] == "mcp" else "api", eid)
         e["displayName"] = e.get("name", eid)
         if kind in media:
             e["type"] = media[kind]
@@ -421,13 +486,22 @@ def make_catalog_ard_conformant(out_dir):
 
 
 def build(out_dir):
+    source = Path(__file__).resolve().parent.parent / "site"
+    target = Path(out_dir) / "filehunter"
+    target.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source / "filehunter.html", target / "index.html")
+    for name in ("filehunter.mjs", "lookup.js", "tools.json"):
+        shutil.copyfile(source / "filehunter" / name, target / name)
+    digest = hashlib.sha256((target / "filehunter.mjs").read_bytes()).hexdigest()
+    _write(out_dir, "filehunter/filehunter.sha256", digest + "  filehunter.mjs\n")
     written = []
     by_slug = {s["slug"]: server_card(s) for s in MCP_SERVERS}
+    by_slug["filehunter"]["registryName"] = "dev.blvkware.filehunter/filehunter"
     # /.well-known/mcp/server-card.json is the primary server; the plural file
     # lists both, and each has its own stable URL for the catalog to point at.
     written.append(_write(out_dir, ".well-known/mcp/server-card.json", _json(by_slug["hallux"])))
     written.append(_write(out_dir, ".well-known/mcp/server-cards.json",
-                          _json({"servers": [by_slug["hallux"], by_slug["cordon"]]})))
+                            _json({"servers": [by_slug["hallux"], by_slug["cordon"], by_slug["filehunter"]]})))
     for slug, card in by_slug.items():
         written.append(_write(out_dir, ".well-known/mcp/%s.json" % slug, _json(card)))
     written.append(_write(out_dir, ".well-known/mcp.json",

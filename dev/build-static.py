@@ -406,6 +406,7 @@ MARKETING_PAGES = [
     ("vendor-renewal-tracker.html", "vendor-renewal-tracker"),
     ("subscription-audit.html", "subscription-audit"),
     ("pkgguard.html", "pkgguard"),
+    ("filehunter.html", "filehunter"),
     # Verification infrastructure. A separate business from the agent
     # practice above and aimed at machines rather than at owners, so it
     # carries its own vocabulary and does not link into the hire funnel.
@@ -481,6 +482,7 @@ SITEMAP = [
     ("/audit/", "0.8", "monthly"),
     ("/agent-readiness-lab/", "0.8", "monthly"),
     ("/pkgguard/", "0.95", "weekly"),
+    ("/filehunter/", "0.95", "weekly"),
     ("/vendor-renewal-tracker/calculator/", "0.8", "monthly"),
     ("/vendor-renewal-tracker/importer/", "0.8", "monthly"),
     ("/privacy/", "0.3", "yearly"),
@@ -1692,6 +1694,8 @@ def build_catalog_site():
     shutil.copyfile(Path(ROOT) / "site" / "integrations.html", integrations / "index.html")
     build_public_pricing()
     build_not_found_page()
+    import agent_discovery
+    agent_discovery.build(OUT_DIR)
     write_seo_files()
     add_site_nav()
     self_host_fonts()

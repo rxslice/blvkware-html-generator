@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FileHunter MCP server for release files and SHA-256 checks | BlvkWare</title>
+<meta name="description" content="Find GitHub release assets, PyPI wheels and Hugging Face model files. Compare versions and verify SHA-256 hashes through MCP or the FileHunter API.">
+<link rel="service-desc" type="application/openapi+json" href="https://filehunter.blvkware.dev/openapi.json">
+<link rel="canonical" href="https://blvkware.dev/filehunter/">
+<link rel="icon" href="/assets/favicon-48.png">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="alternate" type="application/json" href="/filehunter/tools.json" title="FileHunter tool schemas">
+<link rel="alternate" type="text/markdown" href="/.well-known/agent-skills/filehunter/SKILL.md" title="FileHunter agent instructions">
+<meta property="og:title" content="FileHunter · Find the right release file">
+<meta property="og:description" content="Get direct artifact URLs, compare revisions and check SHA-256 digests from an agent or browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blvkware.dev/filehunter/">
+<meta property="og:image" content="https://blvkware.dev/assets/logo-512.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FileHunter","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","url":"https://blvkware.dev/filehunter/","downloadUrl":"https://blvkware.dev/filehunter/filehunter.mjs","softwareVersion":"1.0.0","softwareRequirements":"Node.js 22 or later for local MCP","description":"Read-only MCP tools for finding direct GitHub, PyPI and Hugging Face files, comparing versions and checking publisher SHA-256 digests.","publisher":{"@type":"Organization","name":"BlvkWare","url":"https://blvkware.dev/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--lime:#d7f75e;--ink:#f0f3e7;--soft:#b8c1ae;--line:#3b4436;--mono:'DM Mono',monospace}
+body{background:#111410;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;margin:0}
+main,header,footer{margin:auto;width:min(1150px,90vw)}header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+header,footer{padding:24px 0}header{border-bottom:1px solid var(--line)}nav{display:flex;gap:20px}a{color:var(--lime);text-underline-offset:4px}
+header a{color:inherit;text-decoration:none;font-weight:650}.logo{font-size:23px;font-weight:800;letter-spacing:-1px}.logo span,em{color:var(--lime)}
+.hero{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:6%;padding:70px 0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(50px,5.4vw,82px);line-height:1.02;letter-spacing:-.063em;margin:20px 0}
+em{font-family:Georgia,serif;font-weight:400}h2{font-size:clamp(29px,3vw,45px);line-height:1.12;letter-spacing:-.045em;margin-bottom:22px}
+p,footer{color:var(--soft)}.intro{font-size:18px;max-width:46ch}.label,code,pre,small{font:14px/1.6 var(--mono)}
+.label{color:var(--lime);letter-spacing:.09em;text-transform:uppercase}small{color:var(--soft);font-size:12px}
+.actions{display:flex;align-items:center;gap:19px;flex-wrap:wrap;margin-top:26px}
+button,.action{background:var(--lime);color:#14190b;border:0;padding:12px 19px;cursor:pointer;font:700 15px Manrope,sans-serif;border-radius:6px;text-decoration:none}
+button:hover,.action:hover{background:#ecffa2}button:disabled{opacity:.65}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.panel{min-width:0;border:1px solid #465239;background:#191e16;padding:clamp(18px,2.5vw,32px);border-radius:14px}
+.panel h2{font-size:24px;margin:0}.pair{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin:20px 0 12px}label{font-size:14px;color:var(--soft);min-width:0;display:block}
+select,input{display:block;margin-top:6px;width:100%;padding:12px;background:#111410;border:1px solid #56604c;border-radius:6px;font:14px var(--mono);color:var(--ink);height:46px}
+form>button{width:100%;margin:18px 0 12px}#status{font-size:14px;overflow-wrap:anywhere}
+#results{max-height:335px;overflow:auto}article{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;overflow-wrap:anywhere}article a{font:14px var(--mono)}article small{display:block;margin:6px 0;user-select:all}
+.section{border-top:1px solid var(--line);padding:42px 0;display:grid;grid-template-columns:1fr 2fr;gap:5%}.section>div{min-width:0}
+code{color:var(--lime);overflow-wrap:anywhere}pre{background:#1a1f17;padding:18px;overflow:auto;border-radius:8px}h3{font-size:18px;margin:22px 0 6px}h3:first-child{margin-top:0}
+dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px solid var(--line);font-size:14px}
+@media(max-width:850px){.hero,.section{grid-template-columns:1fr;gap:24px;padding:34px 0}.section h2{margin:0}nav{font-size:14px;gap:12px}}
+@media(max-width:520px){.pair{grid-template-columns:1fr}header{gap:8px}h1{font-size:48px}nav{font-size:13px}.intro{font-size:16px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">BlvkWare<span>.</span></a><nav><a href="#connect">Connect MCP</a><a href="#tools">Tools</a><a href="/#catalog">API catalog</a></nav></header>
+<main>
+<section class="hero">
+<div>
+<div class="label">FileHunter / MCP server</div>
+<h1>Find the right<br><em>release file.</em></h1>
+<p class="intro">Give your agent a project name and a file type. FileHunter returns direct download links, pinned revisions, file sizes and available SHA-256 hashes from GitHub, PyPI and Hugging Face.</p>
+<div class="actions"><a class="action" href="#connect">Connect your agent</a><a href="/filehunter/tools.json">Tool schemas</a></div>
+</div>
+<section class="panel" aria-label="Live file lookup">
+<div class="bar"><h2>Look up a release</h2><small>Public projects</small></div>
+<form id="lookup">
+<div class="pair">
+<label>Source<select id="source"><option value="github">GitHub</option><option value="pypi">PyPI</option><option value="huggingface">Hugging Face</option></select></label>
+<label>Project<input id="project" value="BurntSushi/ripgrep" required maxlength="160" spellcheck="false"></label>
+</div>
+<div class="pair">
+<label>Extension<input id="ext" value="zip" maxlength="32" placeholder="Any"></label>
+<label>Filename contains<input id="terms" value="windows x86_64" maxlength="100" placeholder="Any terms"></label>
+</div>
+<button type="submit">Find files</button>
+<p id="status" role="status">Your browser queries the selected registry directly. No account required.</p>
+<div id="results"></div>
+</form>
+</section>
+</section>
+<section class="section" id="connect"><h2>Connect over MCP</h2><div>
+<h3>Hosted MCP server</h3>
+<p>Add this Streamable HTTP URL to your MCP client. The free preview requires no key and allows 30 requests per minute per IP at each edge location.</p>
+<pre>https://filehunter.blvkware.dev/mcp</pre>
+<p>Prefer HTTP? Use the <a href="https://filehunter.blvkware.dev/openapi.json">OpenAPI specification</a> or try this request.</p>
+<pre>curl https://filehunter.blvkware.dev/v1/file_manifest \
+  -H 'Content-Type: application/json' \
+  -d '{"source":"pypi","project":"httpx","extension":"whl"}'</pre>
+<h3>Local MCP server</h3>
+<p>Run the free server locally with Node.js 22 or later. Download the module, check its <a href="/filehunter/filehunter.sha256">SHA-256 checksum</a> and set the absolute file path in your MCP client.</p>
+<div class="actions"><a class="action" download href="/filehunter/filehunter.mjs">Download filehunter.mjs</a><a href="/.well-known/agent-skills/filehunter/SKILL.md">Agent instructions</a></div>
+<pre>{
+  "mcpServers": {
+    "filehunter": {
+      "command": "node",
+      "args": ["/absolute/path/filehunter.mjs"]
+    }
+  }
+}</pre>
+<p>On Windows, use forward slashes in the path, such as <code>C:/Tools/filehunter.mjs</code>. Restart the client and ask it to list FileHunter tools.</p>
+<h3>Try this prompt</h3>
+<p>“Find the Windows x86_64 ZIP files from the latest BurntSushi/ripgrep release. Show the tag, source, file sizes and SHA-256 values. Stop before downloading.”</p>
+</div></section>
+<section class="section" id="tools"><h2>Which tool should my agent use?</h2><div>
+<dl>
+<dt><code>file_search</code></dt><dd>Find GitHub repositories and Hugging Face models by keyword. Confirm the publisher before choosing a project.</dd>
+<dt><code>file_manifest</code></dt><dd>Get a file list for a project or revision. Filter by extension, filename terms and byte limit. Pass the returned revision and next offset to continue a stable search.</dd>
+<dt><code>file_check</code></dt><dd>Save a fingerprint of the whole listing. On the next run, supply it as <code>previous_sha256</code> to detect metadata changes, including a replacement under an existing filename.</dd>
+<dt><code>file_compare</code></dt><dd>Compare two releases by filename and digest. Files with insufficient evidence are marked unknown. Renames appear as removals and additions.</dd>
+<dt><code>file_verify</code></dt><dd>Compare a SHA-256 computed by your own client with a published digest for the exact filename and revision. A missing digest yields unknown.</dd>
+</dl>
+<h3>Example arguments for file_manifest</h3>
+<pre>{"source":"pypi","project":"httpx",
+ "revision":"0.28.1","extension":"whl"}</pre>
+<p>Use <a href="/hallux/">HALLUX</a> to check an identifier before lookup and <a href="/cordon/">CORDON</a> to inspect untrusted text in a workflow.</p>
+</div></section>
+<section class="section"><h2>What can the results prove?</h2><div>
+<h3>Does a direct link mean the file is safe?</h3>
+<p>No. The link comes from registry metadata. A matching digest confirms agreement with the published value. It cannot establish publisher trust or detect malicious code.</p>
+<h3>Can I monitor a release without downloading the files?</h3>
+<p>Yes. Schedule <code>file_check</code> in your agent and store the snapshot with the source and project. A change tells you to inspect the new listing. Identical metadata can hide byte changes when the publisher omits a digest.</p>
+<h3>Where does my query go?</h3>
+<p>Hosted requests pass through BlvkWare to the selected registry. Browser and local lookups contact the registry directly. Use public identifiers only. GitHub can throttle shared hosted requests. If that happens, wait before retrying or use the local server with your own quota. The tools read metadata and leave download and execution decisions to the caller.</p>
+</div></section>
+</main>
+<footer><a href="/">BlvkWare</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
+<script type="module" src="/filehunter/lookup.js"></script>
+</body></html>

@@ -279,6 +279,44 @@
         "MCP rug pull detection",
         "pin MCP tool definitions"
       ]
+    },
+    {
+      "id": "filehunter",
+      "name": "FileHunter API",
+      "type": "application/openapi+json",
+      "url": "https://filehunter.blvkware.dev/openapi.json",
+      "endpoint": "https://filehunter.blvkware.dev/v1",
+      "description": "Find GitHub releases, PyPI wheels and model files, compare revisions and check SHA-256 digests over MCP or HTTP.",
+      "documentation": "https://blvkware.dev/filehunter/",
+      "protocol": "openapi",
+      "identifier": "urn:air:blvkware.dev:api:filehunter",
+      "displayName": "FileHunter API"
+    },
+    {
+      "id": "filehunter-mcp",
+      "name": "FileHunter MCP server",
+      "type": "application/mcp-server-card+json",
+      "protocol": "mcp",
+      "transport": "streamable-http",
+      "url": "https://blvkware.dev/.well-known/mcp/filehunter.json",
+      "documentation": "https://blvkware.dev/filehunter/",
+      "tools": [
+        "file_search",
+        "file_manifest",
+        "file_verify",
+        "file_check",
+        "file_compare"
+      ],
+      "description": "Find GitHub releases, PyPI wheels and model files, compare revisions and check SHA-256 digests over MCP or HTTP.",
+      "representativeQueries": [
+        "find a direct release download",
+        "compare PyPI wheels",
+        "verify SHA-256 of a model file",
+        "detect replaced release files"
+      ],
+      "identifier": "urn:air:blvkware.dev:server:filehunter-mcp",
+      "displayName": "FileHunter MCP server",
+      "endpoint": "https://filehunter.blvkware.dev/mcp"
     }
   ],
   "collections": [],

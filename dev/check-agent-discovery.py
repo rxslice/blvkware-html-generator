@@ -62,7 +62,7 @@ def main():
         registry = json.loads(get(REGISTRY, "application/json")[1])
         names = {row["server"]["name"]: row for row in registry["servers"]}
         for card in cards["servers"]:
-            name = "dev.blvkware/" + card["serverInfo"]["name"]
+            name = card.get("registryName") or "dev.blvkware/" + card["serverInfo"]["name"]
             published = names.get(name, {})
             server = published.get("server", {})
             status = published.get("_meta", {}).get("io.modelcontextprotocol.registry/official", {}).get("status")

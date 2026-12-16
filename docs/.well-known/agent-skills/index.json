@@ -2,6 +2,13 @@
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [
     {
+      "name": "filehunter",
+      "type": "skill-md",
+      "description": "Find GitHub releases, PyPI wheels and model files, compare revisions and check SHA-256 digests over MCP or HTTP.",
+      "url": "https://blvkware.dev/.well-known/agent-skills/filehunter/SKILL.md",
+      "digest": "sha256:1adbb18d8a18f0c5ac3a7c62ddcd9b80db47cb3fb0e36557e1f96e5598f1822e"
+    },
+    {
       "name": "hallux-verify-identifiers",
       "type": "skill-md",
       "description": "Verify packages, images, repos and DOIs exist before installing, importing or citing them; catches hallucinated names and slopsquats.",

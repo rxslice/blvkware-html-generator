@@ -4,6 +4,8 @@
 
 ## Pick the API
 
+- [FileHunter](https://blvkware.dev/filehunter/) · [MCP](https://filehunter.blvkware.dev/mcp) · [OpenAPI](https://filehunter.blvkware.dev/openapi.json): Find release assets, Python wheels and model weights. Use file_manifest for direct links, file_check for metadata drift, file_compare for revisions and file_verify for SHA-256 comparisons. [Tool input schemas](https://blvkware.dev/filehunter/tools.json) · [Agent skill](https://blvkware.dev/.well-known/agent-skills/filehunter/SKILL.md).
+
 - [CORDON: prompt injection detection and web-to-Markdown](https://blvkware.dev/cordon/#agent-quickstart): Use for public webpages, fetched text or HTML, and structured JSON tool results. Use `cordon_read`, `cordon_scan`, or `cordon_scan_tool_result`. Inspection is a risk signal, not a guarantee.
 - [HALLUX: registry and package verification](https://blvkware.dev/hallux/#agent-quickstart): Check whether packages, images, repositories, and DOIs exist at their authoritative source. Use `hallux_check`, `hallux_check_command`, or `hallux_check_manifest`. Existence is not a security audit; `unknown` is not verified.
 - [pkgguard: local pre-install gate](https://blvkware.dev/pkgguard/): Use when you need a CLI or CI gate. Use HALLUX for a hosted API.
