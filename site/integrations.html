@@ -4,27 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agent integrations: LangChain, MCP and HTTP | BlvkWare</title>
-  <meta name="description" content="Try the local CORDON LangChain example or connect BlvkWare's CORDON and HALLUX APIs over MCP or HTTP.">
+  <meta name="description" content="Set up BlvkWare MCP servers, connect the JavaScript SDK or try HTTP requests for CORDON, HALLUX, Watchpin and FileHunter.">
   <link rel="canonical" href="https://blvkware.dev/integrations/">
   <link rel="stylesheet" href="/assets/fonts/fonts.css">
   <link rel="stylesheet" href="/assets/catalog.css">
   <link rel="stylesheet" href="/assets/site-shell.css">
-  <style>article{max-width:44rem;margin:clamp(3rem,8vw,7rem) auto;font-size:1.125rem}article h1{font-size:clamp(2.4rem,6vw,4.7rem);max-width:none}article h2{margin:1.8em 0 .6em;line-height:1.2}</style>
+  <style>article{max-width:44rem;margin:clamp(3rem,8vw,7rem) auto;font-size:1.125rem}article h1{font-size:clamp(2.4rem,6vw,4.7rem);max-width:none}article h2{margin:1.8em 0 .6em;line-height:1.2}article pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#191f16;border:1px solid var(--line);padding:1rem;border-radius:.4rem;font:.91rem/1.65 var(--mono)}article code{overflow-wrap:anywhere;color:var(--acid)}article li+li{margin-top:.75rem}article p+p{margin-top:1rem}</style>
 </head>
 <body>
   <a class="skip" href="#integrations">Skip to integrations</a>
   <div class="wrap"><main id="integrations"><article>
     <p class="kicker">BLVKWARE / DEVELOPER TOOLS</p>
     <h1>Integrate BlvkWare with your agent</h1>
-    <h2>LangChain: inspect a tool result</h2>
+    <p class="note">Use a remote MCP server for tool discovery, the JavaScript SDK for a local gateway, or HTTP for one request at a time.</p>
+    <h2>Which MCP server do I need?</h2>
+    <p>Choose Streamable HTTP in your client. Add only the endpoints you need. Watchpin shares the HALLUX connection.</p>
+    <ul>
+      <li><a href="/cordon/">CORDON</a> &middot; <code>https://cordon.blvkware.dev/mcp</code><br>Use <code>cordon_read</code> for a public page or <code>cordon_scan_tool_result</code> for JSON already in hand.</li>
+      <li><a href="/hallux/">HALLUX</a> and <a href="https://api.blvkware.dev/watchpin">Watchpin</a> &middot; <code>https://api.blvkware.dev/hallux/mcp</code><br>Use <code>hallux_check</code> before installing a dependency. Start MCP reviews with the free <code>watchpin_reputation</code> lookup. Require approval before paid inspections or monitoring.</li>
+      <li><a href="/filehunter/">FileHunter</a> &middot; <code>https://filehunter.blvkware.dev/mcp</code><br>Use <code>file_manifest</code> for direct URLs and <code>file_verify_batch</code> to compare up to 25 local digests with a release.</li>
+    </ul>
+    <h2>Check a Python package and find its wheel</h2>
+    <p>These examples use the public tiers. First check that the distribution exists. Stop if the lookup is unresolved or the owner is unexpected.</p>
+    <pre><code>curl -fsS https://api.blvkware.dev/hallux/v1/check/pkg.pypi/httpx</code></pre>
+    <p>Then request a specific release. The response includes filenames, download URLs, sizes and available SHA-256 values.</p>
+    <pre><code>curl -fsS https://filehunter.blvkware.dev/v1/file_manifest -H 'Content-Type: application/json' -d '{"source":"pypi","project":"httpx","revision":"0.28.1","extension":"whl"}'</code></pre>
+    <p>Compute the digest of the downloaded bytes locally. A mismatch means stop. A missing digest leaves verification unresolved. A match alone cannot establish safety.</p>
+    <h2>JavaScript SDK</h2>
+    <pre><code>npm i blvkware</code></pre>
+    <p>Import <code>createGateway</code> from <code>blvkware/gateway</code>. Follow the <a href="https://api.blvkware.dev/integrations">gateway setup and examples</a> or review the <a href="https://www.npmjs.com/package/blvkware">npm package</a>.</p>
+    <h2>Inspect a LangChain tool result</h2>
     <p>Use the local CORDON example to see how tool output can be inspected before it enters model context. This is a BlvkWare example, not an official LangChain integration.</p>
     <p><a href="/assets/cordon-langchain-pilot.zip">Download the LangChain example</a> · <a href="/assets/cordon-integration.md">CORDON integration guide</a></p>
-    <h2>MCP and HTTP quickstarts</h2>
+    <h2>Interpret results</h2>
     <ul>
       <li><a href="/cordon/">CORDON</a> inspects untrusted content and tool results. A clean verdict is not a safety guarantee.</li>
       <li><a href="/hallux/">HALLUX</a> checks identifiers against their registries. A match does not establish that a dependency is safe to install.</li>
     </ul>
-    <p><a href="/pricing/">Compare API pricing</a></p>
+    <p><a href="/pricing/">Estimate API costs</a> &middot; <a href="/.well-known/agent-skills/index.json">Agent skills</a></p>
   </article></main></div>
 </body>
 </html>

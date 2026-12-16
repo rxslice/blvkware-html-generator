@@ -1674,7 +1674,7 @@ def build_public_pricing():
     for token in sorted(values, key=len, reverse=True):
         page = page.replace(token, values[token])
     schema = {"@context": "https://schema.org", "@type": "WebPage",
-              "name": "HALLUX and CORDON API pricing", "url": "https://blvkware.dev/pricing/",
+              "name": "API pricing for AI agents", "url": "https://blvkware.dev/pricing/",
               "isPartOf": {"@id": "https://blvkware.dev/#website"},
               "mainEntity": {"@type": "OfferCatalog", "name": "Shared prepaid API credits",
                              "itemListElement": [{"@type": "Offer", "priceCurrency": "USD",
