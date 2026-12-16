@@ -1,6 +1,6 @@
 {
   "name": "filehunter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "endpoint": "https://filehunter.blvkware.dev/mcp",
   "transport": "streamable-http",
   "tools": [
@@ -32,6 +32,54 @@
         "required": [
           "source",
           "query"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "checked_at": {
+            "type": "string"
+          },
+          "evidence_url": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "github",
+                    "pypi",
+                    "huggingface"
+                  ]
+                }
+              },
+              "required": [
+                "project",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "next_tool": {
+            "type": "string",
+            "enum": [
+              "file_manifest"
+            ]
+          }
+        },
+        "required": [
+          "checked_at",
+          "evidence_url",
+          "items",
+          "next_tool"
         ],
         "additionalProperties": false
       },
@@ -104,6 +152,110 @@
         ],
         "additionalProperties": false
       },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "github",
+              "pypi",
+              "huggingface"
+            ]
+          },
+          "project": {
+            "type": "string",
+            "description": "GitHub owner/repo, PyPI package name, or Hugging Face owner/model.",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "string"
+          },
+          "evidence_url": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "provider_metadata"
+            ]
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-fA-F0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "filename",
+                "url",
+                "bytes",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "source",
+          "project",
+          "revision",
+          "evidence_url",
+          "evidence",
+          "checked_at",
+          "total",
+          "next_offset",
+          "items"
+        ],
+        "additionalProperties": false
+      },
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -144,6 +296,73 @@
         "required": [
           "source",
           "project"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "github",
+              "pypi",
+              "huggingface"
+            ]
+          },
+          "project": {
+            "type": "string",
+            "description": "GitHub owner/repo, PyPI package name, or Hugging Face owner/model.",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "string"
+          },
+          "evidence_url": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "provider_metadata"
+            ]
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "changed",
+              "unchanged"
+            ]
+          },
+          "snapshot_sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "file_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missing_digests": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "source",
+          "project",
+          "revision",
+          "evidence_url",
+          "evidence",
+          "checked_at",
+          "status",
+          "snapshot_sha256",
+          "file_count",
+          "missing_digests"
         ],
         "additionalProperties": false
       },
@@ -196,6 +415,268 @@
           "revision",
           "filename",
           "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "github",
+              "pypi",
+              "huggingface"
+            ]
+          },
+          "project": {
+            "type": "string",
+            "description": "GitHub owner/repo, PyPI package name, or Hugging Face owner/model.",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "string"
+          },
+          "evidence_url": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "provider_metadata"
+            ]
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "match",
+              "mismatch",
+              "unknown"
+            ]
+          },
+          "expected_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "file_not_listed",
+              "digest_unavailable",
+              "digest_compared",
+              "ambiguous_filename"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "project",
+          "revision",
+          "evidence_url",
+          "evidence",
+          "checked_at",
+          "filename",
+          "result",
+          "expected_sha256",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "file_verify_batch",
+      "description": "Check 1 to 25 distinct filenames and local SHA-256 values from one project revision in one registry lookup. Only all_matched=true confirms every digest. Do not send file contents or private paths.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "github",
+              "pypi",
+              "huggingface"
+            ]
+          },
+          "project": {
+            "type": "string",
+            "description": "GitHub owner/repo, PyPI package name, or Hugging Face owner/model.",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "string",
+            "description": "Optional GitHub tag, PyPI version or model commit. Omit for current release or default model revision.",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 25,
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "description": "Exact public filename or model path",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-fA-F0-9]{64}$"
+                }
+              },
+              "required": [
+                "filename",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "source",
+          "project",
+          "revision",
+          "files"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "github",
+              "pypi",
+              "huggingface"
+            ]
+          },
+          "project": {
+            "type": "string",
+            "description": "GitHub owner/repo, PyPI package name, or Hugging Face owner/model.",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "revision": {
+            "type": "string"
+          },
+          "evidence_url": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": [
+              "provider_metadata"
+            ]
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "all_matched": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mismatch": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "match",
+              "mismatch",
+              "unknown"
+            ],
+            "additionalProperties": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "match",
+                    "mismatch",
+                    "unknown"
+                  ]
+                },
+                "expected_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-fA-F0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "file_not_listed",
+                    "digest_unavailable",
+                    "digest_compared",
+                    "ambiguous_filename"
+                  ]
+                }
+              },
+              "required": [
+                "filename",
+                "result",
+                "expected_sha256",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "source",
+          "project",
+          "revision",
+          "evidence_url",
+          "evidence",
+          "checked_at",
+          "all_matched",
+          "counts",
+          "items"
         ],
         "additionalProperties": false
       },
@@ -254,6 +735,121 @@
           "source",
           "project",
           "before"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "github",
+              "pypi",
+              "huggingface"
+            ]
+          },
+          "project": {
+            "type": "string",
+            "description": "GitHub owner/repo, PyPI package name, or Hugging Face owner/model.",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "unchanged": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "evidence_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "removed",
+                    "changed",
+                    "unknown"
+                  ]
+                },
+                "before_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-fA-F0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "after_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-fA-F0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "filename",
+                "status",
+                "before_sha256",
+                "after_sha256"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "source",
+          "project",
+          "checked_at",
+          "before",
+          "after",
+          "unchanged",
+          "evidence_urls",
+          "total",
+          "next_offset",
+          "items"
         ],
         "additionalProperties": false
       },

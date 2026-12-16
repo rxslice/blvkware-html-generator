@@ -276,6 +276,7 @@
         "file_manifest",
         "file_verify",
         "file_check",
+        "file_verify_batch",
         "file_compare"
       ],
       "description": "Find GitHub releases, PyPI wheels and model files, compare revisions and check SHA-256 digests over MCP or HTTP.",

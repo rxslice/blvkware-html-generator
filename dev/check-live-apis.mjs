@@ -136,19 +136,26 @@ const checks = [
     const [card, health, spec, schema, client, checksum] = await Promise.all([
       json(site + '/.well-known/mcp/filehunter.json'), json(filehunter + '/health'),
       json(filehunter + '/openapi.json'), json(site + '/filehunter/tools.json'),
-      request(site + '/filehunter/filehunter.mjs'), request(site + '/filehunter/filehunter.sha256')
+      request(site + '/filehunter/filehunter.mjs').then(r => r.arrayBuffer()), request(site + '/filehunter/filehunter.sha256').then(r => r.text())
     ]);
     assert.equal(health.status, 'ok');
-    const names = ['file_search', 'file_manifest', 'file_verify', 'file_check', 'file_compare'];
+    const names = ['file_search', 'file_manifest', 'file_verify', 'file_verify_batch', 'file_check', 'file_compare'];
     await checkMcp(filehunter, card, health, names);
     for (const name of names) {
       assert(spec.paths['/v1/' + name]?.post, 'Missing HTTP operation ' + name);
-      assert((schema.tools || schema).some(t => t.name === name && t.inputSchema), 'Missing schema ' + name);
+      assert((schema.tools || schema).some(t => t.name === name && t.inputSchema && t.outputSchema), 'Missing schema ' + name);
     }
-    const digest = await crypto.subtle.digest('SHA-256', await client.arrayBuffer());
-    assert.equal((await checksum.text()).trim(), Buffer.from(digest).toString('hex') + '  filehunter.mjs');
+    const digest = await crypto.subtle.digest('SHA-256', client);
+    assert.equal(checksum.trim(), Buffer.from(digest).toString('hex') + '  filehunter.mjs');
     const data = await json(filehunter + '/v1/file_manifest', {body:{source:'pypi', project:'httpx', revision:'0.28.1', extension:'whl'}});
     assert.equal(data.items[0].filename, 'httpx-0.28.1-py3-none-any.whl');
+    const batch = await json(filehunter + '/v1/file_verify_batch', {body:{
+      source:'pypi',project:'httpx',revision:'0.28.1',files:[
+        {filename:data.items[0].filename,sha256:data.items[0].sha256},
+        {filename:'missing-test-file.whl',sha256:'0'.repeat(64)}
+      ]}});
+    assert.equal(batch.all_matched,false);
+    assert.deepEqual(batch.counts,{match:1,mismatch:0,unknown:1});
     assert.match(data.items[0].sha256, /^[a-f0-9]{64}$/);
   }],
   ['Published rates, purchase links and prepaid packs agree', async () => {

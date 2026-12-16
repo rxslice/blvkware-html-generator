@@ -1,5 +1,5 @@
 // FileHunter agent edition. Node 22+ over stdio, or import as an ES module.
-export const version = "1.0.0";
+export const version = "1.1.0";
 const docs = "https://blvkware.dev/filehunter/";
 const text = (description, maxLength = 160) => ({ type: "string", description, minLength: 1, maxLength });
 const hex = { type: "string", pattern: "^[a-fA-F0-9]{64}$" };
@@ -23,6 +23,8 @@ const definitions = {
     object({ ...lookup, previous_sha256: hex }, ["source", "project"])],
   file_verify: ["Compare a locally computed SHA-256 against the exact filename at a specified registry revision. Returns match, mismatch or unknown. A match does not establish safety.",
     object({ ...lookup, filename: text("Exact filename or model path", 512), sha256: hex }, ["source", "project", "revision", "filename", "sha256"])],
+  file_verify_batch: ["Check 1 to 25 distinct filenames and local SHA-256 values from one project revision in one registry lookup. Only all_matched=true confirms every digest. Do not send file contents or private paths.",
+    object({ ...lookup, files: {type:"array", minItems:1, maxItems:25, items:object({filename:text("Exact public filename or model path",512),sha256:hex},["filename","sha256"])} }, ["source","project","revision","files"])],
   file_compare: ["Compare two published revisions of one project. Reports added, removed, changed and unverifiable files. Use offset to continue.",
     object({ source, project, before: text("Earlier tag, version or commit"), after: text("Later revision, defaults to current"), limit: filters.limit, offset: filters.offset }, ["source", "project", "before"])],
 };
@@ -35,8 +37,28 @@ if (localPort && /^\d{1,5}$/.test(localPort) && +localPort > 0 && +localPort <= 
       limit: filters.limit }, ["query"]),
   ];
 }
+const string = {type:"string"};
+const count = {type:"integer", minimum:0};
+const nullableDigest = {anyOf:[hex,{type:"null"}]};
+const record = properties => object(properties,Object.keys(properties));
+const list = items => ({type:"array",items});
+const choice = (...values) => ({type:"string",enum:values});
+const provenance = {source,project,revision:string,evidence_url:string,evidence:choice("provider_metadata"),checked_at:string};
+const pagination = {total:count,next_offset:{anyOf:[count,{type:"null"}]}};
+const verified = {filename:string,result:choice("match","mismatch","unknown"),expected_sha256:nullableDigest,
+  reason:choice("file_not_listed","digest_unavailable","digest_compared","ambiguous_filename")};
+const output = {
+  file_search:record({checked_at:string,evidence_url:string,items:list(record({project:string,source})),next_tool:choice("file_manifest")}),
+  file_manifest:record({...provenance,...pagination,items:list(record({filename:string,url:string,bytes:{anyOf:[count,{type:"null"}]},sha256:nullableDigest}))}),
+  file_check:record({...provenance,status:choice("baseline","changed","unchanged"),snapshot_sha256:hex,file_count:count,missing_digests:count}),
+  file_compare:record({source,project,checked_at:string,before:string,after:string,unchanged:count,evidence_urls:list(string),...pagination,
+    items:list(record({filename:string,status:choice("added","removed","changed","unknown"),before_sha256:nullableDigest,after_sha256:nullableDigest}))}),
+  file_verify:record({...provenance,...verified}),
+  file_verify_batch:record({...provenance,all_matched:{type:"boolean"},counts:record({match:count,mismatch:count,unknown:count}),items:list(record(verified))}),
+};
+
 export const tools = Object.entries(definitions).map(([name, [description, inputSchema]]) => ({
-  name, description, inputSchema, annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+  name, description, inputSchema, ...(output[name] ? {outputSchema:output[name]} : {}), annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
 }));
 const invalid = message => { throw new Error(message); };
 const encode = encodeURIComponent;
@@ -48,7 +70,17 @@ function validate(name, args) {
   for (const [key, value] of Object.entries(args)) {
     if (!Object.hasOwn(schema.properties, key)) invalid("Unknown field");
     const rule = schema.properties[key];
-    if (rule.type === "integer") {
+    if (rule.type === "array") {
+      if (!Array.isArray(value) || value.length < rule.minItems || value.length > rule.maxItems) invalid("Invalid files");
+      const seen = new Set();
+      for (const item of value) {
+        if (!item || typeof item !== "object" || Array.isArray(item) || Object.keys(item).length !== 2 ||
+            !Object.hasOwn(item,"filename") || !Object.hasOwn(item,"sha256")) invalid("Invalid file entry");
+        validate("file_verify", {source:args.source,project:args.project,revision:args.revision,filename:item.filename,sha256:item.sha256});
+        if (seen.has(item.filename)) invalid("Invalid duplicate filename");
+        seen.add(item.filename);
+      }
+    } else if (rule.type === "integer") {
       if (!Number.isSafeInteger(value) || value < rule.minimum || value > rule.maximum) invalid("Invalid " + key);
     } else if (typeof value !== "string" || !value.trim() || value !== value.trim() ||
                value.length > rule.maxLength || (rule.enum && !rule.enum.includes(value)) ||
@@ -180,11 +212,20 @@ export async function run(name, args) {
     return { ...evidence, checked_at, status, snapshot_sha256, file_count: files.length,
       missing_digests: files.filter(f => !f.sha256).length };
   }
-  if (name === "file_verify") {
-    const file = files.find(f => f.filename === args.filename);
-    const result = !file?.sha256 ? "unknown" : file.sha256 === args.sha256.toLowerCase() ? "match" : "mismatch";
-    return { ...evidence, checked_at, filename: args.filename, result, expected_sha256: file?.sha256 ?? null,
-      reason: !file ? "file_not_listed" : !file.sha256 ? "digest_unavailable" : "digest_compared" };
+  if (name === "file_verify" || name === "file_verify_batch") {
+    const indexed = new Map();
+    for (const f of files) indexed.set(f.filename, indexed.has(f.filename) ? null : f);
+    function verify({filename,sha256}) {
+      const file = indexed.get(filename);
+      const result = !file?.sha256 ? "unknown" : file.sha256 === sha256.toLowerCase() ? "match" : "mismatch";
+      const reason = file === null ? "ambiguous_filename" : !file ? "file_not_listed" : !file.sha256 ? "digest_unavailable" : "digest_compared";
+      return { filename, result, expected_sha256:file?.sha256 ?? null, reason };
+    }
+    if (name === "file_verify") return { ...evidence, checked_at, ...verify(args) };
+    const items = args.files.map(verify);
+    const counts = {match:0,mismatch:0,unknown:0};
+    for (const item of items) counts[item.result]++;
+    return { ...evidence, checked_at, all_matched:counts.match === items.length, counts, items };
   }
   const terms = args.contains?.toLowerCase().split(/\s+/) ?? [];
   const matches = files.filter(f => {

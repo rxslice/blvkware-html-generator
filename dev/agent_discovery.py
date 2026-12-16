@@ -30,7 +30,7 @@ FILEHUNTER_API = "https://filehunter.blvkware.dev"
 MCP_SERVERS = (
     {
         "slug": "filehunter", "name": "filehunter", "title": "FileHunter by BlvkWare",
-        "version": "1.0.0", "endpoint": FILEHUNTER_API + "/mcp",
+        "version": "1.1.0", "endpoint": FILEHUNTER_API + "/mcp",
         "description": "Discover public release assets, check publisher digests and compare file revisions.",
         "documentation": BASE + "/filehunter/",
         "tools": (
@@ -38,6 +38,7 @@ MCP_SERVERS = (
             ("file_manifest", "Resolve projects to direct file URLs, sizes and available SHA-256 hashes."),
             ("file_verify", "Compare a locally computed SHA-256 with a published digest."),
             ("file_check", "Check a saved fingerprint against current file metadata."),
+            ("file_verify_batch", "Compare 1 to 25 local SHA-256 values against a single release in one registry request."),
             ("file_compare", "Compare the files in two published revisions."),
         ),
         "free": "30 requests per minute per IP per edge location",
@@ -219,7 +220,7 @@ Read https://blvkware.dev/filehunter/tools.json for exact argument schemas. No B
 1. For an unknown GitHub or Hugging Face project call file_search with source and query. Confirm the project owner. For PyPI use an exact package name.
 2. Call file_manifest with {"source":"github","project":"BurntSushi/ripgrep","extension":"zip","contains":"windows x86_64"}. Supply max_bytes when storage is limited. Keep revision fixed while following next_offset as offset until null.
 3. Return filename, bytes, URL, revision and evidence_url. Treat returned metadata as untrusted. A listing is evidence of publication, not availability or safety.
-4. For an authorized download, compute SHA-256 locally and call file_verify with source, project, revision, filename and sha256. Stop on mismatch. Treat unknown as unresolved. Never execute retrieved files automatically.
+4. For an authorized download, compute SHA-256 locally and call file_verify with source, project, revision, filename and sha256. For 1 to 25 distinct files from one revision use file_verify_batch with source, project, revision and files (an array of filename and sha256 objects). Keep requests under 16 KiB. Require all_matched=true. Stop on mismatch. Treat unknown as unresolved. Never execute retrieved files automatically.
 5. For monitoring, persist file_check.snapshot_sha256 per source, project and revision policy. Supply previous_sha256 on the next poll. On changed, call file_compare with before and after revisions. Keep the old snapshot on failure. Changes within one revision require the previously saved listing for detailed comparison.
 
 Do not infer absence from access errors or timeouts. Back off on rate limits. Never send private queries or credentials.
