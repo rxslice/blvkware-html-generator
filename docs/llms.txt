@@ -36,6 +36,11 @@
 - [How does an indirect prompt injection attack occur?](https://blvkware.dev/indirect-prompt-injection/): Follow a supplier quote from a web page to an AI agent, see how outside instructions influence a decision, and test ten ways text enters an extractor.
 - [AI agent security risks and tools](https://blvkware.dev/ai-agent-security/): Compare CORDON and HALLUX for web content, MCP tool results and package checks. See which decisions still need separate permissions and review.
 
+## Integration examples
+
+- [MCP endpoints, HTTP walkthrough and JavaScript SDK](https://blvkware.dev/integrations/). Install with npm i blvkware and import createGateway from blvkware/gateway.
+- [Prepaid cost estimator](https://blvkware.dev/pricing/#estimate). Enter paid volumes after free allowances and plan credits.
+
 ## Access and support
 
 - [Authentication](https://blvkware.dev/auth.md): Free-tier access and key handling.
