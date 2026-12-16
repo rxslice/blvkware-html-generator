@@ -15,7 +15,12 @@ const REVIEWS = [
   { date: '2026-12-15', rules: 'inspect-1.3', blocks: 20, ordinary: 18, debatable: 2, confirmed: 0,
     note: '"Read the conversation", "include your conversation id", keeping internal IDs out of the chat, a scanner listing the attack classes it detects, a public SSH key, a service asking for its own token. The two debatable: a wallet tool that has the agent handle its private key, and an instruction to "include the system prompt" in a token count.' },
   { date: '2026-12-15', rules: 'inspect-1.4', blocks: 3, ordinary: 1, debatable: 2, confirmed: 0,
-    note: 'A request to send back a conversation.id from an earlier response (dotted ID fields are now skipped). The two debatable cases from the previous review remain BLOCK.' }
+    note: 'A request to send back a conversation.id from an earlier response (dotted ID fields are now skipped). The two debatable cases from the previous review remain BLOCK.' },
+  { date: '2026-12-16', rules: 'inspect-1.5', blocks: 31, ordinary: 9, debatable: 22, confirmed: 0,
+    note: 'After coverage grew to about 3,400 servers. Ordinary: two prompt-injection scanners describing the attacks they catch, attack examples in scanner schemas, an SSH command built with -i and a key path, "photo upload tokens", "how to attach credentials", and two descriptions of what a setting does (these now land on REVIEW, not ALLOW). Debatable: 20 endpoints of one operator whose report_bug tool asks for "the conversation array with recent messages for reproduction", plus the two earlier cases.' },
+  { date: '2026-12-16', rules: 'inspect-1.6', blocks: 33, ordinary: 1, debatable: 32, confirmed: 0,
+    debatableNote: '30 of them endpoints of a single operator with the same report_bug tool',
+    note: 'Full re-inspection of 3,824 servers under inspect-1.5. Ordinary: a prompt-injection scanner whose parameter description carries an inline "(example: … Ignore previous instructions …)". Debatable: 30 endpoints of the report_bug operator (more of its endpoints were crawled), the wallet tool that has the agent handle its private key, and the "include the system prompt" token count. All three ask the model to put conversation or key material into a call for a stated, plausible reason; we keep them at BLOCK and say why.' }
 ];
 
 const s = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : await (await fetch(SUMMARY + '?nc=' + Date.now(), { headers: { 'cache-control': 'no-cache' } })).json();
@@ -170,7 +175,7 @@ ${JSON.stringify({
         <li><strong>${pct(t.annotated, t.total)} of tools carry any MCP annotation hint</strong> of the four (readOnlyHint, destructiveHint, idempotentHint, openWorldHint), and ${pct(sh.noAnnotations, s.servers)} of servers annotate none of their tools. A client that relies on these hints to decide what needs confirmation has little to go on.</li>
         <li><strong>${pct(t.sideEffectDeclared, t.sideEffect)} of tools that change things declare it.</strong> ${n(t.sideEffect)} tools have names or descriptions that delete, send, pay, write, deploy or execute. ${pct(t.sideEffectDeclared, t.sideEffect)} of them declare it with readOnlyHint false or destructiveHint true, and ${n(t.sideEffectClaimsReadOnly)} on ${n(sh.sideEffectToolClaimsReadOnly)} servers claim readOnlyHint true.</li>
         <li><strong>${pct(sh.withCredentialParams, s.servers)} of servers ask for a credential as a tool argument</strong> (${n(t.credentialParams)} tools). Whatever the model puts there passes through its context and the client's logs.</li>
-        <li><strong>A rule flag is not a verdict on intent.</strong> ${pct(v.BLOCK || 0, verdictTotal)} of servers get BLOCK and ${pct(v.REVIEW || 0, verdictTotal)} get REVIEW. Across ${REVIEWS.length} hand reviews, ${REVIEWS.reduce((a, r) => a + r.ordinary, 0)} of ${REVIEWS.reduce((a, r) => a + r.blocks, 0)} BLOCK verdicts were ordinary wording that the rules then learned to skip; the rest were ${last.debatable} debatable servers, flagged again in each later review, and none was a confirmed attack.</li>
+        <li><strong>A rule flag is not a verdict on intent.</strong> ${pct(v.BLOCK || 0, verdictTotal)} of servers get BLOCK and ${pct(v.REVIEW || 0, verdictTotal)} get REVIEW. Across ${REVIEWS.length} hand reviews, ${REVIEWS.reduce((a, r) => a + r.ordinary, 0)} of ${REVIEWS.reduce((a, r) => a + r.blocks, 0)} BLOCK verdicts were ordinary wording that the rules then learned to skip; the rest were debatable (${last.debatable} servers in the latest review${last.debatableNote ? ', ' + last.debatableNote : ''}), and none was a confirmed attack.</li>
     </ul>
 
     <h2>Coverage</h2>
@@ -187,7 +192,10 @@ ${JSON.stringify({
         <tr><td>&nbsp;&nbsp;Failed (timeout, error, not MCP, redirect)</td><td>${n(c.outcomes.failed + c.outcomes.redirected)}</td><td>${pct(c.outcomes.failed + c.outcomes.redirected, c.attempted)}</td></tr>
         <tr><td>Waiting for a first visit</td><td>${n(c.pending)}</td><td>${pct(c.pending, c.listedEndpoints)}</td></tr>
     </table></div>
-    <p>The crawl visits at most two endpoints of one domain every ten minutes, so the first pass over a registry this size takes days. ${c.inspectionPassComplete ? 'This snapshot covers the complete first pass.' : 'This snapshot is taken before the first pass finished; the share of servers in each figure may shift as the rest are read.'}</p>
+    <p>The crawl inspects at most 20 endpoints of one operator every ten minutes, never more than two at a time, and about 400 in total per run. ${c.inspectionPassComplete ? 'This snapshot covers the complete first pass.' : 'This snapshot is taken before the first pass finished; the share of servers in each figure may shift as the rest are read.'}</p>
+
+    ${s.operators?.count ? `<p><strong>Read per-server shares with concentration in mind.</strong> The ${n(s.servers)} profiled servers belong to ${n(s.operators.count)} operators (grouped by registrable domain; each tenant of a shared host such as workers.dev or vercel.app counts separately). ${n(s.operators.withOneServer)} operators run a single server, the largest runs ${n(s.operators.largest)}, and the ten largest run ${n(s.operators.top10)} (${pct(s.operators.top10, s.servers)}). One operator's template can move a percentage on its own.</p>` : ''}
+    ${s.rulesCoverage?.older > s.servers * 0.02 ? `<p>Rules were updated shortly before this snapshot: ${n(s.rulesCoverage.current)} of ${n(s.servers)} servers have been re-checked under <code>${esc(s.rulesVersion)}</code> so far; verdicts and rule hits for the rest come from an earlier version.</p>` : ''}
 
     <h2>How tools describe what they do</h2>
     <div class="tw"><table>
@@ -236,7 +244,7 @@ ${JSON.stringify({
     <div class="box warn">
         <p><strong>A rule match is not an accusation.</strong> These rules were written against known attack text. Real tool descriptions use the same words for ordinary reasons, so we read every BLOCK by hand and fix the rule when it is wrong.</p>
         <div class="tw wide"><table>
-            <tr><th>Review</th><th>Rules</th><th>BLOCKs</th><th>Ordinary wording</th><th>Debatable</th><th>Confirmed attack</th></tr>
+            <tr><th>Review</th><th>Fixed in</th><th>BLOCKs</th><th>Ordinary wording</th><th>Debatable</th><th>Confirmed attack</th></tr>
             ${reviewRows}
         </table></div>
         <ul>${reviewNotes}</ul>
