@@ -223,6 +223,8 @@ Read https://blvkware.dev/filehunter/tools.json for exact argument schemas. No B
 4. For an authorized download, compute SHA-256 locally and call file_verify with source, project, revision, filename and sha256. For 1 to 25 distinct files from one revision use file_verify_batch with source, project, revision and files (an array of filename and sha256 objects). Keep requests under 16 KiB. Require all_matched=true. Stop on mismatch. Treat unknown as unresolved. Never execute retrieved files automatically.
 5. For monitoring, persist file_check.snapshot_sha256 per source, project and revision policy. Supply previous_sha256 on the next poll. On changed, call file_compare with before and after revisions. Keep the old snapshot on failure. Changes within one revision require the previously saved listing for detailed comparison.
 
+For scheduled checks with local history, see https://blvkware.dev/filehunter/#monitor. Run release-watch.mjs in a persistent directory. It requests one CORDON text scan for a baseline or changed snapshot. Use the free default unless a paid scan budget is approved. Never retry a pending paid scan automatically. The receipt covers the submitted metadata record, not the artifact bytes.
+
 Do not infer absence from access errors or timeouts. Back off on rate limits. Never send private queries or credentials.
 """,
     "hallux-verify-identifiers": """---
@@ -511,6 +513,10 @@ def build(out_dir):
     shutil.copyfile(source / "filehunter.html", target / "index.html")
     for name in ("filehunter.mjs", "lookup.js", "tools.json"):
         shutil.copyfile(source / "filehunter" / name, target / name)
+    # Ship the same verified receipt client in one dependency-free CLI download.
+    watch = (source / "cordon-client.mjs").read_text(encoding="utf8") + "\n" + (source / "filehunter" / "release-watch.mjs").read_text(encoding="utf8")
+    _write(out_dir, "filehunter/release-watch.mjs", watch)
+    _write(out_dir, "filehunter/release-watch.sha256", hashlib.sha256(watch.encode()).hexdigest() + "  release-watch.mjs\n")
     digest = hashlib.sha256((target / "filehunter.mjs").read_bytes()).hexdigest()
     _write(out_dir, "filehunter/filehunter.sha256", digest + "  filehunter.mjs\n")
     written = []

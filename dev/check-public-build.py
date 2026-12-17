@@ -138,6 +138,7 @@ def main():
         print("ok: public build succeeded with no unresolved HALLUX tokens")
 
         subprocess.run(["node", "dev/check-estimator.mjs"], cwd=repo, check=True)
+        subprocess.run(["node", "--test", "dev/check-release-watch.mjs"], cwd=repo, check=True)
         check_pages_archive(repo)
         before = tree_hash(os.path.join(repo, "docs"))
         strict = dict(env, BLVKWARE_REQUIRE_HALLUX="1")

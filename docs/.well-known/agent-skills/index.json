@@ -13,7 +13,7 @@
       "type": "skill-md",
       "description": "Find GitHub releases, PyPI wheels and model files, compare revisions and check SHA-256 digests over MCP or HTTP.",
       "url": "https://blvkware.dev/.well-known/agent-skills/filehunter/SKILL.md",
-      "digest": "sha256:cc57b4f2a383d13053ec8af67bce42e5906b114439cc667a1724fee052ecb2c1"
+      "digest": "sha256:b2d918579fa0b7fba5a40000f497e7dd37e42390e95ab86a6a0e2f10d63a461f"
     },
     {
       "name": "hallux-verify-identifiers",

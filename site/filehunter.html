@@ -46,14 +46,14 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 </style>
 </head>
 <body>
-<header><a class="logo" href="/">BlvkWare<span>.</span></a><nav><a href="#connect">Connect MCP</a><a href="#tools">Tools</a><a href="/#catalog">API catalog</a></nav></header>
+<header><a class="logo" href="/">BlvkWare<span>.</span></a><nav><a href="#connect">Connect MCP</a><a href="#tools">Tools</a><a href="#monitor">Monitor</a><a href="/#catalog">API catalog</a></nav></header>
 <main>
 <section class="hero">
 <div>
 <div class="label">FileHunter / MCP server</div>
 <h1>Find the right<br><em>release file.</em></h1>
 <p class="intro">Give your agent a project name and a file type. FileHunter returns direct download links, pinned revisions, file sizes and available SHA-256 hashes from GitHub, PyPI and Hugging Face.</p>
-<div class="actions"><a class="action" href="#connect">Connect your agent</a><a href="/filehunter/tools.json">Tool schemas</a></div>
+<div class="actions"><a class="action" href="#connect">Connect your agent</a><a href="#monitor">Monitor releases</a><a href="/filehunter/tools.json">Tool schemas</a></div>
 </div>
 <section class="panel" aria-label="Live file lookup">
 <div class="bar"><h2>Look up a release</h2><small>Public projects</small></div>
@@ -108,6 +108,20 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <pre>{"source":"pypi","project":"httpx",
  "revision":"0.28.1","extension":"whl"}</pre>
 <p>Use <a href="/hallux/">HALLUX</a> to check an identifier before lookup and <a href="/cordon/">CORDON</a> to inspect untrusted text in a workflow.</p>
+</div></section>
+<section class="section" id="monitor"><h2>Track release changes</h2><div>
+<p>Keep a local history of release fingerprints with a signed CORDON scan receipt. Run this check from a scheduled job or CI runner with persistent storage. No package or model files are downloaded.</p>
+<div class="actions"><a class="action" download href="/filehunter/release-watch.mjs">Download release-watch.mjs</a><a href="/filehunter/release-watch.sha256">SHA-256</a></div>
+<h3>Run a check with Node.js 22+</h3>
+<pre>node release-watch.mjs pypi httpx</pre>
+<p>Run again from the same directory. Omit the revision to follow the current release, or add a tag, version or commit to watch a fixed revision. Other sources include <code>github BurntSushi/ripgrep</code> and <code>huggingface google-bert/bert-base-uncased</code>.</p>
+<p>The command prints JSON. Exit 0 means baseline or unchanged, 2 means changed, 3 requires review and 1 signals an error. Save <code>.filehunter-watch</code> between runs. Use the returned path to verify a saved record.</p>
+<pre>node release-watch.mjs verify PATH_TO_RECORD</pre>
+<h3>What does it cost?</h3>
+<p>Start on the free CORDON allowance. Unchanged listings use no scan credits. For paid use, set <code>BLVKWARE_API_KEY</code> in your secret manager and append <code>--paid</code>. Each initial or changed record requests one CORDON unit ($0.0008 prepaid). The key goes only to CORDON. Never send it to FileHunter or paste it into chat.</p>
+<p>If a paid run is interrupted, reconcile usage before manually clearing its <code>in-progress</code> file. The tool will not automatically repeat an uncertain charge.</p>
+<div class="actions"><a class="action" href="https://api.blvkware.dev/buy">Buy prepaid credits</a><a href="/pricing/#estimate">Estimate usage</a></div>
+<p>Only public project metadata and fingerprints are submitted. CORDON signs its scan of that record. The receipt does not authenticate the publisher, inspect the artifact or guarantee safety. Verification needs access to CORDON public keys.</p>
 </div></section>
 <section class="section"><h2>What can the results prove?</h2><div>
 <h3>Does a direct link mean the file is safe?</h3>
