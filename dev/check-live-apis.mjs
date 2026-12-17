@@ -1,4 +1,4 @@
-// Operator-run, free-tier smoke check. No credentials, payment or automatic retries.
+// Operator-run, free-tier smoke check. No credentials, payments or retries of API calls.
 import assert from 'node:assert/strict';
 import { toolResultText, verifyReceipt } from '../docs/assets/cordon-client.mjs';
 
@@ -86,7 +86,39 @@ async function checkMcp(base, card, health, expectedTools) {
   for (const tool of expectedTools) assert(live.has(tool) && published.has(tool), `missing documented tool: ${tool}`);
 }
 
+// Pages and this job start concurrently on push. Wait for the matching static
+// cards before spending any free-tier units. Scheduled checks never wait.
+if (process.env.GITHUB_EVENT_NAME === 'push') {
+  const {readFile} = await import('node:fs/promises');
+  const {setTimeout:delay} = await import('node:timers/promises');
+  const paths = ['/.well-known/mcp/server-cards.json','/.well-known/mcp/filehunter.json','/filehunter/tools.json'];
+  const expected = await Promise.all(paths.map(async path =>
+    JSON.parse(await readFile(new URL('../docs' + path, import.meta.url), 'utf8'))));
+  const deadline = Date.now() + 120_000;
+  for (;;) {
+    try {
+      const live = await Promise.all(paths.map(path => json(site + path, {headers:{'Cache-Control':'no-cache'}})));
+      assert.deepEqual(live,expected,'Published discovery files have not caught up with the release');
+      break;
+    } catch (error) {
+      if (Date.now() >= deadline) throw error;
+      console.log('Waiting for Pages to publish discovery files');
+      await delay(10000);
+    }
+  }
+}
+
 const checks = [
+  ['Public skills match their published SHA-256 digests', async () => {
+    const {skills} = await json(site + '/.well-known/agent-skills/index.json');
+    for (const name of ['filehunter','watchpin','hallux-verify-identifiers','cordon-safe-reading']) {
+      const skill = skills.find(entry => entry.name === name);
+      assert.equal(skill?.url, site + '/.well-known/agent-skills/' + name + '/SKILL.md');
+      const bytes = await (await request(skill.url)).arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256',bytes);
+      assert.equal(skill.digest,'sha256:' + Buffer.from(digest).toString('hex'), name + ' skill changed');
+    }
+  }],
   ['Live checkout configuration and webhook method guard', async () => {
     const config = await json(hallux + '/v1/billing/config');
     const p = config.paddle;
