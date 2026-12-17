@@ -1,6 +1,6 @@
 """Measure task-first retrieval on the live Cloudflare Search for Agents index.
 
-Uses eight small branded-domain queries without product names and one official
+Uses task queries without product names plus one official
 registry lookup. The optional gate fails on missed top-three or registry drift.
 """
 import argparse
@@ -13,6 +13,10 @@ import urllib.request
 SITE = "https://blvkware.dev"
 REGISTRY = "https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.blvkware&version=latest"
 CASES = (
+    ("find GitHub release files with SHA-256", "/filehunter/"),
+    ("compare PyPI wheel digests across releases", "/filehunter/"),
+    ("check metadata for Hugging Face model weights", "/filehunter/"),
+    ("MCP server change monitoring and drift webhook", "/audit/"),
     ("verify an npm package exists before installing it via an API", "/hallux/"),
     ("check Python dependencies for hallucinated PyPI package names with MCP", "/hallux/"),
     ("verify a DOI or container image against its registry", "/hallux/"),
