@@ -4,6 +4,8 @@
 
 ## Pick the API
 
+Describe a task at https://blvkware.dev/#catalog or call the homepage WebMCP tool recommend_blvkware with {"query":"Check requirements.txt before install"}. It returns suggested tools, guides and cost notes locally. Never include keys or private content.
+
 - [Watchpin](https://api.blvkware.dev/watchpin) shares [HALLUX MCP](https://api.blvkware.dev/hallux/mcp). Use watchpin_reputation for free reputation checks. Get approval before paid inspections or recurring monitoring. [Watchpin skill](https://blvkware.dev/.well-known/agent-skills/watchpin/SKILL.md)
 
 - [FileHunter](https://blvkware.dev/filehunter/) · [MCP](https://filehunter.blvkware.dev/mcp) · [OpenAPI](https://filehunter.blvkware.dev/openapi.json): Find release assets, Python wheels and model weights. Use file_manifest for direct links, file_check for metadata drift, file_compare for revisions and file_verify for SHA-256 comparisons or file_verify_batch for up to 25 files from one release. [Tool input schemas](https://blvkware.dev/filehunter/tools.json) · [Agent skill](https://blvkware.dev/.well-known/agent-skills/filehunter/SKILL.md).
