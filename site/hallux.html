@@ -95,6 +95,13 @@
         .foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
         .foot a { margin-right: 0; }
     </style>
+<style>
+#watch ol{padding-left:1.5rem;line-height:1.7}#watch li{margin:.85rem 0}.watch-box{background:var(--surface);border:1px solid var(--line);padding:clamp(1rem,3vw,2rem);border-radius:12px;margin:1.2rem 0}
+.watch-box label,.watch-box output{display:block;margin-bottom:1rem}.watch-box output{color:var(--accent);font-weight:700}
+.watch-box :is(select,textarea,input){display:block;width:100%;margin-top:.4rem;font:inherit;padding:.75rem;background:var(--bg);border:1px solid var(--ink-2);color:var(--ink);border-radius:6px}
+.watch-box button{background:var(--accent);color:var(--bg);font:inherit;font-weight:700;padding:.75rem 1rem;border:none;border-radius:6px;cursor:pointer}
+.watch-box button:disabled{opacity:.55;cursor:default}#watch-json{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -111,6 +118,13 @@
     <h2 id="agent-quickstart">Agent quickstart</h2>
     <p>Use <code>hallux_check</code> for an identifier, <code>hallux_check_command</code> before running an install command, and <code>hallux_check_manifest</code> for a dependency file. Existence is not a safety audit. Treat an <code>unknown</code> verdict as unverified.</p>
     <p><a href="https://api.blvkware.dev/hallux/openapi.json">OpenAPI specification</a> · MCP endpoint: <code>https://api.blvkware.dev/hallux/mcp</code> · <a href="/pricing/">Free limits and paid usage</a></p>
+    <section id="python-packages">
+    <h2>How do I check AI-generated Python dependencies?</h2>
+    <p>Use the hosted HALLUX API to check for hallucinated PyPI package names before you install them. No CLI or API key is needed for a single free lookup. Supply the distribution name from your dependency file, which can differ from the Python import name.</p>
+    <pre><code>curl -fsS https://api.blvkware.dev/hallux/v1/check/pkg.pypi/requests</code></pre>
+    <p>For an MCP client, call <code>hallux_check_manifest</code> on the dependency file or <code>hallux_check_command</code> on the proposed pip command. Stop on an absent or phantom package. Retry an unknown verdict later. If the package exists, confirm the publisher and intended version separately.</p>
+    <p>To validate a generated npm name without installing a CLI, use <a href="https://api.blvkware.dev/hallux/v1/check/pkg.npm/express">the hosted npm lookup</a>. For names you check repeatedly, <a href="#watch">prepare a signed webhook</a> or <a href="/pricing/#estimate">estimate monthly API usage</a>.</p>
+    </section>
 
     {{HALLUX_STATUS_NOTICE}}
 
@@ -197,6 +211,24 @@
 
     {{HALLUX_MCP}}
 
+    <section id="watch">
+    <h2>Monitor a package name</h2>
+    <p>Use <code>hallux_watch</code> for signed webhook alerts when an identifier changes verdict. For example, a previously absent name may become registered. A watch costs 25 credits ($0.02) per identifier every 30 days and renews from your balance unless included in your plan.</p>
+    <div class="watch-box" hidden>
+      <label>Registry<select id="watch-source"><option value="pkg.pypi">PyPI</option><option value="pkg.npm">npm</option></select></label>
+      <label>Public package names, one per line<textarea id="watch-names" rows="3" maxlength="16000" placeholder="requests&#10;httpx"></textarea></label>
+      <label>Public HTTPS webhook URL<input id="watch-url" type="url" maxlength="1024" placeholder="https://example.org/events"></label>
+      <p class="note">This builder runs locally. Use a public callback without credentials or tokens. It never submits a watch or spends credits.</p>
+      <output id="watch-price" aria-live="polite"></output>
+      <pre id="watch-json" hidden></pre><button type="button" id="watch-copy" disabled>Copy MCP arguments</button>
+      <span role="status" id="watch-notice"></span>
+    </div>
+    <h3>Activate or cancel a watch</h3>
+    <ol><li>Use <code>hallux_account</code> to check your balance. If needed, <a href="https://api.blvkware.dev/buy?source=monitor">buy prepaid credits</a>. Configure the API key in the MCP client's authorization header. Keep it out of tool arguments.</li>
+    <li>List existing watches with authenticated <code>GET /v1/watch</code> on api.blvkware.dev. After approval, call <code>hallux_watch</code> once with the prepared arguments. If the response is lost, check the list before retrying.</li>
+    <li>Store the watch ID and one-time signing secret securely. Verify <code>X-Hallux-Signature</code> against the raw request body using HMAC-SHA256. Cancel with authenticated <code>DELETE /v1/watch/{watchId}</code>.</li></ol>
+    <p>For MCP server changes instead, <a href="/audit/#monitor">set up Watchpin monitoring</a>.</p>
+    </section>
     <h2 id="pricing">Pricing</h2>
 
     <div class="rule">
@@ -235,5 +267,38 @@
         </div>
     </div>
 </div>
+<script>
+(() => {
+  const box = document.querySelector('.watch-box');
+  const get = id => document.getElementById('watch-'+id);
+  const source=get('source'), names=get('names'), url=get('url'), price=get('price'), json=get('json'), copy=get('copy'), notice=get('notice');
+  function prepare() {
+    json.textContent=''; json.hidden=true; copy.disabled=true; notice.textContent='';
+    const values = names.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+    const python = source.value==='pkg.pypi';
+    const valid = python ? /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/i : /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
+    if (!values.length || values.some(v=>v.length>214 || !valid.test(v))) {
+      price.textContent='Enter package names without versions or install commands.'; return;
+    }
+    const unique=[...new Set(values.map(v=>python?v.toLowerCase().replace(/[-_.]+/g,'-'):v))];
+    if(unique.length>100){price.textContent='Use at most 100 distinct names per watch.';return;}
+    price.textContent=unique.length+' distinct names / '+unique.length*25+' credits ($'+(unique.length*0.02).toFixed(2)+') every 30 days before plan allowances.';
+    let target;
+    try {target=new URL(url.value.trim());}catch{notice.textContent='Enter a public HTTPS callback.';return;}
+    if(target.protocol!=='https:'||target.username||target.password||target.search||target.hash||!target.hostname.includes('.')||/^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.test|.*\.invalid|(?:.*\.)?example\.(com|net|org)|[\d.]+)\.?$/i.test(target.hostname)){
+      notice.textContent='Use a public HTTPS domain without credentials, query strings or fragments.';return;
+    }
+    json.textContent=JSON.stringify({identifiers:unique.map(value=>({namespace:source.value,value})),callbackUrl:target.href},null,2);
+    json.hidden=false;copy.disabled=false;
+  }
+  for(const control of [source,names,url])control.addEventListener('input',prepare);
+  copy.addEventListener('click',async()=>{
+    if(copy.disabled)return;
+    try{await navigator.clipboard.writeText(json.textContent);notice.textContent='Arguments copied. No watch was submitted.';}
+    catch{window.getSelection().selectAllChildren(json);notice.textContent='Copy the selected arguments manually.';}
+  });
+  box.hidden=false;prepare();
+})();
+</script>
 </body>
 </html>

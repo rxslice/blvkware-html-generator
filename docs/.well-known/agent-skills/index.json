@@ -20,14 +20,14 @@
       "type": "skill-md",
       "description": "Verify packages, images, repos and DOIs exist before installing, importing or citing them; catches hallucinated names and slopsquats.",
       "url": "https://blvkware.dev/.well-known/agent-skills/hallux-verify-identifiers/SKILL.md",
-      "digest": "sha256:2690e6227182bd85e7e537e8a027a4cdda6ebea9c23eb29c57c9bddc92d24625"
+      "digest": "sha256:032e1cc69b41e0d56472003e80a1f45ed74a7f29407e4e01f480f716ef1e87c1"
     },
     {
       "name": "cordon-safe-reading",
       "type": "skill-md",
       "description": "Read untrusted web pages and documents through CORDON so hidden prompt-injection payloads are removed before you reason over them.",
       "url": "https://blvkware.dev/.well-known/agent-skills/cordon-safe-reading/SKILL.md",
-      "digest": "sha256:6123d608ca9074b4d1923c8369d01c8ff5db7d75ec542ed39e4342628becf86c"
+      "digest": "sha256:4ea3dbd3c228295278eee282767df4355209ebb41c9245a0606535a3f3eb0d7f"
     }
   ]
 }

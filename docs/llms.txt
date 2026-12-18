@@ -14,6 +14,11 @@
 
 - [FileHunter release monitoring](https://blvkware.dev/filehunter/#monitor): Node.js CLI with local history and CORDON scan receipts. Free by default. Optional paid mode uses one credit per baseline or change and none for unchanged listings.
 
+## Recurring API usage
+
+- [Monitor a PyPI or npm name](https://blvkware.dev/hallux/#watch) with hallux_watch. Prepare webhook arguments locally. Check existing watches and get renewal approval before activation.
+- [Estimate monthly costs](https://blvkware.dev/pricing/#estimate) via estimate_blvkware_usage. Compare metered calls with Team and Feed. A quote never authorizes a purchase.
+
 ## MCP tool audit and Watchpin monitoring
 
 - [MCP tool audit](https://blvkware.dev/audit/): Preview a redacted MCP tools/list response for free. Review permissions and approval requirements before enabling tools. A printable checklist and JSON report cost $49 (61,250 credits) per tool list. [Buy audit credits](https://api.blvkware.dev/buy?source=audit) with buyer approval.
