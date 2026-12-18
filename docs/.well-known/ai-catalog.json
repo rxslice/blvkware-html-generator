@@ -201,7 +201,8 @@
           "version": 2,
           "network": "eip155:8453",
           "asset": "USDC",
-          "amountPerUnit": "0.0008"
+          "amountPerUnit": "0.0008",
+          "minAmountPerPayment": "0.0016"
         }
       },
       "limits": "https://blvkware.dev/cordon/#limits",

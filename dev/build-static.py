@@ -1275,7 +1275,7 @@ CORDON_CATALOG = (
         },
         "payment": {
             "rails": ["api-key", "x402"],
-            "x402": {"version": 2, "network": "eip155:8453", "asset": "USDC", "amountPerUnit": "0.0008"},
+            "x402": {"version": 2, "network": "eip155:8453", "asset": "USDC", "amountPerUnit": "0.0008", "minAmountPerPayment": "0.0016"},
         },
         "limits": "https://blvkware.dev/cordon/#limits",
         "status": "live",
