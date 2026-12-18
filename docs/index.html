@@ -6,7 +6,10 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <meta property="og:title" content="BlvkWare — APIs for the agentic internet"><meta property="og:description" content="Verification APIs, MCP servers and the infrastructure roadmap for agents on Cloudflare."><meta property="og:url" content="https://blvkware.dev/">
 <link rel="alternate" href="/.well-known/ai-catalog.json" type="application/json" title="Machine-readable API catalog">
-<link rel="stylesheet" href="/assets/catalog.css"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://blvkware.dev/#organization", "name": "BlvkWare", "url": "https://blvkware.dev/", "logo": "https://blvkware.dev/assets/logo-192.png", "email": "russ@blvkware.dev"}, {"@type": "WebSite", "@id": "https://blvkware.dev/#website", "name": "BlvkWare", "url": "https://blvkware.dev/", "publisher": {"@id": "https://blvkware.dev/#organization"}}]}</script><meta property="og:image" content="https://blvkware.dev/assets/logo-512.png"><meta property="og:image:alt" content="BlvkWare"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head><body><a class="skip" href="#catalog">Skip to API catalog</a><div class="wrap">
+<link rel="stylesheet" href="/assets/catalog.css"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://blvkware.dev/#organization", "name": "BlvkWare", "url": "https://blvkware.dev/", "logo": "https://blvkware.dev/assets/logo-192.png", "email": "russ@blvkware.dev"}, {"@type": "WebSite", "@id": "https://blvkware.dev/#website", "name": "BlvkWare", "url": "https://blvkware.dev/", "publisher": {"@id": "https://blvkware.dev/#organization"}}]}</script><meta property="og:image" content="https://blvkware.dev/assets/logo-512.png"><meta property="og:image:alt" content="BlvkWare"><meta name="twitter:card" content="summary"><link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"><style>
+#task-search{margin:0 0 1.5rem}#task-search label{font-weight:700}#task-finder{display:block;width:100%;margin-top:.6rem;border:1px solid #65715b;border-radius:.5rem;background:#191e17;color:var(--ink);padding:.9rem 1rem;font:inherit}#task-finder::placeholder{color:var(--muted)}
+#task-links:not(:empty){display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;margin-top:1rem;color:var(--acid)}
+</style></head><body><a class="skip" href="#catalog">Skip to API catalog</a><div class="wrap">
 <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
 <main><section class="hero"><div><span class="kicker">BlvkWare / Developer infrastructure</span><h1>APIs for the <em>agentic</em> internet.</h1><p class="lead">Check what your agent reads, installs and connects to. Inspect web content, verify dependencies and find the right release file before the next step.</p><div class="links"><a class="primary" href="#catalog">Explore the APIs</a><a href="/.well-known/ai-catalog.json">Catalog JSON</a></div></div><aside class="connect" id="connect" aria-label="MCP connection settings">
 <div class="connect-head"><strong>Connect your agent</strong><small>Streamable HTTP</small></div>
@@ -15,7 +18,11 @@
 <div class="endpoint" aria-live="polite"><small id="service">CORDON</small><code id="address">https://cordon.blvkware.dev/mcp</code><p id="hint">Call cordon_read with a public URL. Review the verdict before using the returned Markdown.</p></div>
 <div class="connect-actions"><button type="button" id="copy" hidden>Copy MCP URL</button><a id="quick" href="/cordon/">Quickstart &nearr;</a></div><span role="status" id="copied"></span>
 </aside></section>
-<section class="group" id="catalog"><div class="heading"><h2>API catalog</h2><small>Available now</small></div><div class="cards">
+<section class="group" id="catalog"><div class="heading"><h2>API catalog</h2><small>Available now</small></div><div id="task-search" hidden>
+<label for="task-finder">Find a tool by task</label>
+<input type="search" maxlength="200" id="task-finder" autocomplete="off" placeholder="Try monitor an npm package or inspect tool results">
+<div id="task-links" aria-live="polite"></div>
+</div><div class="cards">
 <article class="card"><small>Content inspection · API + MCP</small><h3>CORDON</h3><p>Fetch a page as Markdown with hidden text stripped out. Use its clean, suspicious or hostile verdict to decide what enters your agent’s context.</p><a href="/cordon/">CORDON docs and quickstart</a></article>
 <article class="card"><small>Identifier verification · API + MCP</small><h3>HALLUX</h3><p>Check a package, module or DOI against its registry. An agent can distinguish a missing name from a registry it couldn’t reach.</p><a href="/hallux/">HALLUX docs and quickstart</a></article>
 <article class="card"><small>MCP server inspection · API + MCP</small><h3>Watchpin</h3><p>Inspect tool definitions for hidden instructions and unexpected permissions. Pin an approved version and monitor changes.</p><a href="https://api.blvkware.dev/watchpin">Watchpin docs and quickstart</a></article>
@@ -80,6 +87,64 @@
   });
   const result = text => ({ content: [{ type: 'text', text }] });
 
+  // Match tasks locally. No query, identifiers, API keys or usage counts are sent.
+  function recommend(query) {
+    const q=query.toLowerCase().replace(/[_-]+/g,' ').trim();
+    if(!q)return [];
+    const picks=[];
+    function add(score,service,tool,title,guide,usage){
+      if(score) picks.push({score,service:services[service]?.label||'BlvkWare',tool,title,
+        ...(services[service]?{mcp:services[service].url}:{}),
+        guide:new URL(guide,location.origin).href,usage});
+    }
+    const packages=/python|lockfile|manifest/.test(q)||/\b(pkg|packages?|pypi|npm|dependencies|dependency|pip|doi|docker|container images?|slopsquat\w*|hallux|requirements\.txt)\b/.test(q);
+    const watch=/\b(watch(?:es|ing|ed)?|alerts?|monitor\w*|notifications?|webhooks?|drift|track\w*)\b/.test(q);
+    const artifact=/\b(files?|file ?hunter|releases?|wheels?|artifacts?|weights|hugging ?face|digests?|checksum\w*|sha ?256|downloads?)\b/.test(q);
+    const server=/mcp tool changes|tool changes|server changes/.test(q)||/\b(watchpin|mcp servers?|servers?|tool poisoning|rug pull|fingerprints?|tool definitions?)\b/.test(q);
+    const structured=!/package[.]json/.test(q)&&/\b(json|structured|tool (?:results?|outputs?|responses?))\b/.test(q);
+    const receipt=/\b(receipts?|signed verdicts?|sanitized text)\b/.test(q);
+    const web=/\b(cordon|prompt injection|web ?pages?|html|markdown|hidden (?:text|instructions)|scan|saniti[sz]\w*)\b/.test(q);
+    const cost=/\b(price|pricing|costs?|quote|estimate|plan|subscription|budget|monthly|credits?)\b/.test(q);
+    add(cost&&10,null,'estimate_blvkware_usage','Compare monthly API costs','/pricing/#estimate','Local estimate. Review the plan before any purchase.');
+    add(watch&&packages&&!server&&!artifact&&9,'hallux','hallux_watch','Monitor package verdicts','/hallux/#watch','Requires a key and renewal approval. $0.02 per identifier every 30 days unless included.');
+    add(watch&&server&&9,'watchpin','watchpin_monitor','Monitor MCP tool changes','/audit/#monitor','Requires a key and renewal approval. $1 per server every 30 days unless included.');
+    add(server&&6,'watchpin','watchpin_reputation','Check an MCP server before connecting',destinations.watchpin,'Free historical lookup. Live inspection costs $0.008.');
+    add(artifact&&watch&&!server&&9,'filehunter','file_check','Track changes to release files','/filehunter/#monitor','Free checks. Optional paid receipts use one CORDON credit per new snapshot.');
+    if(artifact) {
+      const tool=/\b(compare|diff|between|revisions?)\b/.test(q)?'file_compare':
+        /\b(verify|validate|match|check)\b/.test(q)&&/\b(sha ?256|digests?|checksums?)\b/.test(q)?'file_verify':'file_manifest';
+      add(7,'filehunter',tool,'Find and verify release files','/filehunter/#tools','Free preview. A matching digest does not establish safety.');
+    }
+    add(structured&&8,'cordon','cordon_scan_tool_result','Inspect structured tool results','/cordon/#tool-result-inspection','Inspect decoded keys and values. Do not treat the original JSON as sanitized.');
+    add(receipt&&8,'cordon','cordon_scan','Verify signed content receipts','/cordon/#tool-result-inspection','Check the receipt against the original input and trusted public keys.');
+    const read=/\b(read|fetch|url|web ?pages?|markdown)\b/.test(q)&&!/(already|raw|pasted|local|provided)/.test(q);
+    add(web&&5,'cordon',read?'cordon_read':'cordon_scan',read?'Read a page as Markdown':'Scan content for prompt injection','/cordon/#agent-quickstart','50 free units per day. Public page reads and HTML scans use two units.');
+    const manifest=/\b(dependencies|manifest|lockfile|requirements\.txt|package\.json)\b/.test(q);
+    add(packages&&6,'hallux',manifest?'hallux_check_manifest':'hallux_check','Check identifiers against registries',/pypi|python|pip|requirements\.txt/.test(q)?'/hallux/#python-packages':'/hallux/#agent-quickstart','Free single checks are subject to quota. Treat unknown as unresolved.');
+    const seen=new Set();
+    return picks.sort((a,b)=>b.score-a.score).filter(item=>{
+      if(seen.has(item.guide))return false;
+      seen.add(item.guide);return true;
+    }).slice(0,3).map(({score,...item})=>item);
+  }
+
+  const finder=el('task-finder'), suggestions=el('task-links');
+  function suggest(){
+    const picks=recommend(finder.value);
+    suggestions.replaceChildren();
+    if(!finder.value.trim())return;
+    if(!picks.length){suggestions.textContent='No close match. Browse all four APIs below.';return;}
+    for(const pick of picks){
+      const link=document.createElement('a');
+      link.href=pick.guide;
+      link.textContent=pick.title;
+      suggestions.append(link);
+    }
+  }
+  finder.addEventListener('input',suggest);
+  el('task-search').hidden=false;
+  suggest();
+
   function register() {
     if (controller) return;
     const legacy = typeof navigator.modelContext?.registerTool === 'function';
@@ -87,6 +152,15 @@
     controller = new AbortController();
     const { signal } = controller;
     const tools = [
+      {
+        name: 'recommend_blvkware',
+        description: 'Match a task to BlvkWare tools, documentation, MCP endpoints and cost guidance. Runs locally without calling a paid tool.',
+        inputSchema: schema('query', { minLength:1,maxLength:200 }),
+        async execute({query}) {
+          if(typeof query!=='string'||!query.trim()||query.length>200) throw Error('Enter 1-200 characters.');
+          return result(JSON.stringify(recommend(query)));
+        }
+      },
       {
         name: 'search_blvkware',
         description: 'Search public BlvkWare API documentation, guides and pricing. Use public keywords only.',
@@ -100,9 +174,15 @@
           }
           const url = new URL('/.well-known/search', location.origin);
           url.searchParams.set('q', query.trim());
-          const response = await fetch(url, { signal, credentials: 'omit', redirect: 'error' });
+          const picks = recommend(query);
+          const intro = picks.map(p=>p.title+' '+p.guide+' - '+p.tool+' '+(p.mcp||'')+' '+p.usage).join('\n');
+          let response;
+          try { response = await fetch(url, { signal:AbortSignal.any([signal,AbortSignal.timeout(7000)]), credentials:'omit', redirect:'error' }); }
+          catch(error) { if(!intro || signal.aborted) throw error; return result(intro); }
+          if(!response.ok && intro) return result(intro);
           if (!response.ok) throw new Error('Search unavailable (HTTP ' + response.status + ')');
-          return result((await response.text()).slice(0, 12000));
+          const body = await response.text();
+          return result((intro ? intro+'\n\n'+(/No results found/.test(body)?'':body) : body).slice(0,12000));
         }
       },
       {
