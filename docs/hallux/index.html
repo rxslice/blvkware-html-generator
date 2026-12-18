@@ -96,6 +96,13 @@
         .foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
         .foot a { margin-right: 0; }
     </style>
+<style>
+#watch ol{padding-left:1.5rem;line-height:1.7}#watch li{margin:.85rem 0}.watch-box{background:var(--surface);border:1px solid var(--line);padding:clamp(1rem,3vw,2rem);border-radius:12px;margin:1.2rem 0}
+.watch-box label,.watch-box output{display:block;margin-bottom:1rem}.watch-box output{color:var(--accent);font-weight:700}
+.watch-box :is(select,textarea,input){display:block;width:100%;margin-top:.4rem;font:inherit;padding:.75rem;background:var(--bg);border:1px solid var(--ink-2);color:var(--ink);border-radius:6px}
+.watch-box button{background:var(--accent);color:var(--bg);font:inherit;font-weight:700;padding:.75rem 1rem;border:none;border-radius:6px;cursor:pointer}
+.watch-box button:disabled{opacity:.55;cursor:default}#watch-json{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
+</style>
 <style id="no-code-ligatures">*{font-variant-ligatures:no-contextual}</style>
 <style>
 .sitebar { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
@@ -111,14 +118,7 @@
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2px; }
 </style>
-<link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"><style>
-#watch ol{padding-left:1.5rem;line-height:1.7}#watch li{margin:.85rem 0}.watch-box{background:var(--surface);border:1px solid var(--line);padding:clamp(1rem,3vw,2rem);border-radius:12px;margin:1.2rem 0}
-.watch-box label,.watch-box output{display:block;margin-bottom:1rem}.watch-box output{color:var(--accent);font-weight:700}
-.watch-box :is(select,textarea,input){display:block;width:100%;margin-top:.4rem;font:inherit;padding:.75rem;background:var(--bg);border:1px solid var(--ink-2);color:var(--ink);border-radius:6px}
-.watch-box button{background:var(--accent);color:var(--bg);font:inherit;font-weight:700;padding:.75rem 1rem;border:none;border-radius:6px;cursor:pointer}
-.watch-box button:disabled{opacity:.55;cursor:default}#watch-json{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
-</style>
-</head>
+<link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head>
 <body>
 <div class="wrap">
     <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
@@ -134,7 +134,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <section id="python-packages">
     <h2>How do I check AI-generated Python dependencies?</h2>
     <p>Use the hosted HALLUX API to check for hallucinated PyPI package names before you install them. No CLI or API key is needed for a single free lookup. Supply the distribution name from your dependency file, which can differ from the Python import name.</p>
-    <pre><code>curl -fsS https://api.blvkware.dev/hallux/v1/check/pkg.pypi/requests</code></pre>
+    <pre tabindex="0"><code>curl -fsS https://api.blvkware.dev/hallux/v1/check/pkg.pypi/requests</code></pre>
     <p>For an MCP client, call <code>hallux_check_manifest</code> on the dependency file or <code>hallux_check_command</code> on the proposed pip command. Stop on an absent or phantom package. Retry an unknown verdict later. If the package exists, confirm the publisher and intended version separately.</p>
     <p>To validate a generated npm name without installing a CLI, use <a href="https://api.blvkware.dev/hallux/v1/check/pkg.npm/express">the hosted npm lookup</a>. For names you check repeatedly, <a href="#watch">prepare a signed webhook</a> or <a href="/pricing/#estimate">estimate monthly API usage</a>.</p>
     </section>
@@ -161,8 +161,8 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     &quot;attestations&quot;: 0,
     &quot;observedFrom&quot;: [],
     &quot;firstObserved&quot;: &quot;2026-11-12T01:54:43Z&quot;,
-    &quot;lastObserved&quot;: &quot;2026-12-16T01:07:11Z&quot;,
-    &quot;checksWhileAbsent&quot;: 475,
+    &quot;lastObserved&quot;: &quot;2026-12-17T16:08:13Z&quot;,
+    &quot;checksWhileAbsent&quot;: 478,
     &quot;nearestExisting&quot;: [
       &quot;requests&quot;,
       &quot;requests-oauthlib&quot;,
@@ -269,7 +269,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
       <label>Public HTTPS webhook URL<input id="watch-url" type="url" maxlength="1024" placeholder="https://example.org/events"></label>
       <p class="note">This builder runs locally. Use a public callback without credentials or tokens. It never submits a watch or spends credits.</p>
       <output id="watch-price" aria-live="polite"></output>
-      <pre id="watch-json" hidden></pre><button type="button" id="watch-copy" disabled>Copy MCP arguments</button>
+      <pre tabindex="0" id="watch-json" hidden></pre><button type="button" id="watch-copy" disabled>Copy MCP arguments</button>
       <span role="status" id="watch-notice"></span>
     </div>
     <h3>Activate or cancel a watch</h3>

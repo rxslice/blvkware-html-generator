@@ -26,12 +26,12 @@
     </ul>
     <h2>Check a Python package and find its wheel</h2>
     <p>These examples use the public tiers. First check that the distribution exists. Stop if the lookup is unresolved or the owner is unexpected.</p>
-    <pre><code>curl -fsS https://api.blvkware.dev/hallux/v1/check/pkg.pypi/httpx</code></pre>
+    <pre tabindex="0"><code>curl -fsS https://api.blvkware.dev/hallux/v1/check/pkg.pypi/httpx</code></pre>
     <p>Then request a specific release. The response includes filenames, download URLs, sizes and available SHA-256 values.</p>
-    <pre><code>curl -fsS https://filehunter.blvkware.dev/v1/file_manifest -H 'Content-Type: application/json' -d '{"source":"pypi","project":"httpx","revision":"0.28.1","extension":"whl"}'</code></pre>
+    <pre tabindex="0"><code>curl -fsS https://filehunter.blvkware.dev/v1/file_manifest -H 'Content-Type: application/json' -d '{"source":"pypi","project":"httpx","revision":"0.28.1","extension":"whl"}'</code></pre>
     <p>Compute the digest of the downloaded bytes locally. A mismatch means stop. A missing digest leaves verification unresolved. A match alone cannot establish safety.</p>
     <h2>JavaScript SDK</h2>
-    <pre><code>npm i blvkware</code></pre>
+    <pre tabindex="0"><code>npm i blvkware</code></pre>
     <p>Import <code>createGateway</code> from <code>blvkware/gateway</code>. Follow the <a href="https://api.blvkware.dev/integrations">gateway setup and examples</a> or review the <a href="https://www.npmjs.com/package/blvkware">npm package</a>.</p>
     <h2>Inspect a LangChain tool result</h2>
     <p>Use the local CORDON example to see how tool output can be inspected before it enters model context. This is a BlvkWare example, not an official LangChain integration.</p>

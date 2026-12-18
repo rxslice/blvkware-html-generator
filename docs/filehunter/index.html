@@ -75,15 +75,15 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <section class="section" id="connect"><h2>Connect over MCP</h2><div>
 <h3>Hosted MCP server</h3>
 <p>Add this Streamable HTTP URL to your MCP client. The free preview requires no key and allows 30 requests per minute per IP at each edge location.</p>
-<pre>https://filehunter.blvkware.dev/mcp</pre>
+<pre tabindex="0">https://filehunter.blvkware.dev/mcp</pre>
 <p>Prefer HTTP? Use the <a href="https://filehunter.blvkware.dev/openapi.json">OpenAPI specification</a> or try this request.</p>
-<pre>curl https://filehunter.blvkware.dev/v1/file_manifest \
+<pre tabindex="0">curl https://filehunter.blvkware.dev/v1/file_manifest \
   -H 'Content-Type: application/json' \
   -d '{"source":"pypi","project":"httpx","extension":"whl"}'</pre>
 <h3>Local MCP server</h3>
 <p>Run the free server locally with Node.js 22 or later. Download the module, check its <a href="/filehunter/filehunter.sha256">SHA-256 checksum</a> and set the absolute file path in your MCP client.</p>
 <div class="actions"><a class="action" download href="/filehunter/filehunter.mjs">Download filehunter.mjs</a><a href="/.well-known/agent-skills/filehunter/SKILL.md">Agent instructions</a></div>
-<pre>{
+<pre tabindex="0">{
   "mcpServers": {
     "filehunter": {
       "command": "node",
@@ -105,7 +105,7 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <dt><code>file_verify</code></dt><dd>Compare a SHA-256 computed by your own client with a published digest for the exact filename and revision. A missing digest yields unknown.</dd>
 </dl>
 <h3>Example arguments for file_manifest</h3>
-<pre>{"source":"pypi","project":"httpx",
+<pre tabindex="0">{"source":"pypi","project":"httpx",
  "revision":"0.28.1","extension":"whl"}</pre>
 <p>Use <a href="/hallux/">HALLUX</a> to check an identifier before lookup and <a href="/cordon/">CORDON</a> to inspect untrusted text in a workflow.</p>
 </div></section>
@@ -113,10 +113,10 @@ dt{margin-top:16px}dd{margin:3px 0 16px;color:var(--soft)}footer{border-top:1px 
 <p>Keep a local history of release fingerprints with a signed CORDON scan receipt. Run this check from a scheduled job or CI runner with persistent storage. No package or model files are downloaded.</p>
 <div class="actions"><a class="action" download href="/filehunter/release-watch.mjs">Download release-watch.mjs</a><a href="/filehunter/release-watch.sha256">SHA-256</a></div>
 <h3>Run a check with Node.js 22+</h3>
-<pre>node release-watch.mjs pypi httpx</pre>
+<pre tabindex="0">node release-watch.mjs pypi httpx</pre>
 <p>Run again from the same directory. Omit the revision to follow the current release, or add a tag, version or commit to watch a fixed revision. Other sources include <code>github BurntSushi/ripgrep</code> and <code>huggingface google-bert/bert-base-uncased</code>.</p>
 <p>The command prints JSON. Exit 0 means baseline or unchanged, 2 means changed, 3 requires review and 1 signals an error. Save <code>.filehunter-watch</code> between runs. Use the returned path to verify a saved record.</p>
-<pre>node release-watch.mjs verify PATH_TO_RECORD</pre>
+<pre tabindex="0">node release-watch.mjs verify PATH_TO_RECORD</pre>
 <h3>What does it cost?</h3>
 <p>Start on the free CORDON allowance. Unchanged listings use no scan credits. For paid use, set <code>BLVKWARE_API_KEY</code> in your secret manager and append <code>--paid</code>. Each initial or changed record requests one CORDON unit ($0.0008 prepaid). The key goes only to CORDON. Never send it to FileHunter or paste it into chat.</p>
 <p>If a paid run is interrupted, reconcile usage before manually clearing its <code>in-progress</code> file. The tool will not automatically repeat an uncertain charge.</p>

@@ -135,7 +135,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <section id="tool-result-inspection">
     <h2>How do I inspect JSON from an MCP tool before passing it to a language model?</h2>
     <p>Call <code>cordon_scan_tool_result</code> on the decoded JSON result. The CORDON inspection API checks keys and values for prompt injection before your agent adds the result to its context. Keep the original object outside the model until you evaluate the verdict.</p>
-    <pre><code>curl -fsS https://cordon.blvkware.dev/v1/scan-tool-result -H 'Content-Type: application/json' -d '{"result":{"title":"Release notes","count":1}}'</code></pre>
+    <pre tabindex="0"><code>curl -fsS https://cordon.blvkware.dev/v1/scan-tool-result -H 'Content-Type: application/json' -d '{"result":{"title":"Release notes","count":1}}'</code></pre>
     <p>Block hostile content and route suspicious results to review. A clean verdict does not authorize an action. The scan does not rewrite the original JSON. <a href="#live-check">Try an inspection</a>.</p>
     <h3>How can I verify a signed receipt for sanitized text?</h3>
     <p>CORDON signs the content inspection result. Use <code>verifyReceipt</code> with the expected input and <a href="https://cordon.blvkware.dev/.well-known/jwks.json">CORDON public keys</a>. For structured results, derive the expected input with <code>toolResultText(result)</code>. Reject a changed input, altered sanitized text, invalid signature or stale timestamp.</p>
