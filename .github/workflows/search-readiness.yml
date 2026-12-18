@@ -163,3 +163,25 @@ jobs:
               out.write("This is an HTTP/HTML audit, not Google indexing confirmation or field Core Web Vitals. Response timings are not LCP, INP or CLS.\n")
           if errors or warnings: raise SystemExit(1)
           PY
+      - name: Measure live task rankings and MCP registry alignment
+        if: ${{ !cancelled() }}
+        run: |
+          python3 dev/check-agent-discovery.py > "$RUNNER_TEMP/discovery.json" || status=$?
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads((Path(os.environ["RUNNER_TEMP"]) / "discovery.json").read_text())
+          hits, total = data["top_three"], data["total"]
+          drift = len(data["registry_drift"])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              print(f"\n## Cloudflare site search\n\n{hits}/{total} tasks in the top three. Dec 17, 2026 baseline 8/12 before release and 11/12 after. MCP registry mismatches {drift}.\n", file=out)
+              print("| Task | Target | Rank |\n|---|---|---|", file=out)
+              for row in data["search"]:
+                  rank = "probe error" if "error" in row else row["rank"] or "missing"
+                  print(f'| {row["query"]} | {row["expected"]} | {rank} |', file=out)
+          if hits < 11:
+              print("::warning::Site search below the post-release 11/12 benchmark")
+          if hits < 8 or drift:
+              raise SystemExit("Review search regression or MCP registry changes in the run summary")
+          PY
+          exit "${status:-0}"
