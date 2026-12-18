@@ -50,6 +50,10 @@ it.
 
 ## Paying for more
 
+For repeated usage, compare a month of calls via https://blvkware.dev/pricing/#estimate.
+The browser tool estimate_blvkware_usage returns a monthly comparison and review URL.
+Use billable volume before plan credits. Ask the owner before any paid or recurring action.
+
 Free tier: 50 units per day. Paid: `Authorization: Bearer <key>` (the same key
 works on HALLUX), or x402 pay-per-call in USDC on Base. See
 https://cordon.blvkware.dev/llms.txt and https://blvkware.dev/auth.md.

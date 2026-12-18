@@ -19,10 +19,18 @@
 <label>CORDON pages or HTML scans<input name="pages" value="250" type="number" min="0" max="100000000" required></label>
 <label>CORDON text blocks<input name="blocks" value="0" type="number" min="0" max="100000000" required></label>
 <label>Watchpin inspections<input name="inspections" value="50" type="number" min="0" max="100000000" required></label>
-<label>Monitor renewals (30 days)<input name="monitors" value="0" type="number" min="0" max="100000000" required></label>
+<label>Watchpin monitors (30 days)<input name="monitors" value="0" type="number" min="0" max="100000000" required></label>
+<label>HALLUX watched identifiers (30 days)<input name="watches" value="0" type="number" min="0" max="100000000" required></label>
 <label>Printable tool audits<input name="audits" value="0" type="number" min="0" max="100000000" required></label>
 </form>
 <div class="estimate-total"><output aria-live="polite"></output><a href="#credits">View prepaid packs</a></div>
+<div class="rule" style="margin-top:1.5rem;padding:1.3rem;border:1px solid var(--line);border-radius:.6rem">
+<h3>Which plan fits a month of API calls?</h3>
+<p id="monthly-fit" aria-live="polite" style="margin-top:.8rem"></p>
+<p class="note">Enter a full month of paid calls before subscription credits. This comparison includes checks, reads, scans and inspections. It excludes watches, monitoring, audits, taxes and credit pack rounding. At 373,750 credits, prepaid usage and Team both cost $299.</p>
+<div class="links"><a id="monthly-action" class="primary" hidden></a><a href="#plans">Compare plan features</a></div>
+</div>
+<p class="note">For recurring alerts, <a href="/hallux/#watch">prepare a package watch</a> or <a href="/audit/#monitor">monitor an MCP server</a>. Review the renewal terms before activating either service.</p>
 <p class="note">This is the value of credits used. Purchases start at $5. Excludes taxes and subscription fees. No payment or enrollment occurs here.</p>
 </section>
 <script>
@@ -30,7 +38,7 @@
   const section = document.getElementById('estimate');
   const form = section.querySelector('form');
   const total = section.querySelector('output');
-  const weights = { identifiers:1, pages:2, blocks:1, inspections:10, monitors:1250, audits:61250 };
+  const weights = { identifiers:1, pages:2, blocks:1, inspections:10, monitors:1250, watches:25, audits:61250 };
   const rate = Math.round(Number(section.dataset.rate.slice(1)) * 10000);
   if (rate !== 8) return;
   const fields = Object.keys(weights);
@@ -42,14 +50,37 @@
       if (!Number.isSafeInteger(n) || n < 0 || n > 100000000) throw Error('Use whole numbers from 0 to 100,000,000.');
       credits += weights[key] * n;
     }
+    const calls = (values.identifiers||0) + 2*(values.pages||0) + (values.blocks||0) + 10*(values.inspections||0);
+    const offers = [
+      {name:'Prepaid',units:calls*rate,link:'https://api.blvkware.dev/buy?source=pricing'},
+      {name:'Team',units:2990000+Math.max(0,calls-5000000)*rate,link:'https://blvkware.dev/hallux/checkout/?plan=team-monthly'},
+      {name:'Feed',units:15000000+Math.max(0,calls-25000000)*rate,link:'https://blvkware.dev/hallux/checkout/?plan=feed-monthly'}
+    ];
+    const best = offers.reduce((a,b)=>b.units<a.units?b:a);
+    const monthly = {plan:best.name,api_credits:calls,estimated_usd:(best.units/10000).toFixed(4),
+      savings_usd:((offers[0].units-best.units)/10000).toFixed(4),
+      basis:'Assumes the same paid API volume each month before subscription credits. Excludes watches, monitors, audits, pack rounding and taxes.',
+      review_url:calls?best.link:'https://blvkware.dev/pricing/#rates',purchase_requires_approval:true};
     const units = credits * rate;
-    return {credits, usd:Math.floor(units / 10000) + '.' + String(units % 10000).padStart(4,'0'), basis:'Prepaid usage after allowances. Excludes tax and subscriptions.'};
+    return {credits, monthly, usd:Math.floor(units / 10000) + '.' + String(units % 10000).padStart(4,'0'), basis:'Prepaid usage after allowances. Excludes tax and subscriptions.'};
   };
   function render() {
     try {
-      const {credits,usd} = quote(Object.fromEntries(fields.map(k => [k,form.elements.namedItem(k).valueAsNumber])));
+      const {credits,usd,monthly} = quote(Object.fromEntries(fields.map(k => [k,form.elements.namedItem(k).valueAsNumber])));
+      const details = document.getElementById('monthly-fit');
+      const action = document.getElementById('monthly-action');
+      details.textContent = !monthly.api_credits ? 'Add API calls to compare monthly plans.' :
+        monthly.plan==='Prepaid' ? 'Prepaid is the lowest-cost option for this API volume. A subscription would not save money on calls alone.' :
+        monthly.plan+' would cost $'+monthly.estimated_usd.replace(/00$/, '')+' per month including any overage, saving $'+monthly.savings_usd.replace(/00$/, '')+' compared with prepaid calls.';
+      action.hidden=!monthly.api_credits;
+      action.href=monthly.review_url;
+      action.textContent=monthly.plan==='Prepaid'?'Review prepaid credits':'Review '+monthly.plan+' monthly checkout';
       total.textContent = '$' + usd.replace(/00$/, '') + ' for ' + credits.toLocaleString('en-US') + ' credits';
-    } catch (e) { total.textContent = e.message; }
+    } catch (e) {
+      total.textContent = e.message;
+      document.getElementById('monthly-fit').textContent = '';
+      document.getElementById('monthly-action').hidden = true;
+    }
   }
   form.addEventListener('submit', e => e.preventDefault());
   form.addEventListener('input', render);
@@ -63,7 +94,7 @@
     try {
       Promise.resolve(context.registerTool({
         name:'estimate_blvkware_usage',
-        description:'Calculate prepaid USD consumption for billable counts after allowances. Each CORDON text block covers up to 20,000 characters rounded up per request. No purchase.',
+        description:'Estimate prepaid USD from billable counts. For monthly plan comparison supply a full month before subscription credits. Each CORDON text block covers up to 20,000 characters rounded up per request. No purchase.',
         inputSchema:{type:'object',properties,minProperties:1,additionalProperties:false},
         execute:async values=>({content:[{type:'text',text:JSON.stringify(quote(values))}]})
       })).catch(()=>console.warn('Price estimator registration unavailable'));
