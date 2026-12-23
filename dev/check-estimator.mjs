@@ -13,7 +13,7 @@ runInNewContext(script,{document,navigator:{},console},{timeout:1000});
 assert.equal(output.textContent,"$1.60 for 2,000 credits");
 assert.equal(tool.name,"estimate_blvkware_usage");
 const value = async v=>JSON.parse((await tool.execute(v)).content[0].text);
-for(const [key,cost] of Object.entries({identifiers:"0.0008",pages:"0.0016",blocks:"0.0008",inspections:"0.0080",monitors:"1.0000",watches:"0.0200",audits:"49.0000"}))
+for(const [key,cost] of Object.entries({identifiers:"0.0008",urls:"0.0024",pages:"0.0016",blocks:"0.0008",inspections:"0.0080",monitors:"1.0000",watches:"0.0200",audits:"49.0000"}))
   assert.equal((await value({[key]:1})).usd,cost);
 assert.equal((await value({identifiers:6250})).usd,"5.0000");
 assert.equal((await value({pages:0})).usd,"0.0000");
@@ -27,4 +27,5 @@ for(const [identifiers,plan,cost] of [[373750,'Prepaid','299.0000'],[373751,'Tea
   assert.equal(monthly.purchase_requires_approval,true);
 }
 assert.equal((await value({audits:10,monitors:1000,watches:100})).monthly.api_credits,0);
+assert.equal((await value({urls:1000})).monthly.api_credits,3000);
 console.log("PASS pricing UI logic and WebMCP estimates");

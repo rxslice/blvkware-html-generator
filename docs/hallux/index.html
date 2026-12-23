@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HALLUX: Package Verification API and MCP Server | BlvkWare</title>
-    <meta name="description" content="Check whether npm, PyPI and other packages exist before an AI agent installs them. HALLUX also verifies container images and DOIs. Free HTTP API and MCP tier.">
+    <title>HALLUX: Package and URL Verification API and MCP Server | BlvkWare</title>
+    <meta name="description" content="Check whether npm, PyPI and other packages exist before an AI agent installs them, and whether a URL is really the brand&#39;s before it logs in (ORIGIN). Also images, repos, DOIs and domains. Free HTTP API and MCP tier.">
     <link rel="canonical" href="https://blvkware.dev/hallux/">
     <meta name="robots" content="index, follow">
     <meta property="og:title" content="HALLUX: Package Verification API and MCP Server | BlvkWare">
-    <meta property="og:description" content="Check whether npm, PyPI and other packages exist before an AI agent installs them. HALLUX also verifies container images and DOIs. Free HTTP API and MCP tier.">
+    <meta property="og:description" content="Check whether npm, PyPI and other packages exist before an AI agent installs them, and whether a URL is really the brand&#39;s before it logs in (ORIGIN). Also images, repos, DOIs and domains. Free HTTP API and MCP tier.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blvkware.dev/hallux/">
     <meta property="og:image" content="https://blvkware.dev/assets/og/hallux.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://blvkware.dev/assets/og/hallux.png">
@@ -27,7 +27,7 @@
       "description": "Checks whether a package name, module path or DOI exists in its authoritative registry before an AI agent installs, imports or cites it, and records the names language models invent.",
       "featureList": [
         "Verdicts: exists, deprecated, absent, phantom, squat, unknown",
-        "13 registries: pkg.npm, pkg.pypi, pkg.crates, pkg.go, pkg.maven, pkg.nuget, pkg.rubygems, pkg.packagist, pkg.hex, pkg.pub, img.docker, repo.github, cite.doi",
+        "14 registries: pkg.npm, pkg.pypi, pkg.crates, pkg.go, pkg.maven, pkg.nuget, pkg.rubygems, pkg.packagist, pkg.hex, pkg.pub, img.docker, repo.github, cite.doi, web.domain",
         "MCP server over Streamable HTTP",
         "Billed on questions asked, never on the verdict"
       ],
@@ -161,8 +161,8 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     &quot;attestations&quot;: 0,
     &quot;observedFrom&quot;: [],
     &quot;firstObserved&quot;: &quot;2026-11-12T01:54:43Z&quot;,
-    &quot;lastObserved&quot;: &quot;2026-12-19T05:57:14Z&quot;,
-    &quot;checksWhileAbsent&quot;: 483,
+    &quot;lastObserved&quot;: &quot;2026-12-23T05:19:59Z&quot;,
+    &quot;checksWhileAbsent&quot;: 492,
     &quot;nearestExisting&quot;: [
       &quot;requests&quot;,
       &quot;requests-oauthlib&quot;,
@@ -246,9 +246,35 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <p>With that setting, <code>npm install lodash @acme/billing</code> sends only <code>npm i lodash</code>. A blocked public package still stops the install. Private-only installs and unsupported npm command forms stay local for review. Other scopes and unscoped names are treated as public.</p>
     <p>Before checking a private package, run <code>npm config get @acme:registry</code> in the project and confirm the expected private URL. Then run <code>npm view @acme/billing@2.3.1 version</code> with authorized access. Pause unless it returns the expected version. The hook does not authenticate to your registry or approve a scope automatically.</p>
 
+    <section id="origin">
+    <h2>ORIGIN: is this URL really the brand&rsquo;s?</h2>
+    <p>Models get URLs wrong the same way they get package names wrong. Asked for a login page, an API base URL or a docs link, they give lookalikes, domains the brand does not own, and domains nobody has registered yet, which attackers then buy because they can predict them. An agent that fetches, logs in or sends data there has been phished without a human in the loop.</p>
+    <p>ORIGIN answers before the agent acts. Send the URL, and the brand if you know it:</p>
+<pre tabindex="0"><code>POST https://api.blvkware.dev/v1/origin
+{"urls": ["https://paypal-secure-login.com/signin"], "brand": "PayPal"}
+
+{"decision": "BLOCK", "results": [{
+  "url": "https://paypal-secure-login.com/signin",
+  "verdict": <span class="s">"lookalike"</span>,
+  "recommendation": "do_not_visit",
+  "brand": {"name": "PayPal", "officialDomains": ["paypal.com", "paypal.me", "paypalobjects.com"], "source": "curated"},
+  "officialUrl": <span class="c">"https://paypal.com/"</span>
+}]}</code></pre>
+    <p>This is an illustration of the response shape, not a recorded call.</p>
+    <ul>
+      <li><strong>official</strong> or <strong>official_redirect</strong>: the brand&rsquo;s own domain, or one that forwards to it. Proceed.</li>
+      <li><strong>unaffiliated</strong>: registered, and claims no known brand. Proceed.</li>
+      <li><strong>not_official</strong> and <strong>user_content</strong>: you named a brand and this is not its domain, or a page on a host where anyone can publish. Do not enter credentials.</li>
+      <li><strong>lookalike</strong>: imitates the brand by name, misspelling or look-alike characters.</li>
+      <li><strong>unregistered</strong>, <strong>phantom</strong>, <strong>squat</strong>: nobody owns the domain (a model invented it), models keep inventing it, or someone registered it after they did.</li>
+    </ul>
+    <p>Official domains are curated for the most impersonated brands and taken from Wikidata&rsquo;s official-website record for any other brand you name. Without a brand, ORIGIN infers impersonation conservatively: a brand that is also an ordinary word is never a lookalike on its own. Domains models invent go into the same ledger as package names (namespace <code>web.domain</code>), become phantoms on the same evidence rule, and are watched hourly for registration.</p>
+    <p class="note">3 credits ($0.0024) per URL, up to 20 per call, from the same free allowance, credits and plans. <code>GET /v1/origin/official?brand=</code> is free. MCP tools: <code>hallux_check_url</code>, <code>hallux_official_domains</code>. In Claude Code, the <a href="https://guard.blvkware.dev/">guard hook</a> checks every WebFetch URL with ORIGIN.</p>
+    </section>
+
     <h2 id="coverage">Coverage</h2>
 
-    <p>13 namespaces answer today: <code>pkg.npm, pkg.pypi, pkg.crates, pkg.go, pkg.maven, pkg.nuget, pkg.rubygems, pkg.packagist, pkg.hex, pkg.pub, img.docker, repo.github, cite.doi</code>.</p>
+    <p>14 namespaces answer today: <code>pkg.npm, pkg.pypi, pkg.crates, pkg.go, pkg.maven, pkg.nuget, pkg.rubygems, pkg.packagist, pkg.hex, pkg.pub, img.docker, repo.github, cite.doi, web.domain</code>.</p>
 
     <p>Namespaces named in the specification but not yet live return <code>unknown</code> with a reason, never an error. An agent's control flow does not break when HALLUX grows a namespace, and does not break when it meets one that has not been built.</p>
 
@@ -290,7 +316,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <p class="note">Single lookups include 500 free identifiers per client each day within a shared pool of 50,000. After that, each identifier uses one prepaid credit. <a href="/pricing/#credits">Compare credit packs</a> or <a href="https://api.blvkware.dev/buy">buy credits</a>.</p><p>Machine-readable prices, identical to the numbers above and generated from the same source, are at <a href="https://api.blvkware.dev/hallux/v1/pricing">/hallux/v1/pricing</a> and in the <a href="/.well-known/ai-catalog.json">agent catalog</a>.</p>
 
     <h2 id="commercial">Commercial feeds and embedded verification</h2>
-    <p>Need a historical corpus feed, redistribution rights, or verification embedded in your product? <a href="mailto:russ@blvkware.dev?subject=HALLUX%20commercial%20inquiry">Contact BlvkWare</a> with your use case, required namespaces, expected volume and licensing needs. Scope, coverage and price are agreed individually. An inquiry does not create a subscription.</p>
+    <p>The <a href="https://feed.blvkware.dev/">HALLUX phantom feed</a> licenses the ledger itself: package names and domains models invent, with per-name evidence and registration times. Need a historical corpus feed, redistribution rights, or verification embedded in your product? <a href="mailto:russ@blvkware.dev?subject=HALLUX%20commercial%20inquiry">Contact BlvkWare</a> with your use case, required namespaces, expected volume and licensing needs. Scope, coverage and price are agreed individually. An inquiry does not create a subscription.</p>
     <p>Registry presence is not a security audit. Review and unknown results require a decision before proceeding. Historical state counts describe observations; the API's <code>validatedRegistrationTransitions</code> count requires recorded absence followed by a later registry publication timestamp in cached evidence. It is cache-dependent, not a cumulative success metric or proof of malicious intent. The new <code>durableValidatedRegistrationTransitions</code> count retains dated absence-to-found evidence independently of cache eviction, from this release forward. It excludes missing, earlier, and future publication timestamps and has no inferred backfill. The two counts overlap and must not be added together. See <a href="https://api.blvkware.dev/hallux/v1/stats">current corpus metrics</a>.</p>
     <h2>Where it came from</h2>
 

@@ -1,6 +1,6 @@
 # BlvkWare
 
-> Hosted APIs and Model Context Protocol (MCP) servers for AI agent workflows. CORDON inspects untrusted content before inference. HALLUX verifies identifiers before an agent acts on them.
+> Hosted APIs and Model Context Protocol (MCP) servers for AI agent workflows. CORDON inspects untrusted content before inference. HALLUX verifies identifiers and URLs before an agent acts on them.
 
 ## Pick the API
 
@@ -12,6 +12,7 @@ Describe a task at https://blvkware.dev/#catalog or call the homepage WebMCP too
 
 - [CORDON: prompt injection detection and web-to-Markdown](https://blvkware.dev/cordon/#agent-quickstart): Use for public webpages, fetched text or HTML, and structured JSON tool results. Use `cordon_read`, `cordon_scan`, or `cordon_scan_tool_result`. Inspection is a risk signal, not a guarantee.
 - [HALLUX: registry and package verification](https://blvkware.dev/hallux/#agent-quickstart): Check whether packages, images, repositories, and DOIs exist at their authoritative source. Use `hallux_check`, `hallux_check_command`, or `hallux_check_manifest`. Existence is not a security audit; `unknown` is not verified.
+- [HALLUX ORIGIN: is this URL really the brand's?](https://blvkware.dev/hallux/#origin): Before visiting, logging in, calling an API or citing a URL a model recalled, use `hallux_check_url` (3 credits per URL) for official, lookalike, unregistered, phantom or squat. `hallux_official_domains` returns a brand's real domains for free.
 - [pkgguard: local pre-install gate](https://blvkware.dev/pkgguard/): Use when you need a CLI or CI gate. Use HALLUX for a hosted API.
 
 - [FileHunter release monitoring](https://blvkware.dev/filehunter/#monitor): Node.js CLI with local history and CORDON scan receipts. Free by default. Optional paid mode uses one credit per baseline or change and none for unchanged listings.

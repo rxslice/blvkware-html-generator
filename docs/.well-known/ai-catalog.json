@@ -49,7 +49,8 @@
           "pkg.pub",
           "img.docker",
           "repo.github",
-          "cite.doi"
+          "cite.doi",
+          "web.domain"
         ],
         "planned": [
           "api.endpoint",
@@ -154,6 +155,8 @@
         "hallux_check_manifest",
         "hallux_watch",
         "hallux_report",
+        "hallux_check_url",
+        "hallux_official_domains",
         "watchpin_inspect",
         "watchpin_reputation",
         "watchpin_monitor",
@@ -347,5 +350,5 @@
     "privacy": "https://blvkware.dev/privacy/",
     "refunds": "https://blvkware.dev/refund/"
   },
-  "updated": "2026-12-19T00:00:00Z"
+  "updated": "2026-12-23T00:00:00Z"
 }
