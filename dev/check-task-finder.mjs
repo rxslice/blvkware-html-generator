@@ -14,6 +14,11 @@ const context={document:{getElementById},navigator:{modelContext:{registerTool:t
 runInNewContext(script,context,{timeout:1000});
 async function call(name,query){return (await tools.get(name).execute({query})).content[0].text;}
 const cases=[
+  ['Find official domains for a brand','hallux_official_domains'],
+  ['Is this login page a lookalike?','hallux_check_url'],
+  ['Verify this URL belongs to the brand','hallux_check_url'],
+  ['Record a timestamped receipt','witness_record'],
+  ['Check a witness receipt','witness_verify'],
   ['Watchpin','watchpin_reputation'],
   ['Watch a pip dependency','hallux_watch'],
   ['Monitor MCP server changes','watchpin_monitor'],

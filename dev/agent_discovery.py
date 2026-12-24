@@ -47,10 +47,10 @@ MCP_SERVERS = (
         "slug": "hallux",
         "name": "hallux",
         "title": "HALLUX by BlvkWare",
-        "version": "1.2.0",
+        "version": "1.3.3",
         "endpoint": HALLUX_API + "/mcp",
-        "description": ("Checks that a package, container image, repository or DOI an agent recalled actually exists "
-                        "before it installs, imports or cites it. Flags phantoms (names models invent) and squats "
+        "description": ("Checks brand domains and URLs, records signed hash receipts and verifies packages, images, repositories and DOIs "
+                        "before an agent acts. Flags phantoms (names models invent) and squats "
                         "(phantoms someone has since registered)."),
         "documentation": BASE + "/hallux/",
         "tools": (
@@ -58,6 +58,10 @@ MCP_SERVERS = (
             ("hallux_check", "Verify one or more recalled identifiers: exists, deprecated, absent, phantom, squat or unknown."),
             ("hallux_check_manifest", "Check a dependency file after editing it and before installing or committing."),
             ("hallux_watch", "Register identifiers for a signed webhook when their verdict changes."),
+            ("hallux_check_url", "Compare up to 20 URLs against a brand before visiting. Three credits per URL."),
+            ("hallux_official_domains", "Look up official domains by brand name for free."),
+            ("witness_record", "Record request and response hashes for a signed timestamped receipt. One credit. Never submit raw payloads."),
+            ("witness_verify", "Check a witness receipt by sequence number, entry hash or payload hash for free."),
             ("hallux_report", "Report identifiers a model produced that turned out not to exist."),
             ("watchpin_reputation", "Look up a public MCP endpoint's last recorded verdict and fingerprint for free."),
             ("watchpin_inspect", "Inspect public MCP tool definitions and compare with an approved pin. Paid inspection."),
@@ -272,6 +276,20 @@ As MCP tools: connect `https://api.blvkware.dev/hallux/mcp` (streamable HTTP)
 and call `hallux_check_command` before installs, `hallux_check_manifest`
 after editing dependency files, and `hallux_check` for anything else.
 
+## Before submitting a recurring watch
+
+Use the local WebMCP tool `prepare_hallux_watch` at https://blvkware.dev/hallux/#watch
+with namespace, names and callbackUrl. It only prepares arguments. Check
+`hallux_account` and list current watches before requesting renewal approval.
+If a call times out, reconcile with GET /v1/watch before retrying.
+
+## Before opening a brand URL
+
+Call `hallux_official_domains` with a brand for a free lookup, or
+`hallux_check_url` with urls and the intended brand (3 credits per URL).
+Keep credentials and private parameters out of URLs. Domain affiliation
+does not establish that a page is safe or authorize a transaction.
+
 ## Reading the verdict
 
 | verdict | do |
@@ -478,7 +496,8 @@ def make_catalog_ard_conformant(out_dir):
         "hallux": ["does this npm package exist", "is this pypi package a hallucination",
                    "check if a dependency name is slopsquatted", "verify a DOI before citing it"],
         "hallux-mcp": ["check packages before running npm install", "verify a docker image name exists",
-                       "scan my requirements.txt for hallucinated packages"],
+                       "scan my requirements.txt for hallucinated packages", "find official domains for a brand",
+                       "check a login URL for brand impersonation", "verify a signed witness receipt"],
         "cordon": ["read this web page safely", "strip prompt injection from html",
                    "fetch a url without hidden instructions"],
         "cordon-mcp": ["safe fetch tool for agents", "scan an email for prompt injection",
@@ -515,6 +534,10 @@ def make_catalog_ard_conformant(out_dir):
         if eid in cards:
             e.setdefault("endpoint", e.get("url"))
             e["url"] = cards[eid]
+            if eid == "hallux-mcp":
+                server = next(s for s in MCP_SERVERS if s["slug"] == "hallux")
+                e["tools"] = [name for name, _ in server["tools"]]
+                e["description"] = server["description"]
         e.pop("data", None)
         if eid in queries:
             e["representativeQueries"] = queries[eid]

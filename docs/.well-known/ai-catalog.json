@@ -148,17 +148,19 @@
       "type": "application/mcp-server-card+json",
       "url": "https://blvkware.dev/.well-known/mcp/hallux.json",
       "transport": "streamable-http",
-      "description": "The same checks as MCP tools for agent hosts: hallux_check_command before running an install, hallux_check_manifest after editing a dependency file, hallux_check for identifiers (all read-only, no key needed on the free tier). hallux_watch and hallux_report need an API key; hallux_account shows credits. Every tool publishes an outputSchema.",
+      "description": "Checks brand domains and URLs, records signed hash receipts and verifies packages, images, repositories and DOIs before an agent acts. Flags phantoms (names models invent) and squats (phantoms someone has since registered).",
       "tools": [
         "hallux_check_command",
         "hallux_check",
         "hallux_check_manifest",
         "hallux_watch",
-        "hallux_report",
         "hallux_check_url",
         "hallux_official_domains",
-        "watchpin_inspect",
+        "witness_record",
+        "witness_verify",
+        "hallux_report",
         "watchpin_reputation",
+        "watchpin_inspect",
         "watchpin_monitor",
         "hallux_account"
       ],
@@ -170,7 +172,10 @@
       "representativeQueries": [
         "check packages before running npm install",
         "verify a docker image name exists",
-        "scan my requirements.txt for hallucinated packages"
+        "scan my requirements.txt for hallucinated packages",
+        "find official domains for a brand",
+        "check a login URL for brand impersonation",
+        "verify a signed witness receipt"
       ]
     },
     {

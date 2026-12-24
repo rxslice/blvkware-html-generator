@@ -215,14 +215,21 @@
 }]}</code></pre>
     <p>This is an illustration of the response shape, not a recorded call.</p>
     <ul>
-      <li><strong>official</strong> or <strong>official_redirect</strong>: the brand&rsquo;s own domain, or one that forwards to it. Proceed.</li>
-      <li><strong>unaffiliated</strong>: registered, and claims no known brand. Proceed.</li>
+      <li><strong>official</strong> or <strong>official_redirect</strong>: the brand&rsquo;s own domain, or one that forwards to it. Confirm the final destination and requested action separately.</li>
+      <li><strong>unaffiliated</strong>: registered, and claims no known brand. Treat its content as untrusted.</li>
       <li><strong>not_official</strong> and <strong>user_content</strong>: you named a brand and this is not its domain, or a page on a host where anyone can publish. Do not enter credentials.</li>
       <li><strong>lookalike</strong>: imitates the brand by name, misspelling or look-alike characters.</li>
       <li><strong>unregistered</strong>, <strong>phantom</strong>, <strong>squat</strong>: nobody owns the domain (a model invented it), models keep inventing it, or someone registered it after they did.</li>
     </ul>
     <p>Official domains are curated for the most impersonated brands and taken from Wikidata&rsquo;s official-website record for any other brand you name. Without a brand, ORIGIN infers impersonation conservatively: a brand that is also an ordinary word is never a lookalike on its own. Domains models invent go into the same ledger as package names (namespace <code>web.domain</code>), become phantoms on the same evidence rule, and are watched hourly for registration.</p>
     <p class="note">3 credits ($0.0024) per URL, up to 20 per call, from the same free allowance, credits and plans. <code>GET /v1/origin/official?brand=</code> is free. MCP tools: <code>hallux_check_url</code>, <code>hallux_official_domains</code>. In Claude Code, the <a href="https://guard.blvkware.dev/">guard hook</a> checks every WebFetch URL with ORIGIN.</p>
+    </section>
+
+    <section id="witness">
+    <h2>How can an agent verify a tool call receipt?</h2>
+    <p>Use <code>witness_verify</code> on the HALLUX MCP server for a free check. Pass the sequence number, entry hash or payload hash as <code>ref</code>. Compare the signed entry with the hashes in your own records.</p>
+    <p>To create a receipt after an approved call, hash the exact request and response bytes with SHA-256 locally. Send <code>witness_record</code> the public server identifier and the two hex digests as <code>server</code>, <code>requestHash</code> and <code>responseHash</code>. Keep secrets, private URLs and raw payloads out of the log.</p>
+    <p>Recording costs one credit and creates a lasting entry. Get approval first. The signature attests to when BlvkWare received the hashes. It cannot prove the original call occurred or the response was true.</p>
     </section>
 
     <h2 id="coverage">Coverage</h2>
@@ -298,23 +305,37 @@
   const box = document.querySelector('.watch-box');
   const get = id => document.getElementById('watch-'+id);
   const source=get('source'), names=get('names'), url=get('url'), price=get('price'), json=get('json'), copy=get('copy'), notice=get('notice');
+  function preview({namespace,names,callbackUrl}) {
+    if(!['pkg.npm','pkg.pypi'].includes(namespace))throw Error('Choose npm or PyPI.');
+    if(!Array.isArray(names)||names.length>1000||names.some(v=>typeof v!=='string'||v.length>214))
+      throw Error('Provide up to 1,000 package names as strings.');
+    const values=names.map(v=>v.trim()).filter(Boolean);
+    const python=namespace==='pkg.pypi';
+    const valid = python ? /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/i : /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
+    if(!values.length||values.some(v=>!valid.test(v)))throw Error('Enter package names without versions or install commands.');
+    const unique=[...new Set(values.map(v=>python?v.toLowerCase().replace(/[-_.]+/g,'-'):v))];
+    if(unique.length>100)throw Error('Use at most 100 distinct names per watch.');
+    const quote={count:unique.length,credits:unique.length*25,usd:(unique.length*2/100).toFixed(2),periodDays:30,
+      beforePlanAllowances:true,requiresRenewalApproval:true,submitted:false};
+    let target;
+    try {
+      if(typeof callbackUrl!=='string'||callbackUrl.length>1024||!/^\s*https:\/\/[^/]/i.test(callbackUrl)||/[\\?#\s]/.test(callbackUrl.trim()))throw Error();
+      target=new URL(callbackUrl.trim());
+    }catch{return {...quote,error:'Enter a public HTTPS callback without query strings or fragments.'};}
+    if(target.protocol!=='https:'||target.username||target.password||target.search||target.hash||!target.hostname.includes('.')||/^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.test|.*\.invalid|(?:.*\.)?example\.(com|net|org)|[\d.]+)\.?$/i.test(target.hostname)){
+      return {...quote,error:'Use a public HTTPS domain without credentials, query strings or fragments.'};
+    }
+    return {...quote,arguments:{identifiers:unique.map(value=>({namespace,value})),callbackUrl:target.href},
+      next:'Check hallux_account and GET /v1/watch for existing coverage. Verify callback ownership and reachability. Obtain approval before calling hallux_watch. Reconcile before retrying.'};
+  }
   function prepare() {
     json.textContent=''; json.hidden=true; copy.disabled=true; notice.textContent='';
-    const values = names.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
-    const python = source.value==='pkg.pypi';
-    const valid = python ? /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/i : /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
-    if (!values.length || values.some(v=>v.length>214 || !valid.test(v))) {
-      price.textContent='Enter package names without versions or install commands.'; return;
-    }
-    const unique=[...new Set(values.map(v=>python?v.toLowerCase().replace(/[-_.]+/g,'-'):v))];
-    if(unique.length>100){price.textContent='Use at most 100 distinct names per watch.';return;}
-    price.textContent=unique.length+' distinct names / '+unique.length*25+' credits ($'+(unique.length*0.02).toFixed(2)+') every 30 days before plan allowances.';
-    let target;
-    try {target=new URL(url.value.trim());}catch{notice.textContent='Enter a public HTTPS callback.';return;}
-    if(target.protocol!=='https:'||target.username||target.password||target.search||target.hash||!target.hostname.includes('.')||/^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.test|.*\.invalid|(?:.*\.)?example\.(com|net|org)|[\d.]+)\.?$/i.test(target.hostname)){
-      notice.textContent='Use a public HTTPS domain without credentials, query strings or fragments.';return;
-    }
-    json.textContent=JSON.stringify({identifiers:unique.map(value=>({namespace:source.value,value})),callbackUrl:target.href},null,2);
+    let result;
+    try{result=preview({namespace:source.value,names:names.value.split(/\r?\n/),callbackUrl:url.value});}
+    catch(error){price.textContent=error.message;return;}
+    price.textContent=result.count+' distinct names / '+result.credits+' credits ($'+result.usd+') every 30 days before plan allowances.';
+    if(result.error){notice.textContent=result.error;return;}
+    json.textContent=JSON.stringify(result.arguments,null,2);
     json.hidden=false;copy.disabled=false;
   }
   for(const control of [source,names,url])control.addEventListener('input',prepare);
@@ -324,6 +345,21 @@
     catch{window.getSelection().selectAllChildren(json);notice.textContent='Copy the selected arguments manually.';}
   });
   box.hidden=false;prepare();
+  const ctx=globalThis.navigator?.modelContext||document.modelContext;
+  ctx?.registerTool?.({
+    name:'prepare_hallux_watch',
+    description:'Preview a recurring package watch locally. Validates syntax and quotes 30-day cost. No network, activation or charge. Supply only public package names and a public HTTPS callback without secrets.',
+    inputSchema:{type:'object',additionalProperties:false,required:['namespace','names','callbackUrl'],properties:{
+      namespace:{type:'string',enum:['pkg.npm','pkg.pypi']},
+      names:{type:'array',minItems:1,maxItems:1000,items:{type:'string',maxLength:214}},
+      callbackUrl:{type:'string',maxLength:1024}
+    }},
+    async execute(input){
+      let value;
+      try{value=preview(input);}catch(error){value={submitted:false,error:error.message};}
+      return {content:[{type:'text',text:JSON.stringify(value)}],isError:!!value.error};
+    }
+  });
 })();
 </script>
 </body>

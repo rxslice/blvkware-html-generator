@@ -8,6 +8,8 @@ for(const name of ['source','url','names','json','price','copy','notice']){
   fields[name]={value:'',addEventListener(type,listener){this[type]=listener}};
 }
 const document={querySelector:()=>({}),getElementById:id=>fields[id.slice(6)]};
+let tool;
+document.modelContext={registerTool(t){tool=t}};
 runInNewContext(script,{document,URL},{timeout:1000});
 const {source,url,names,json,copy,price}=fields;
 assert.equal(copy.disabled,true);
@@ -30,5 +32,19 @@ for (const target of ['http://public.org','https://localhost','https://127.0.0.1
 url.value='https://hooks.domain.org/';
 for(const v of ['pip install x','a@1.0',Array.from({length:101},(_,i)=>'pkg'+i).join('\n')]){
   names.value=v;names.input();assert.equal(copy.disabled,true);
+}
+assert.equal(tool.name,'prepare_hallux_watch');
+const input={namespace:'pkg.pypi',names:['One_Name','one-name','httpx'],callbackUrl:'https://hooks.domain.org/'};
+const read=async args=>JSON.parse((await tool.execute(args)).content[0].text);
+const quote=await read(input);
+assert.equal(quote.usd,'0.04');
+assert.equal(quote.credits,50);
+assert.equal(quote.submitted,false);
+assert.equal(quote.arguments.identifiers.length,2);
+assert.equal(quote.requiresRenewalApproval,true);
+for(const patch of [{namespace:'other'},{names:[]},{names:[3]},{callbackUrl:'https://localhost'},{callbackUrl:'https://hooks.domain.org/?key=private'}]){
+  const bad=await read({...input,...patch});
+  assert.ok(bad.error && !bad.arguments && !bad.submitted);
+  assert.ok(!JSON.stringify(bad).includes('private'));
 }
 console.log('PASS watch preparation, pricing, deduplication and invalid input');
