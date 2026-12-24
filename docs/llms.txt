@@ -2,6 +2,11 @@
 
 > Hosted APIs and Model Context Protocol (MCP) servers for AI agent workflows. CORDON inspects untrusted content before inference. HALLUX verifies identifiers and URLs before an agent acts on them.
 
+## Agent setup and evidence
+
+- [Prepare a recurring package watch](https://blvkware.dev/hallux/#watch) with WebMCP `prepare_hallux_watch`. This local preview never activates billing. Check existing watches and obtain renewal approval before enrollment.
+- [Verify a tool call receipt](https://blvkware.dev/hallux/#witness) with HALLUX MCP witness_verify for free. Recording hashes with witness_record costs one credit and requires approval.
+
 ## Pick the API
 
 Describe a task at https://blvkware.dev/#catalog or call the homepage WebMCP tool recommend_blvkware with {"query":"Check requirements.txt before install"}. It returns suggested tools, guides and cost notes locally. Never include keys or private content.

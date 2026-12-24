@@ -20,7 +20,7 @@
       "type": "skill-md",
       "description": "Verify packages, images, repos and DOIs exist before installing, importing or citing them; catches hallucinated names and slopsquats.",
       "url": "https://blvkware.dev/.well-known/agent-skills/hallux-verify-identifiers/SKILL.md",
-      "digest": "sha256:032e1cc69b41e0d56472003e80a1f45ed74a7f29407e4e01f480f716ef1e87c1"
+      "digest": "sha256:c2114d8191d1652ff0ede18c5073c57759dce658ac64366d71d281f9334f065b"
     },
     {
       "name": "cordon-safe-reading",

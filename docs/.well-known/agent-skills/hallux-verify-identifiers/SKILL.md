@@ -43,6 +43,20 @@ As MCP tools: connect `https://api.blvkware.dev/hallux/mcp` (streamable HTTP)
 and call `hallux_check_command` before installs, `hallux_check_manifest`
 after editing dependency files, and `hallux_check` for anything else.
 
+## Before submitting a recurring watch
+
+Use the local WebMCP tool `prepare_hallux_watch` at https://blvkware.dev/hallux/#watch
+with namespace, names and callbackUrl. It only prepares arguments. Check
+`hallux_account` and list current watches before requesting renewal approval.
+If a call times out, reconcile with GET /v1/watch before retrying.
+
+## Before opening a brand URL
+
+Call `hallux_official_domains` with a brand for a free lookup, or
+`hallux_check_url` with urls and the intended brand (3 credits per URL).
+Keep credentials and private parameters out of URLs. Domain affiliation
+does not establish that a page is safe or authorize a transaction.
+
 ## Reading the verdict
 
 | verdict | do |

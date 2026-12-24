@@ -8,6 +8,7 @@
 <link rel="alternate" href="/.well-known/ai-catalog.json" type="application/json" title="Machine-readable API catalog">
 <link rel="stylesheet" href="/assets/catalog.css"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://blvkware.dev/#organization", "name": "BlvkWare", "url": "https://blvkware.dev/", "logo": "https://blvkware.dev/assets/logo-192.png", "email": "russ@blvkware.dev"}, {"@type": "WebSite", "@id": "https://blvkware.dev/#website", "name": "BlvkWare", "url": "https://blvkware.dev/", "publisher": {"@id": "https://blvkware.dev/#organization"}}]}</script><meta property="og:image" content="https://blvkware.dev/assets/logo-512.png"><meta property="og:image:alt" content="BlvkWare"><meta name="twitter:card" content="summary"><style>
 #task-search{margin:0 0 1.5rem}#task-search label{font-weight:700}#task-finder{display:block;width:100%;margin-top:.6rem;border:1px solid #65715b;border-radius:.5rem;background:#191e17;color:var(--ink);padding:.9rem 1rem;font:inherit}#task-finder::placeholder{color:var(--muted)}
+#task-links>div{flex:1 1 16rem;min-width:0}#task-links a{font-weight:700;text-decoration:underline;text-underline-offset:.22em}#task-links small{display:block;color:var(--ink);line-height:1.55;margin-top:.4rem}
 #task-links:not(:empty){display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;margin-top:1rem;color:var(--acid)}
 </style><link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head><body><a class="skip" href="#catalog">Skip to API catalog</a><div class="wrap">
 <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
@@ -103,6 +104,14 @@
     const server=/mcp tool changes|tool changes|server changes/.test(q)||/\b(watchpin|mcp servers?|servers?|tool poisoning|rug pull|fingerprints?|tool definitions?)\b/.test(q);
     const structured=!/package[.]json/.test(q)&&/\b(json|structured|tool (?:results?|outputs?|responses?))\b/.test(q);
     const receipt=/\b(receipts?|signed verdicts?|sanitized text)\b/.test(q);
+    const domainLookup=/\b(official domains?|domain list|domains? (?:for|of)|official sites?)\b/.test(q);
+    const urlCheck=/\b(hallux origin|hallux check url|lookalikes?|phishing|impersonat\w*|brand verification)\b/.test(q)||
+      (/\b(urls?|domains?|links?|websites?|login pages?)\b/.test(q)&&/\b(check|verify|official|genuine|legit\w*|brand|real|safe|trust\w*)\b/.test(q));
+    const witness=/\b(witness|hash receipt|log entry|call receipt|audit trail|timestamped receipt)\b/.test(q);
+    const verify=/\b(check|verify|validate|look up|confirm)\b/.test(q);
+    add(domainLookup&&9,'hallux','hallux_official_domains','Find official domains for a brand','/hallux/#origin','Free lookup by brand. A domain match does not guarantee safe content.');
+    add(urlCheck&&8,'hallux','hallux_check_url','Check a URL against a brand','/hallux/#origin','3 credits per URL, up to 20 URLs. Omit secrets and private links.');
+    add(witness&&9,'hallux',verify?'witness_verify':'witness_record',verify?'Verify a witness receipt':'Record a signed hash receipt','/hallux/#witness',verify?'Free lookup by receipt reference.':'One credit per entry. Send hashes only after approval.');
     const web=/\b(cordon|prompt injection|web ?pages?|html|markdown|hidden (?:text|instructions)|scan|saniti[sz]\w*)\b/.test(q);
     const cost=/\b(price|pricing|costs?|quote|estimate|plan|subscription|budget|monthly|credits?)\b/.test(q);
     add(cost&&10,null,'estimate_blvkware_usage','Compare monthly API costs','/pricing/#estimate','Local estimate. Review the plan before any purchase.');
@@ -138,7 +147,11 @@
       const link=document.createElement('a');
       link.href=pick.guide;
       link.textContent=pick.title;
-      suggestions.append(link);
+      const row=document.createElement('div');
+      const note=document.createElement('small');
+      note.textContent=pick.usage;
+      row.append(link,note);
+      suggestions.append(row);
     }
   }
   finder.addEventListener('input',suggest);
