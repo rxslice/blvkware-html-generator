@@ -9,8 +9,14 @@ for(const name of ['source','url','names','json','price','copy','notice']){
 }
 const document={querySelector:()=>({}),getElementById:id=>fields[id.slice(6)]};
 let tool;
-document.modelContext={registerTool(t){tool=t}};
-runInNewContext(script,{document,URL},{timeout:1000});
+const events={};
+let registrations=0;
+runInNewContext(script,{document,URL,AbortController,addEventListener(name,fn){events[name]=fn}},{timeout:1000});
+document.modelContext={registerTool(t){tool=t;registrations++}};
+events.pageshow();events.pageshow();
+assert.equal(registrations,1);
+events.pagehide();events.pageshow();
+assert.equal(registrations,2);
 const {source,url,names,json,copy,price}=fields;
 assert.equal(copy.disabled,true);
 source.value='pkg.pypi';

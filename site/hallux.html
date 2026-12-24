@@ -345,8 +345,7 @@
     catch{window.getSelection().selectAllChildren(json);notice.textContent='Copy the selected arguments manually.';}
   });
   box.hidden=false;prepare();
-  const ctx=globalThis.navigator?.modelContext||document.modelContext;
-  ctx?.registerTool?.({
+  const previewTool={
     name:'prepare_hallux_watch',
     description:'Preview a recurring package watch locally. Validates syntax and quotes 30-day cost. No network, activation or charge. Supply only public package names and a public HTTPS callback without secrets.',
     inputSchema:{type:'object',additionalProperties:false,required:['namespace','names','callbackUrl'],properties:{
@@ -359,7 +358,25 @@
       try{value=preview(input);}catch(error){value={submitted:false,error:error.message};}
       return {content:[{type:'text',text:JSON.stringify(value)}],isError:!!value.error};
     }
-  });
+  };
+  let registration;
+  function registerPreview(){
+    if(registration)return;
+    const ctx=globalThis.navigator?.modelContext?.registerTool ? navigator.modelContext : document.modelContext;
+    if(typeof ctx?.registerTool!=='function')return;
+    const controller=new AbortController();
+    registration=controller;
+    function failed(error){
+      if(registration===controller)registration=undefined;
+      console.warn('prepare_hallux_watch',error);
+    }
+    try{Promise.resolve(ctx.registerTool(previewTool,{signal:controller.signal})).catch(failed);}
+    catch(error){failed(error);}
+  }
+  globalThis.addEventListener?.('pagehide',()=>{registration?.abort();registration=undefined;});
+  globalThis.addEventListener?.('pageshow',registerPreview);
+  document.addEventListener?.('DOMContentLoaded',registerPreview,{once:true});
+  registerPreview();
 })();
 </script>
 </body>
