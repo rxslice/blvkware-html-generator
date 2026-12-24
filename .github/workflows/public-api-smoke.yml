@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/public-api-smoke.yml'
       - 'dev/check-live-apis.mjs'
+      - 'docs/.well-known/mcp/server-cards.json'
 permissions:
   contents: read
 concurrency:
