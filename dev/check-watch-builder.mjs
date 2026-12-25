@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 const html=readFileSync(new URL('../docs/hallux/index.html',import.meta.url),'utf8');
 const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(x=>x[1].includes("'.watch-box'"))[1];
 const fields={};
-for(const name of ['source','url','names','json','price','copy','notice']){
+for(const name of ['source','url','names','json','price','copy','notice','balance','coverage']){
   fields[name]={value:'',addEventListener(type,listener){this[type]=listener}};
 }
 const document={querySelector:()=>({}),getElementById:id=>fields[id.slice(6)]};
@@ -46,6 +46,17 @@ const quote=await read(input);
 assert.equal(quote.usd,'0.04');
 assert.equal(quote.credits,50);
 assert.equal(quote.submitted,false);
+assert.equal(quote.fullPeriods,undefined);
+assert.equal((await read({...input,availableCredits:0})).shortfallCredits,50);
+assert.equal((await read({...input,availableCredits:49})).shortfallCredits,1);
+assert.equal((await read({...input,availableCredits:50})).fullPeriods,1);
+assert.equal((await read({...input,availableCredits:6250})).fullPeriods,125);
+assert.ok((await read({...input,availableCredits:-1})).error);
+fields.balance.value='49'; source.value='pkg.pypi'; names.value='one\ntwo';fields.balance.input();
+assert.match(fields.coverage.textContent,/Short by 1 credits?/);
+fields.balance.value='50';fields.balance.input();
+assert.match(fields.coverage.textContent,/No top-up needed/);
+assert.deepEqual(Object.keys(JSON.parse(json.textContent)).sort(),['callbackUrl','identifiers']);
 assert.equal(quote.arguments.identifiers.length,2);
 assert.equal(quote.requiresRenewalApproval,true);
 for(const patch of [{namespace:'other'},{names:[]},{names:[3]},{callbackUrl:'https://localhost'},{callbackUrl:'https://hooks.domain.org/?key=private'}]){

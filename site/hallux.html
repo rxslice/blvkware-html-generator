@@ -253,13 +253,29 @@
       <label>Public HTTPS webhook URL<input id="watch-url" type="url" maxlength="1024" placeholder="https://example.org/events"></label>
       <p class="note">This builder runs locally. Use a public callback without credentials or tokens. It never submits a watch or spends credits.</p>
       <output id="watch-price" aria-live="polite"></output>
+      <label>Available credits after other commitments (optional)<input id="watch-balance" type="number" inputmode="numeric" min="0" step="1" placeholder="Credits only, never enter an API key"></label>
+      <p id="watch-coverage" aria-live="polite" class="note"></p>
       <pre id="watch-json" hidden></pre><button type="button" id="watch-copy" disabled>Copy MCP arguments</button>
       <span role="status" id="watch-notice"></span>
     </div>
     <h3>Activate or cancel a watch</h3>
+    <p>A $5 prepaid pack contains 6,250 credits. For example, 25 package names cost 625 credits per 30 days. A full pack covers ten such periods if you use it only for these watches. Check your existing balance before buying.</p>
     <ol><li>Use <code>hallux_account</code> to check your balance. If needed, <a href="https://api.blvkware.dev/buy?source=monitor">buy prepaid credits</a>. Configure the API key in the MCP client's authorization header. Keep it out of tool arguments.</li>
     <li>List existing watches with authenticated <code>GET /v1/watch</code> on api.blvkware.dev. After approval, call <code>hallux_watch</code> once with the prepared arguments. If the response is lost, check the list before retrying.</li>
     <li>Store the watch ID and one-time signing secret securely. Verify <code>X-Hallux-Signature</code> against the raw request body using HMAC-SHA256. Cancel with authenticated <code>DELETE /v1/watch/{watchId}</code>.</li></ol>
+    <details id="watch-help">
+      <summary>Why did my watch fail? Check before retrying</summary>
+      <dl>
+        <dt><code>api_key_required</code> or <code>invalid_api_key</code></dt>
+        <dd>Check the MCP connection to <code>https://api.blvkware.dev/hallux/mcp</code>. Set the Authorization header to <code>Bearer &lt;your key&gt;</code> in your client's secure configuration. Reconnect and call <code>hallux_account</code>. <a href="/hallux/recover/">Recover an existing key</a> before buying another.</dd>
+        <dt><code>bad_callback</code> or <code>bad_request</code></dt>
+        <dd>Prepare the arguments above. Check the registry, remove package versions, and use a public HTTPS webhook you control. Local checks cannot verify that the endpoint is reachable.</dd>
+        <dt><code>payment_required</code></dt>
+        <dd>Compare the required credits to your balance and plan allowance. If there is a shortfall, review <a href="https://api.blvkware.dev/buy?source=monitor">prepaid options</a> with the person responsible for billing.</dd>
+        <dt>Timeout or conflicting status</dt>
+        <dd>Pause retries. Check the authenticated watch list for a matching callback and identifiers. If an entry exists, do not enroll it again. Keep the watch ID for support and never send the signing secret.</dd>
+      </dl>
+    </details>
     <p>For MCP server changes instead, <a href="/audit/#monitor">set up Watchpin monitoring</a>.</p>
     </section>
     <h2 id="pricing">Pricing</h2>
@@ -305,7 +321,8 @@
   const box = document.querySelector('.watch-box');
   const get = id => document.getElementById('watch-'+id);
   const source=get('source'), names=get('names'), url=get('url'), price=get('price'), json=get('json'), copy=get('copy'), notice=get('notice');
-  function preview({namespace,names,callbackUrl}) {
+  const balance=get('balance'), coverage=get('coverage');
+  function preview({namespace,names,callbackUrl,availableCredits}) {
     if(!['pkg.npm','pkg.pypi'].includes(namespace))throw Error('Choose npm or PyPI.');
     if(!Array.isArray(names)||names.length>1000||names.some(v=>typeof v!=='string'||v.length>214))
       throw Error('Provide up to 1,000 package names as strings.');
@@ -317,6 +334,12 @@
     if(unique.length>100)throw Error('Use at most 100 distinct names per watch.');
     const quote={count:unique.length,credits:unique.length*25,usd:(unique.length*2/100).toFixed(2),periodDays:30,
       beforePlanAllowances:true,requiresRenewalApproval:true,submitted:false};
+    if(availableCredits!==undefined){
+      if(!Number.isSafeInteger(availableCredits)||availableCredits<0)throw Error('Enter a nonnegative whole credit balance.');
+      quote.fullPeriods=Math.floor(availableCredits/quote.credits);
+      quote.shortfallCredits=Math.max(0,quote.credits-availableCredits);
+      quote.reviewUrl=quote.shortfallCredits?'https://api.blvkware.dev/buy?source=monitor':'https://blvkware.dev/hallux/#watch';
+    }
     let target;
     try {
       if(typeof callbackUrl!=='string'||callbackUrl.length>1024||!/^\s*https:\/\/[^/]/i.test(callbackUrl)||/[\\?#\s]/.test(callbackUrl.trim()))throw Error();
@@ -331,14 +354,21 @@
   function prepare() {
     json.textContent=''; json.hidden=true; copy.disabled=true; notice.textContent='';
     let result;
-    try{result=preview({namespace:source.value,names:names.value.split(/\r?\n/),callbackUrl:url.value});}
+    coverage.textContent='';
+    try{result=preview({namespace:source.value,names:names.value.split(/\r?\n/),callbackUrl:url.value,
+      availableCredits:balance.validity?.badInput?NaN:balance.value===''?undefined:Number(balance.value)});}
     catch(error){price.textContent=error.message;return;}
     price.textContent=result.count+' distinct names / '+result.credits+' credits ($'+result.usd+') every 30 days before plan allowances.';
+    if(result.shortfallCredits!==undefined){
+      coverage.textContent=result.shortfallCredits
+        ? 'Short by '+result.shortfallCredits+(result.shortfallCredits===1?' credit':' credits')+' for the first 30 days before plan allowances. Confirm your plan before adding credits.'
+        : 'Your stated balance covers '+result.fullPeriods+(result.fullPeriods===1?' full 30-day period':' full 30-day periods')+' at this rate if reserved for these names. No top-up needed to start.';
+    }
     if(result.error){notice.textContent=result.error;return;}
     json.textContent=JSON.stringify(result.arguments,null,2);
     json.hidden=false;copy.disabled=false;
   }
-  for(const control of [source,names,url])control.addEventListener('input',prepare);
+  for(const control of [source,names,url,balance])control.addEventListener('input',prepare);
   copy.addEventListener('click',async()=>{
     if(copy.disabled)return;
     try{await navigator.clipboard.writeText(json.textContent);notice.textContent='Arguments copied. No watch was submitted.';}
@@ -351,6 +381,7 @@
     inputSchema:{type:'object',additionalProperties:false,required:['namespace','names','callbackUrl'],properties:{
       namespace:{type:'string',enum:['pkg.npm','pkg.pypi']},
       names:{type:'array',minItems:1,maxItems:1000,items:{type:'string',maxLength:214}},
+      availableCredits:{type:'integer',minimum:0,maximum:Number.MAX_SAFE_INTEGER,description:'Optional credits available for this watch. Use a count only, never a key.'},
       callbackUrl:{type:'string',maxLength:1024}
     }},
     async execute(input){
