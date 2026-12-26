@@ -93,7 +93,7 @@
 
     <div class="eyebrow">Watchpin Feed · for registries and gateways</div>
     <h1>A verdict next to every MCP server you list</h1>
-    <p class="lede">Watchpin reads the tool definitions of every remote server in the official MCP Registry, flags tool poisoning, and records each time a server's tools change. The Feed licence lets a registry, directory or gateway show those verdicts to its users and react to changes as they happen.</p>
+    <p class="lede">Watchpin reads the tool definitions of every remote server in the official MCP Registry, runs static poisoning and risk rules over them, and records each time a server's tools change. The Feed licence lets a registry, directory or gateway show those verdicts to its users and react to changes as they happen.</p>
 
     <h2>Coverage today</h2>
     <div class="stats">
@@ -150,7 +150,7 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
 
     <h2>What a verdict means</h2>
     <div class="box">
-        <p><strong>ALLOW, REVIEW, BLOCK</strong> come from static rules over tool names, descriptions, schemas and server instructions: no tool is called. BLOCK means a critical rule matched, such as an instruction to send conversation data or credentials into a call, or text hidden from the user. BLOCK verdicts from the registry crawl are reviewed by hand, and wording the rules misread becomes a regression test; the reviews and their outcomes are published on the <a href="/mcp-server-security-data/">data page</a>. Show the finding with the verdict so your users can judge it.</p>
+        <p><strong>ALLOW, REVIEW, BLOCK</strong> come from static rules over tool names, descriptions, schemas and server instructions: no tool is called. BLOCK means a critical rule matched, such as an instruction to send conversation data or credentials into a call, or text hidden from the user. BLOCK verdicts from the registry crawl are reviewed by hand in batches, and wording the rules misread becomes a regression test. The latest review found no confirmed attack among the BLOCKs, and most of them came from one operator's endpoints. The reviews and their outcomes are published on the <a href="/mcp-server-security-data/">data page</a> and in <a href="/state-of-mcp-security/">State of MCP security</a>. Show the finding with the verdict so your users can judge it.</p>
     </div>
 
     <h2>Price</h2>
