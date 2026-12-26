@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watchpin Feed: MCP server verdicts for registries and gateways | BlvkWare</title>
-    <meta name="description" content="Know the day an MCP server's tools change. Show change history and a static-rule verdict next to every server you list or route. Live change stream, full tool definitions and display rights, from a crawl of the official MCP Registry. Free 30-day key on request; from $1,500/month.">
+    <meta name="description" content="Know when observed MCP tool definitions change. Show change history and a static-rule verdict next to every server you list or route. Live change stream, full tool definitions and display rights, from a crawl of the official MCP Registry. Free 30-day key on request; from $1,500/month.">
     <link rel="canonical" href="https://blvkware.dev/watchpin-feed/">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta property="og:title" content="Watchpin Feed: MCP server verdicts for registries and gateways">
-    <meta property="og:description" content="Know the day an MCP server's tools change. Change history and a static-rule verdict next to every listing, with a live change stream and full tool definitions.">
+    <meta property="og:description" content="Know when observed MCP tool definitions change. Change history and a static-rule verdict next to every listing, with a live change stream and full tool definitions.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blvkware.dev/watchpin-feed/">
     <meta property="og:image" content="https://blvkware.dev/assets/og.png">
@@ -98,18 +98,20 @@
     </a>
 
     <div class="eyebrow">Watchpin Feed · for registries and gateways</div>
-    <h1>Know the day an MCP server's tools change</h1>
-    <p class="lede">Watchpin reads the tool definitions of every remote server in the official MCP Registry every week and keeps every version it sees. A server whose tools were edited after your users approved it is the risk a one-time review misses. The Feed licence lets a registry, directory or gateway show that change history, and a static-rule verdict, next to each listing, and react to changes as they happen.</p>
+    <h1>Know when observed MCP tool definitions change</h1>
+    <p class="lede">Watchpin tracks the remote MCP ecosystem and retains observed tool definitions and version history. A one-time approval misses later tool changes. Embed a change history, static-rule verdict and last observation date in your registry or gateway, and receive newly recorded events without maintaining your own ecosystem-wide crawler.</p>
 
-    <h2>Coverage today</h2>
+    <p><a class="btn" href="#evaluate">Evaluate Watchpin with your catalog</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
+
+    <h2>Observed coverage</h2>
     <div class="stats">
-        <div class="stat"><b id="c-listed">76,857</b><span>remote endpoints listed in the registry</span></div>
-        <div class="stat"><b id="c-contacted">68,467</b><span>contacted so far</span></div>
-        <div class="stat"><b id="c-servers">34,972</b><span>servers with tools inspected</span></div>
-        <div class="stat"><b id="c-drift">8,007</b><span>servers whose tools changed after first sight</span></div>
+        <div class="stat"><b id="c-listed">76,866</b><span>remote endpoints listed in the registry</span></div>
+        <div class="stat"><b id="c-contacted">68,476</b><span>endpoints contacted</span></div>
+        <div class="stat"><b id="c-servers">34,985</b><span>endpoints with tools inspected</span></div>
+        <div class="stat"><b id="c-drift">8,008</b><span>server records with observed tool drift</span></div>
     </div>
-    <p class="live" id="live">Figures from 2026-12-26. Every listed endpoint has been visited at least once.</p>
-    <p>Every server is re-inspected about once a week, and new registry listings are discovered within ten minutes. Endpoints that need credentials, answer 401/403 or opt out in robots.txt are tracked with that status instead of a verdict. The <a href="/mcp-server-security-data/">MCP Registry security data</a> page has the full breakdown and every hand review of the rules.</p>
+    <p class="live" id="live">Snapshot: 2026-12-26 02:31 UTC. First eligible inspection pass complete; 8,390 listed endpoints were not contacted.</p>
+    <p>Eligible endpoints are targeted for re-inspection about once a week; registry discovery targets a ten-minute interval. Live Feed events are delivered when Watchpin records a change, not necessarily when the publisher makes it. Credentialed, templated or SSE-only endpoints may not be contacted; authentication failures, opt-outs and other unavailable endpoints have a crawl status instead of a fresh verdict. The <a href="/mcp-server-security-data/">MCP Registry security data</a> page has the full breakdown and every hand review of the rules.</p>
 
     <h2>What your users would see</h2>
     <div class="mock" role="img" aria-label="Illustration of a registry listing with Watchpin change history">
@@ -176,8 +178,9 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
     </div>
     <p>Paddle is the merchant of record and handles tax, invoices and cancellation. 30-day refunds, no reason needed (<a href="/refund/">refund policy</a>). Try the free endpoints and the delayed stream first: the stream carries the same events a Feed key gets, a day later. Or ask for a free Feed key that runs for 30 days; no card is needed.</p>
 
-    <div class="cta">
-        <h2 style="margin-top:0">Put a verdict next to your listings</h2>
+    <div class="cta" id="evaluate">
+        <h2 style="margin-top:0">Evaluate Watchpin on your own catalog</h2>
+        <p>Start with your approved server list. Check endpoint match rate, observation age, change history and the review burden against your current approval process. Treat missing or stale observations as unknown; do not treat a static-rule ALLOW as a safety guarantee. Evaluate a limited set first, using the existing free 30-day key offer for qualified registries and gateways.</p>
         <p>Subscribe and use the key on every endpoint above straight away. For an invoice, a security questionnaire or a different arrangement, write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed">russ@blvkware.dev</a>.</p>
         <a class="btn" href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key&amp;body=Registry%2C%20directory%20or%20gateway%3A%0AHow%20you%20would%20use%20it%3A">Request a free 30-day key</a><a class="btn-2" href="/hallux/checkout/?plan=feed-monthly">Subscribe monthly</a><a class="btn-2" href="/hallux/checkout/?plan=feed-annual">Annual</a><a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">See the stream</a>
     </div>
@@ -189,11 +192,13 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
 <script>
 // Live coverage; the figures in the markup are the dated fallback.
 fetch('https://api.blvkware.dev/watchpin/v1/summary').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-  if (!s || !s.crawl) return;
-  var f = function (x) { return Number(x || 0).toLocaleString('en-US'); };
+  if (!s || !s.crawl || !s.crawl.outcomes || !s.crawl.notContacted || typeof s.generatedAt !== 'string') return;
+  var counts = [s.crawl.listedEndpoints, s.crawl.attempted, s.crawl.outcomes.inspected, s.serversWithToolDrift, s.crawl.notContacted.total, s.crawl.pending];
+  if (!counts.every(function (n) { return Number.isSafeInteger(n) && n >= 0; })) return;
+  var f = function (x) { return x.toLocaleString('en-US'); };
   var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = f(v); };
   set('c-listed', s.crawl.listedEndpoints); set('c-contacted', s.crawl.attempted); set('c-servers', s.crawl.outcomes.inspected); set('c-drift', s.serversWithToolDrift);
-  document.getElementById('live').textContent = 'Live, ' + s.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC. ' + (s.crawl.inspectionPassComplete ? 'Every listed endpoint has been visited at least once.' : f(s.crawl.pending) + ' endpoints still waiting for a first visit.');
+  document.getElementById('live').textContent = 'Live, ' + s.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC. ' + (s.crawl.inspectionPassComplete ? 'First eligible inspection pass complete.' : f(s.crawl.pending) + ' eligible endpoints waiting for a first visit.') + ' ' + f(s.crawl.notContacted.total) + ' listed endpoints not contacted.';
 }).catch(function () {});
 </script>
 </body>
