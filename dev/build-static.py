@@ -437,6 +437,8 @@ MARKETING_PAGES = [
     ("state-of-mcp-security.html", "state-of-mcp-security"),
     # Licence offer for registries and gateways: Watchpin verdicts, change stream and display rights.
     ("watchpin-feed.html", "watchpin-feed"),
+    # One-click MCP firewall (Cloudflare Worker template in firewall/, built from rxslice/hallux).
+    ("mcp-firewall.html", "mcp-firewall"),
 ]
 
 # Standalone browser tools copied verbatim into a sub-directory URL. Unlike
@@ -473,6 +475,7 @@ SITEMAP = [
     ("/mcp-server-security-data/", "0.85", "weekly"),
     ("/state-of-mcp-security/", "0.85", "monthly"),
     ("/watchpin-feed/", "0.8", "monthly"),
+    ("/mcp-firewall/", "0.8", "monthly"),
     ("/docs/hallux-spec/", "0.7", "monthly"),
     ("/docs/limits/", "0.4", "monthly"),
     ("/docs/corpus-methodology/", "0.5", "monthly"),

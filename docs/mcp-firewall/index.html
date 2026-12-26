@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP firewall: pin, scan and verify what your agents get from MCP servers | BlvkWare</title>
+    <meta name="description" content="A Cloudflare Worker you deploy on your own account in front of your MCP servers. Pins tool definitions so a changed tool is held until you approve it, scans results for prompt injection, verifies install commands. $49 per 30 days; free monitor mode.">
+    <link rel="canonical" href="https://blvkware.dev/mcp-firewall/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:title" content="MCP firewall: pin, scan and verify what your agents get from MCP servers">
+    <meta property="og:description" content="One-click Cloudflare Worker in front of your MCP servers: pinned tool definitions, scanned results, verified installs. $49 per 30 days.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://blvkware.dev/mcp-firewall/">
+    <meta property="og:image" content="https://blvkware.dev/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://blvkware.dev/assets/og.png">
+    <meta property="og:site_name" content="BlvkWare">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/logo-192.png">
+    <meta name="theme-color" content="#0A0908">
+    <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  { "@type": "BreadcrumbList", "itemListElement": [
+   { "@type": "ListItem", "position": 1, "name": "BlvkWare", "item": "https://blvkware.dev/" },
+   { "@type": "ListItem", "position": 2, "name": "MCP firewall", "item": "https://blvkware.dev/mcp-firewall/" }] },
+  { "@type": "Product", "name": "BlvkWare MCP firewall", "brand": { "@type": "Organization", "name": "BlvkWare", "url": "https://blvkware.dev/" },
+   "description": "Cloudflare Worker deployed on the customer's own account that pins MCP tool definitions, scans tool results for prompt injection and verifies package installs before an agent acts.",
+   "offers": { "@type": "Offer", "price": "49", "priceCurrency": "USD", "url": "https://api.blvkware.dev/buy", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "49", "priceCurrency": "USD", "billingDuration": "P30D" } } }
+ ]
+}
+    </script>
+    <link rel="preload" href="/assets/fonts/manrope-latin-400-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+        :root { --bg: #0A0908; --surface: #17140F; --accent: #D4F24A; --brass: #D9B65C; --warm: #E8734A;
+            --ink: #F5F0E6; --ink-2: #A89D8B; --line: rgba(245,240,230,0.1);
+            --font: 'Manrope', system-ui, -apple-system, sans-serif; --mono: 'Fira Code', ui-monospace, monospace; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        .wrap { max-width: 760px; margin: 0 auto; padding: 3rem 1rem 6rem; }
+        .top { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 3.5rem; text-decoration: none; color: inherit; }
+        .mark { width: 52px; height: 52px; border-radius: 14px; background: #060504; overflow: hidden; flex: none; }
+        .mark img { width: 100%; height: 100%; display: block; }
+        .wordmark { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
+        .wordmark span { color: var(--accent); }
+        .eyebrow { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--brass); margin-bottom: 1rem; }
+        h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 1rem; line-height: 1.12; }
+        .lede { font-size: 1.15rem; color: var(--ink-2); margin-bottom: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+        h2 { font-size: 1.5rem; font-weight: 700; margin: 3rem 0 1rem; letter-spacing: -0.01em; }
+        h3 { font-size: 1.05rem; font-weight: 700; margin: 1.75rem 0 0.6rem; }
+        p { color: var(--ink-2); margin-bottom: 1.1rem; }
+        ul { margin: 0 0 1.1rem 1.2rem; color: var(--ink-2); }
+        li { margin-bottom: 0.6rem; }
+        strong { color: var(--ink); font-weight: 700; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { font-family: var(--mono); font-size: 0.85em; color: var(--brass); overflow-wrap: anywhere; }
+        pre { background: #060504; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; margin: 0 0 1.2rem; font-size: 0.8rem; line-height: 1.55; }
+        pre code { color: var(--ink); overflow-wrap: normal; }
+        .box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; margin: 1.75rem 0; }
+        .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin: 1.5rem 0 0.8rem; }
+        .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+        .stat b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
+        .stat span { font-size: 0.85rem; color: var(--ink-2); }
+        .live { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); margin-bottom: 2rem; }
+        .tw { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th, td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; }
+        th { color: var(--ink); font-weight: 700; }
+        td + td, th + th { text-align: center; width: 6.5rem; }
+        .y { color: var(--accent); font-weight: 700; }
+        @media (max-width: 520px) { table { font-size: 0.85rem; } th, td { padding: 0.6rem 0.35rem; } td + td, th + th { width: 5rem; } td code { font-size: 0.75em; } }
+        .price { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; margin: 1.5rem 0; }
+        .price .stat b { font-size: 2rem; }
+        .cta { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 2rem; margin: 3rem 0 0; }
+        .btn { display: inline-block; background: var(--accent); color: #14170A; font-weight: 700; padding: 0.85rem 1.5rem; border-radius: 10px; margin-top: 0.5rem; }
+        .btn:hover { text-decoration: none; opacity: 0.92; }
+        .btn-2 { display: inline-block; color: var(--ink-2); font-weight: 600; padding: 0.85rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; margin: 0.5rem 0 0 0.4rem; }
+        .foot { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-2); }
+        .foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+    </style>
+<style id="no-code-ligatures">*{font-variant-ligatures:no-contextual}</style>
+<style>
+.sitebar { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
+.sitebar > .top { margin-bottom: 0 !important; }
+.sitenav { display: flex; align-items: center; gap: 1.35rem; font-size: .9rem; }
+.sitenav a { color: var(--ink-2, #A89D8B); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.sitenav a:hover, .sitenav a[aria-current] { color: var(--ink, #F5F0E6); text-decoration: none; }
+.sitenav .sitenav-cta { color: #14170A; background: var(--accent, #D4F24A); padding: .5rem .9rem; border-radius: 8px; font-weight: 700; }
+.sitenav .sitenav-cta:hover { color: #14170A; filter: brightness(1.06); }
+@media (max-width: 720px) {  .sitenav { flex-wrap: wrap; gap: .8rem; } }
+/* Links inside running text are underlined, not told apart by colour alone. */
+.wrap p a:not([class]), .wrap li:not(.guide) > a:not([class]), .wrap td a:not([class]) {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2px; }
+</style>
+<link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head>
+<body>
+<div class="wrap">
+    <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
+
+    <div class="eyebrow">MCP firewall · for teams running agents</div>
+    <h1>A firewall in front of your MCP servers</h1>
+    <p class="lede">Agents trust whatever an MCP server tells them: tool descriptions, instructions, results. A server can change those after you approved it, and a result can carry instructions written for the model. The BlvkWare MCP firewall is a Worker you deploy on your own Cloudflare account. Agents connect to it instead of the server, and everything that crosses is pinned, scanned or verified first.</p>
+
+    <p><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/rxslice/blvkware-html-generator/tree/main/firewall"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" width="170" height="32"></a></p>
+    <p class="live">New product. It runs in monitor mode (log everything, block nothing) until you add a licence, so you can watch your own traffic first. No customers to quote yet.</p>
+
+    <h2>What it does</h2>
+    <div class="tw"><table>
+        <tr><th>Where</th><th>What the firewall does</th></tr>
+        <tr><td><strong>Tool list</strong> (<code>tools/list</code>)</td><td style="text-align:left;width:auto">Pins every tool definition. A new or changed tool is hidden and cannot be called until you approve it, which is the defence against a server that changes its tools after you trusted it. Powered by Watchpin.</td></tr>
+        <tr><td><strong>Server instructions</strong></td><td style="text-align:left;width:auto">Pinned the same way and withheld from the agent until approved.</td></tr>
+        <tr><td><strong>Tool calls</strong></td><td style="text-align:left;width:auto">Only approved tools run. Shell-style tools that run <code>pip install</code>, <code>npm i</code> and the like are checked by HALLUX first, so a hallucinated or squatted package never installs.</td></tr>
+        <tr><td><strong>Results, resources, prompts</strong></td><td style="text-align:left;width:auto">Scanned by CORDON for prompt injection and hidden instructions before the agent sees them. Hostile results are withheld; suspicious ones carry a warning.</td></tr>
+        <tr><td><strong>Server-initiated requests</strong></td><td style="text-align:left;width:auto">Sampling and elicitation requests pushed into a response are dropped.</td></tr>
+        <tr><td><strong>Audit log</strong></td><td style="text-align:left;width:auto">Every pin, change (with severity), hold and block in a D1 database on your account, readable at <code>/admin/events</code>.</td></tr>
+    </table></div>
+    <p>Credentials stay with you. The firewall token your agents use is never forwarded, and each upstream's own credential is a Worker secret.</p>
+
+    <h2>Set up in about two minutes</h2>
+    <ol style="margin:0 0 1.1rem 1.2rem;color:var(--ink-2)">
+        <li>Press <strong>Deploy to Cloudflare</strong>. Cloudflare copies the template to your Git account, creates the D1 database and deploys the Worker.</li>
+        <li>Set the secrets on the form: <code>FIREWALL_TOKEN</code> and <code>ADMIN_TOKEN</code> (long random strings) and <code>BLVKWARE_API_KEY</code>. List your servers in <code>UPSTREAMS</code> in <code>wrangler.toml</code>.</li>
+        <li>Point an agent at it, for example in Claude Code:</li>
+    </ol>
+<pre tabindex="0"><code>claude mcp add --transport http github https://&lt;your-worker&gt;.workers.dev/s/github \
+  --header "Authorization: Bearer $FIREWALL_TOKEN"</code></pre>
+    <ol start="4" style="margin:0 0 1.1rem 1.2rem;color:var(--ink-2)">
+        <li>Watch it in monitor mode, then turn on enforcement with a licence (below).</li>
+    </ol>
+    <p>Approve a held tool after you have read the change:</p>
+<pre tabindex="0"><code>curl -H "Authorization: Bearer $ADMIN_TOKEN" https://&lt;your-worker&gt;.workers.dev/admin/pending
+curl -H "Authorization: Bearer $ADMIN_TOKEN" -d '{"server":"github","tools":["create_issue"]}' \
+  https://&lt;your-worker&gt;.workers.dev/admin/approve</code></pre>
+    <p>First contact with a server is trust-on-first-use, gated by a Watchpin inspection: a clean verdict pins the tools, anything else holds them. After that, a changed definition is always held, even when the new text looks clean.</p>
+
+    <h2>Price</h2>
+    <div class="price">
+        <div class="stat"><b>$49</b><span>per 30 days, one deployment, enforcement on</span></div>
+        <div class="stat"><b>$0</b><span>monitor mode: pins, scans and logs, blocks nothing</span></div>
+    </div>
+    <p>The licence is 61,250 prepaid credits on your BlvkWare key, taken every 30 days while auto-renew is on. It is included in the <a href="/pricing/">Team and Feed plans</a>. Buy the <strong>MCP audit balance</strong> pack ($49, PayPal) at <a href="https://api.blvkware.dev/buy">api.blvkware.dev/buy</a>, then activate:</p>
+<pre tabindex="0"><code>curl -X POST https://api.blvkware.dev/firewall/v1/licence -H "Authorization: Bearer $BLVKWARE_API_KEY"
+curl -X DELETE https://api.blvkware.dev/firewall/v1/licence -H "Authorization: Bearer $BLVKWARE_API_KEY"   # stop renewing</code></pre>
+    <p>If a licence lapses, the firewall falls back to monitor mode; your agents are never cut off. The inspections, scans and checks it makes use the same key at normal per-call prices (inspection $0.008, CORDON and HALLUX $0.0008 per unit) within the free daily allowance first. See <a href="https://api.blvkware.dev/firewall/v1/pricing">/firewall/v1/pricing</a> and the <a href="/refund/">refund policy</a>.</p>
+
+    <h2>Limits, plainly</h2>
+    <div class="box">
+        <ul>
+            <li>It sees what crosses the proxy. Only <code>tools/list</code> and server instructions are pinned; prompt and resource lists are not.</li>
+            <li>Results are buffered (up to 8 MB), so partial streaming is not supported, and the server-initiated GET stream is refused. Legacy HTTP+SSE transport is not supported.</li>
+            <li>CORDON and Watchpin are heuristics and a classifier, not a guarantee. A server that is already poisoned in a way Watchpin does not catch is pinned as written on first sight.</li>
+            <li>Upstreams must be https; redirects are refused. One deployment serves one team; there is no hosted multi-tenant version.</li>
+        </ul>
+    </div>
+
+    <div class="cta">
+        <h2 style="margin-top:0">Put a firewall in front of your agents' tools</h2>
+        <p>Source is on <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/firewall">GitHub</a> under the BlvkWare licence. Questions or a security questionnaire: <a href="mailto:russ@blvkware.dev?subject=MCP%20firewall">russ@blvkware.dev</a>.</p>
+        <a class="btn" href="https://deploy.workers.cloudflare.com/?url=https://github.com/rxslice/blvkware-html-generator/tree/main/firewall">Deploy to Cloudflare</a><a class="btn-2" href="https://api.blvkware.dev/buy">Buy a licence</a>
+    </div>
+
+    <footer class="foot">
+        <div class="foot-links"><a href="/">Home</a><a href="/pricing/">Pricing</a><a href="/state-of-mcp-security/">State of MCP security</a><a href="https://api.blvkware.dev/watchpin">Watchpin</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    </footer>
+</div>
+</body>
+</html>
