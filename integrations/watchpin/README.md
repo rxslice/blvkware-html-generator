@@ -25,3 +25,15 @@ Copy zuplo/watchpin.ts to modules/watchpin.ts. In config/policies.json add the f
 From this folder run `node --experimental-strip-types test.mjs` and `lua test.lua`. Fixtures exercise the handlers, not deployed gateways. In staging verify fresh match, changed fingerprint, expired snapshot, malformed config and refresh failure. Confirm existing authorization and request handling remain intact. Remove the plugin or policy to disable it.
 
 BlvkWare permits use, modification and redistribution of the adapter and test source files in this folder with attribution to BlvkWare, provided as-is without warranty. No data, marks or resale rights are granted by this code permission. See [Watchpin licensing](https://blvkware.dev/watchpin-feed/#procurement) for customer-facing use and [research](research/) for aggregate licensing.
+
+## Classify a production event page
+
+Run `curl -fsS 'https://api.blvkware.dev/watchpin/v1/events?after=0&limit=100' | node classify.mjs` for a delayed sample. Early backfill often lacks comparison evidence. Use your stored cursor for subsequent pages. Save next only after successful processing. The output includes IDs, classification totals and pagination metadata without tool text or URLs. For an in-process integration import classify from ./classify.mjs and pass each event object. Run `node test-classify.mjs` for fixtures.
+
+- first_seen is discovery. Treat incomplete or backfilled change evidence as unknown.
+- definition_changed means the observed tool fingerprint changed while the inspection rules version held fixed. Verify who made the change separately.
+- rules_changed means the inspection version moved with a stable tool fingerprint. Other inputs may also have changed.
+- mixed means both moved. Re-score both retained versions with the same rules before assigning cause.
+- unexplained means neither measured value changed. Review server instructions and inspection context. Do not assume an attack.
+
+Use this classifier in preference to interpreting a legacy cause field as proof of authorship. Rule versions here refer to inspection rules, distinct from the severity grading version.
