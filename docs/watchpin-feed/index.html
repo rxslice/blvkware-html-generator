@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watchpin Feed: MCP server verdicts for registries and gateways | BlvkWare</title>
-    <meta name="description" content="Show a tool-poisoning verdict and change history next to every MCP server you list or route. Live change stream, full tool definitions and display rights, from a crawl of the official MCP Registry. From $1,500/month.">
+    <meta name="description" content="Know the day an MCP server's tools change. Show change history and a static-rule verdict next to every server you list or route. Live change stream, full tool definitions and display rights, from a crawl of the official MCP Registry. Free 30-day key on request; from $1,500/month.">
     <link rel="canonical" href="https://blvkware.dev/watchpin-feed/">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta property="og:title" content="Watchpin Feed: MCP server verdicts for registries and gateways">
-    <meta property="og:description" content="Show a tool-poisoning verdict and change history next to every MCP server you list or route. Live change stream, full tool definitions and display rights.">
+    <meta property="og:description" content="Know the day an MCP server's tools change. Change history and a static-rule verdict next to every listing, with a live change stream and full tool definitions.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blvkware.dev/watchpin-feed/">
     <meta property="og:image" content="https://blvkware.dev/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://blvkware.dev/assets/og.png">
@@ -81,6 +81,12 @@
         .btn { display: inline-block; background: var(--accent); color: #14170A; font-weight: 700; padding: 0.85rem 1.5rem; border-radius: 10px; margin-top: 0.5rem; }
         .btn:hover { text-decoration: none; opacity: 0.92; }
         .btn-2 { display: inline-block; color: var(--ink-2); font-weight: 600; padding: 0.85rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; margin: 0.5rem 0 0 0.4rem; }
+        .mock { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; margin: 1.25rem 0; }
+        .mock-tag { font-family: var(--mono); font-size: 0.7rem; color: var(--brass); margin-bottom: 0.6rem; }
+        .mock-name { font-weight: 700; color: var(--ink); }
+        .mock-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0; }
+        .mock-chips span { border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.85rem; color: var(--ink-2); }
+        .mock-foot { font-size: 0.8rem; color: var(--ink-2); }
         .foot { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-2); }
         .foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
     </style>
@@ -105,18 +111,27 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
 
     <div class="eyebrow">Watchpin Feed · for registries and gateways</div>
-    <h1>A verdict next to every MCP server you list</h1>
-    <p class="lede">Watchpin reads the tool definitions of every remote server in the official MCP Registry, runs static poisoning and risk rules over them, and records each time a server's tools change. The Feed licence lets a registry, directory or gateway show those verdicts to its users and react to changes as they happen.</p>
+    <h1>Know the day an MCP server's tools change</h1>
+    <p class="lede">Watchpin reads the tool definitions of every remote server in the official MCP Registry every week and keeps every version it sees. A server whose tools were edited after your users approved it is the risk a one-time review misses. The Feed licence lets a registry, directory or gateway show that change history, and a static-rule verdict, next to each listing, and react to changes as they happen.</p>
 
     <h2>Coverage today</h2>
     <div class="stats">
-        <div class="stat"><b id="c-listed">67,022</b><span>remote endpoints listed in the registry</span></div>
-        <div class="stat"><b id="c-contacted">8,840</b><span>contacted so far</span></div>
-        <div class="stat"><b id="c-servers">3,448</b><span>servers with tools inspected</span></div>
-        <div class="stat"><b id="c-drift">46</b><span>servers whose tools changed after first sight</span></div>
+        <div class="stat"><b id="c-listed">76,857</b><span>remote endpoints listed in the registry</span></div>
+        <div class="stat"><b id="c-contacted">68,467</b><span>contacted so far</span></div>
+        <div class="stat"><b id="c-servers">34,972</b><span>servers with tools inspected</span></div>
+        <div class="stat"><b id="c-drift">8,007</b><span>servers whose tools changed after first sight</span></div>
     </div>
-    <p class="live" id="live">Figures from 2026-12-16. The first pass over the registry is running at about 400 endpoints every ten minutes.</p>
+    <p class="live" id="live">Figures from 2026-12-26. Every listed endpoint has been visited at least once.</p>
     <p>Every server is re-inspected about once a week, and new registry listings are discovered within ten minutes. Endpoints that need credentials, answer 401/403 or opt out in robots.txt are tracked with that status instead of a verdict. The <a href="/mcp-server-security-data/">MCP Registry security data</a> page has the full breakdown and every hand review of the rules.</p>
+
+    <h2>What your users would see</h2>
+    <div class="mock" role="img" aria-label="Illustration of a registry listing with Watchpin change history">
+        <div class="mock-tag">Illustration with a made-up server. Not a customer and not real data.</div>
+        <div class="mock-name">example-notes-server <code>io.github.example/notes</code></div>
+        <div class="mock-chips"><span>Tools changed 2 days ago</span><span>2 of 14 tools edited</span><span>Verdict ALLOW to REVIEW</span><span>4 versions since first seen</span></div>
+        <div class="mock-foot">Tool review by BlvkWare Watchpin</div>
+    </div>
+    <p>The change stream, the stored versions and the full tool definitions behind each chip are what the Feed licence gives you. How you present them is up to you.</p>
 
     <h2>What the licence adds</h2>
     <div class="tw"><table>
@@ -164,6 +179,7 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
     <h2>What a verdict means</h2>
     <div class="box">
         <p><strong>ALLOW, REVIEW, BLOCK</strong> come from static rules over tool names, descriptions, schemas and server instructions: no tool is called. BLOCK means a critical rule matched, such as an instruction to send conversation data or credentials into a call, or text hidden from the user. BLOCK verdicts from the registry crawl are reviewed by hand in batches, and wording the rules misread becomes a regression test. The latest review found no confirmed attack among the BLOCKs, and most of them came from one operator's endpoints. The reviews and their outcomes are published on the <a href="/mcp-server-security-data/">data page</a> and in <a href="/state-of-mcp-security/">State of MCP security</a>. Show the finding with the verdict so your users can judge it.</p>
+        <p><strong>What we suggest you show.</strong> Change history and version diffs are the most reliable signal, because they record what changed rather than a guess. BLOCK findings come with the matched text. REVIEW is a weaker flag: about half of current REVIEWs come only from changed tools, and two high-severity heuristics (<code>credential_parameter</code> and <code>annotation_mismatch</code>) are often wrong, with their hand-checked precision published in <a href="/state-of-mcp-security/">State of MCP security</a>. We suggest showing REVIEW as "tools changed" or "check this server", not as a warning.</p>
     </div>
 
     <h2>Price</h2>
@@ -171,12 +187,12 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
         <div class="stat"><b>$1,500</b><span>per month, cancel any time</span></div>
         <div class="stat"><b>$15,000</b><span>per year (two months free)</span></div>
     </div>
-    <p>Paddle is the merchant of record and handles tax, invoices and cancellation. 30-day refunds, no reason needed (<a href="/refund/">refund policy</a>). Try the free endpoints and the delayed stream first: the stream carries the same events a Feed key gets, a day later.</p>
+    <p>Paddle is the merchant of record and handles tax, invoices and cancellation. 30-day refunds, no reason needed (<a href="/refund/">refund policy</a>). Try the free endpoints and the delayed stream first: the stream carries the same events a Feed key gets, a day later. Or ask for a free Feed key that runs for 30 days; no card is needed.</p>
 
     <div class="cta">
         <h2 style="margin-top:0">Put a verdict next to your listings</h2>
         <p>Subscribe and use the key on every endpoint above straight away. For an invoice, a security questionnaire or a different arrangement, write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed">russ@blvkware.dev</a>.</p>
-        <a class="btn" href="/hallux/checkout/?plan=feed-monthly">Subscribe monthly</a><a class="btn-2" href="/hallux/checkout/?plan=feed-annual">Annual</a><a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">See the stream</a>
+        <a class="btn" href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key&amp;body=Registry%2C%20directory%20or%20gateway%3A%0AHow%20you%20would%20use%20it%3A">Request a free 30-day key</a><a class="btn-2" href="/hallux/checkout/?plan=feed-monthly">Subscribe monthly</a><a class="btn-2" href="/hallux/checkout/?plan=feed-annual">Annual</a><a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">See the stream</a>
     </div>
 
     <footer class="foot">
