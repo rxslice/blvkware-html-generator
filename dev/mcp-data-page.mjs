@@ -247,7 +247,7 @@ ${JSON.stringify({
             ${reviewRows}
         </table></div>
         <ul>${reviewNotes}</ul>
-        <p>Each ordinary-wording case is now a regression test. BLOCKs in this snapshot came after the last review (${last.date}) and have not all been read by hand; per-server findings, with the rule and where it matched, are in the <a href="https://api.blvkware.dev/watchpin/v1/feed.jsonl">feed</a>.</p>
+        <p>Each ordinary-wording case is now a regression test. Any BLOCK that appears after the last review (${last.date}) has not been read by hand yet; per-server findings, with the rule and where it matched, are in the <a href="https://api.blvkware.dev/watchpin/v1/feed.jsonl">feed</a>.</p>
     </div>
 
     <h2>Protocol versions</h2>
