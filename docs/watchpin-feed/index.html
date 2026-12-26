@@ -116,6 +116,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
 
     <p><a class="btn" href="#evaluate">Evaluate Watchpin with your catalog</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
 
+    <p><a href="#procurement">Procurement guide</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
     <h2>Observed coverage</h2>
     <div class="stats">
         <div class="stat"><b id="c-listed">76,866</b><span>remote endpoints listed in the registry</span></div>
@@ -158,6 +159,26 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <p><strong>Shipping verdicts inside a product you sell to other organisations</strong>, such as a commercial MCP gateway or security platform, is the Embed licence: from $4,000 a month by invoice, the same terms as the HALLUX feed. Write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Embed%20licence">russ@blvkware.dev</a>.</p>
     <p>Without a licence, you can still use the free endpoints inside your own agents and internal tooling. The free aggregate data on the data page is CC BY 4.0.</p>
 
+    <section id="procurement">
+    <h2>Licensing and procurement guide</h2>
+    <p>For product, security and procurement teams · 26 December 2026 · Scope guide for evaluation. Confirm contract-specific requirements in writing before deployment.</p>
+    <h3>Choose the rights you need</h3>
+    <ul>
+      <li><strong>Internal research.</strong> Use free lookups, bulk metadata and the delayed stream in your own internal tools. Aggregate research is available under CC BY 4.0. That licence does not cover raw tool definitions.</li>
+      <li><strong>Feed — $1,500 monthly or $15,000 annually.</strong> For your own public directory or internal gateway. See attribution and retention conditions above. Paddle handles subscription checkout. The shared 25M monthly fair-use allowance resets on the first day of the month UTC. Excess calls use available prepaid credits or return HTTP 402.</li>
+      <li><strong>Embed — from $4,000 monthly by invoice.</strong> For customer-facing functionality in software sold to other organizations. Request a written scope for products, tenants, permitted fields, attribution, distribution and retention. A Feed subscription alone does not grant these rights.</li>
+    </ul>
+    <h3>Security review</h3>
+    <p>Watchpin inspects public tool metadata without invoking tools. Checks usually target a weekly cadence. Live events reflect observation time. Keep API keys server-side. An API lookup sends the queried endpoint to BlvkWare. Use public URLs only, without credentials, customer identifiers or private paths. Treat third-party text as untrusted data. Keep independent runtime controls in place.</p>
+    <p>For an evaluation, select a representative public sample and agree on coverage, maximum age, changed definitions worth reviewing and reviewer time. Record unknowns separately. Agree on an end date and access revocation. Before signing, document data processing, retention and deletion, incident contacts, availability targets, support, renewal and exit requirements. No certification, service level or custom data-processing commitment is implied here.</p>
+    <p>Supplier: William Wheeler trading as BlvkWare, P.O. Box 406, Wilmer, AL 36587, USA. <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/integrations/watchpin/procurement">Downloadable review checklist and order worksheet</a>.</p>
+    <p><a class="btn-2" href="mailto:russ@blvkware.dev?subject=Watchpin%20licensing%20review&amp;body=Company%20and%20product%3A%0AInternal%20or%20customer-facing%20use%3A%0AFields%20and%20estimated%20volume%3A%0ARequired%20security%20documents%3A%0AEvaluation%20timeline%3A">Request a licensing review</a></p>
+    </section>
+    <section id="gateways">
+    <h2>Evaluate on Kong Gateway or Zuplo</h2>
+    <p>Compare a reviewed fingerprint against a recent public observation on your own gateway. The <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/integrations/watchpin/kong/plugins/watchpin">Kong Lua plugin</a> and <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/integrations/watchpin/zuplo">Zuplo inbound policy</a> read local configuration. Neither sends gateway traffic to Watchpin. Both report stale snapshots as unknown and leave authorization decisions to your existing controls.</p>
+    <p>Preview adapters tested with local fixtures. Validate in staging before deployment. <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/integrations/watchpin">Setup, refresh and rollback instructions</a> · <a href="/mcp-server-security-data/#drift-study">Read the signal study</a>.</p>
+    </section>
     <h2>How a gateway uses it</h2>
     <h3>1. Follow the change stream</h3>
 <pre tabindex="0"><code># Poll every few minutes; store "next" and pass it back as "after".
@@ -167,7 +188,7 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
 #     "listing": { "name": "io.github.owner/server" }, "verdict": "REVIEW",
 #     "previousVerdict": "ALLOW", "drift": { "severity": "high", "changes": 2 } } ],
 #   "next": 4120, "complete": true, "delayedHours": 0 }</code></pre>
-    <p>Events are <code>new</code>, <code>tools_changed</code> (with the size and severity of the change) and <code>verdict_changed</code>. A verdict that changed only because the rules were updated says so: <code>rulesVersion</code> differs from <code>previousRulesVersion</code>.</p>
+    <p>Events are <code>new</code>, <code>tools_changed</code> (with the size and severity of the change) and <code>verdict_changed</code>. Compare both fingerprints and both rule versions. A change in both is mixed evidence. An unchanged fingerprint with unchanged rules and a new verdict warrants investigation.</p>
 
     <h3>2. Look up a listing by its registry name</h3>
 <pre tabindex="0"><code>curl -s "https://api.blvkware.dev/watchpin/v1/registry?name=io.github.owner/server"
