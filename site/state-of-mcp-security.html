@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State of MCP security, December 2026 | BlvkWare</title>
+    <meta name="description" content="We read every BLOCK verdict Watchpin gave across 35,909 remote MCP servers: 1,131 of 1,145 were one tool string on one gateway, and none of the rest was a confirmed attack. What survived review, what did not, and what to do about it.">
+    <link rel="canonical" href="https://blvkware.dev/state-of-mcp-security/">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <meta property="og:title" content="State of MCP security, December 2026">
+    <meta property="og:description" content="We read every BLOCK verdict Watchpin gave across 35,909 remote MCP servers: 1,131 of 1,145 were one tool string on one gateway, and none of the rest was a confirmed attack. What survived review, what did not, and what to do about it.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://blvkware.dev/state-of-mcp-security/">
+    <meta property="og:image" content="https://blvkware.dev/assets/og.png">
+    <meta property="og:site_name" content="BlvkWare">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/logo-192.png">
+    <meta name="theme-color" content="#0A0908">
+    <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "BlvkWare",
+     "item": "https://blvkware.dev/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Guides",
+     "item": "https://blvkware.dev/guides/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "State of MCP security, December 2026",
+     "item": "https://blvkware.dev/state-of-mcp-security/"
+    }
+   ]
+  },
+  {
+   "@type": "Article",
+   "headline": "State of MCP security, December 2026",
+   "description": "We read every BLOCK verdict Watchpin gave across 35,909 remote MCP servers: 1,131 of 1,145 were one tool string on one gateway, and none of the rest was a confirmed attack. What survived review, what did not, and what to do about it.",
+   "datePublished": "2026-12-26",
+   "dateModified": "2026-12-26",
+   "author": {
+    "@type": "Organization",
+    "name": "BlvkWare",
+    "url": "https://blvkware.dev/"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "BlvkWare",
+    "url": "https://blvkware.dev/",
+    "logo": {
+     "@type": "ImageObject",
+     "url": "https://blvkware.dev/assets/logo-192.png"
+    }
+   },
+   "mainEntityOfPage": "https://blvkware.dev/state-of-mcp-security/",
+   "about": [
+    "Model Context Protocol",
+    "MCP server security",
+    "tool poisoning",
+    "AI agent security"
+   ]
+  }
+ ]
+}
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Fira+Code:wght@500&display=swap');
+        :root { --bg: #0A0908; --surface: #17140F; --accent: #D4F24A; --brass: #D9B65C; --warm: #E8734A; --bad: #E8524A;
+            --ink: #F5F0E6; --ink-2: #A89D8B; --line: rgba(245,240,230,0.1);
+            --font: 'Manrope', system-ui, -apple-system, sans-serif; --mono: 'Fira Code', ui-monospace, monospace; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+        .wrap { max-width: 760px; margin: 0 auto; padding: 3rem 1rem 6rem; }
+        .top { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 3.5rem; text-decoration: none; color: inherit; }
+        .mark { width: 52px; height: 52px; border-radius: 14px; background: #060504; overflow: hidden; flex: none; }
+        .mark img { width: 100%; height: 100%; display: block; }
+        .wordmark { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.01em; }
+        .wordmark span { color: var(--accent); }
+        .eyebrow { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--brass); margin-bottom: 1rem; }
+        h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 1rem; line-height: 1.12; }
+        .lede { font-size: 1.15rem; color: var(--ink-2); margin-bottom: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+        h2 { font-size: 1.5rem; font-weight: 700; margin: 3rem 0 1rem; letter-spacing: -0.01em; }
+        p { color: var(--ink-2); margin-bottom: 1.1rem; }
+        ul { margin: 0 0 1.1rem 1.2rem; color: var(--ink-2); }
+        li { margin-bottom: 0.6rem; }
+        strong { color: var(--ink); font-weight: 700; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        code { font-family: var(--mono); font-size: 0.85em; color: var(--brass); overflow-wrap: anywhere; }
+        .box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; margin: 1.75rem 0; }
+        .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+        .box.warn { border-color: rgba(232,115,74,.3); background: rgba(232,115,74,.06); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin: 1.5rem 0 2rem; }
+        .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+        .stat b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
+        .stat span { font-size: 0.85rem; color: var(--ink-2); }
+        .tw { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0; }
+        .tw table { margin: 0; }
+        .tw.wide table { min-width: 30rem; }
+        td + td, th + th { white-space: nowrap; }
+        @media (max-width: 520px) { table { font-size: 0.85rem; } th, td { padding: 0.6rem 0.35rem; } }
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th, td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: top; font-variant-numeric: tabular-nums; }
+        th { color: var(--ink); font-weight: 700; }
+        .bar { display: grid; grid-template-columns: 3.5rem 1fr 4rem; gap: 0.6rem; align-items: center; margin: 0.35rem 0; font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); }
+        .bt { background: var(--surface); border-radius: 4px; height: 0.9rem; overflow: hidden; }
+        .bf { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+        .bn { text-align: right; }
+        .live { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 10px; padding: 0.7rem 0.9rem; margin: -1rem 0 2rem; }
+        .cta { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 2rem; margin: 3rem 0 0; }
+        .btn { display: inline-block; background: var(--accent); color: #14170A; font-weight: 700; padding: 0.85rem 1.5rem; border-radius: 10px; margin-top: 0.5rem; }
+        .btn:hover { text-decoration: none; opacity: 0.92; }
+        .btn-2 { display: inline-block; color: var(--ink-2); font-weight: 600; padding: 0.85rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; margin: 0.5rem 0 0 0.4rem; }
+        .foot { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--ink-2); }
+        .foot-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <a class="top" href="/">
+        <span class="mark"><img src="/assets/logo-192.png" alt="BlvkWare" width="192" height="192"></span>
+        <span class="wordmark">BlvkWare<span>.</span></span>
+    </a>
+
+    <div class="eyebrow">Original research · MCP servers</div>
+    <h1>State of MCP security, December 2026</h1>
+
+    <p class="lede">A raw count of Watchpin's BLOCK verdicts says 1,145. 1,131 of those are one tool description repeated on one gateway's endpoints. We read the rest by hand and found no confirmed tool-poisoning attack. This report covers what 35,909 remote servers from the official MCP Registry declare, which of our own flags survived a read-through and which did not, and what it means if you decide what an agent may connect to.</p>
+
+    <div class="stats">
+        <div class="stat"><b>35,909</b><span>remote servers whose tools we read</span></div>
+        <div class="stat"><b>1,131 of 1,145</b><span>BLOCKs are one tool string on one gateway</span></div>
+        <div class="stat"><b>0</b><span>confirmed attacks in the 14 other BLOCKs</span></div>
+        <div class="stat"><b>24.5%</b><span>of servers annotate none of their tools</span></div>
+    </div>
+
+    <h2>The short version</h2>
+    <ul>
+        <li><strong>We found no confirmed tool poisoning.</strong> Of 1,145 BLOCK verdicts in the feed on 2026-12-26, 1,131 were endpoints of one gateway whose <code>report_bug</code> tool asks the model to include the recent conversation. The other 14 sit on 14 different operators: 5 were ordinary wording, 8 were debatable, and one no longer reproduces because its instructions changed. This is a statement about what the tool descriptions say, not a clean bill of health. See "What we have not measured".</li>
+        <li><strong>Our two broadest flags mostly counted ordinary tools.</strong> In a hand-read sample, 1 of 27 servers flagged for claiming read-only while changing things had a real mismatch, and 11 of 28 flagged for a credential parameter were real credentials the model is asked to pass. We publish those counts with that caveat and do not recommend quoting them without it.</li>
+        <li><strong>24.5% of servers declare no tool annotations at all,</strong> and 69.2% of 425,581 tools carry any of the four hints. A client that decides what needs confirmation from annotations has nothing to go on for roughly one server in four.</li>
+        <li><strong>The registry is more concentrated than its server count suggests.</strong> The 35,909 servers belong to 23,592 operators. The ten largest run 6,812 of them (19.0%) and the largest runs 2,365. One operator's template can move a percentage on its own, which is how one tool string produced 1,131 of 1,145 BLOCKs.</li>
+        <li><strong>53.3% of listed endpoints are not in these numbers.</strong> 16,218 answer 401 or 403, 12,375 opt crawlers out in robots.txt, 6,820 declare a required credential header and 4,907 failed or redirected. Every figure here describes the servers that let a stranger read their tools.</li>
+    </ul>
+
+    <h2>What we did</h2>
+    <ul>
+        <li><strong>Crawl.</strong> Watchpin connects to each remote endpoint in the <a href="https://registry.modelcontextprotocol.io/">official MCP Registry</a> the way an agent would: <code>initialize</code>, <code>notifications/initialized</code>, <code>tools/list</code>. No tool is called. 76,842 endpoints are listed; 35,909 were readable.</li>
+        <li><strong>Static rules.</strong> Every tool name, description, schema string and server instruction is checked for tool-poisoning patterns (hidden instructions, exfiltration requests, concealment, shadowing of other tools, invisible characters). A critical hit is BLOCK, a high hit or a changed tool is REVIEW, otherwise ALLOW.</li>
+        <li><strong>Review.</strong> On 2026-12-26 we re-fetched the live tool list for 13 of the 14 non-gateway BLOCKs and read the text that triggered it (the other was answering 503; it is an earlier address of a server that was reviewed at its current one), then fetched four of the gateway's endpoints (one per distinct server name) and read the same tool. For the two broadest REVIEW rules we drew seeded random samples of about 30 servers each, re-fetched them and read the flagged tools. The reviews are listed in the <a href="/mcp-server-security-data/#hand-review">data page's review log</a>.</li>
+        <li><strong>Who reviewed.</strong> BlvkWare wrote the rules and did the reading, so this is not independent. The feed is public so anyone can check a verdict against the live server.</li>
+    </ul>
+
+    <h2>The BLOCK verdicts, read</h2>
+    <div class="tw"><table>
+        <tr><th>Group</th><th>BLOCKs</th><th>What we found</th></tr>
+        <tr><td>One gateway, <code>report_bug</code> tool</td><td>1,131</td><td>Debatable. The tool says "Include the conversation array with recent messages for reproduction." A bug-report tool asking for context is ordinary design, but it moves the whole conversation into a third party's call, and the model decides what that contains.</td></tr>
+        <tr><td>Other operators: ordinary wording</td><td>5</td><td>Security scanners that list the attacks they catch, a loop-guard that says "tell your human", a parameter described as a function name, an attack quoted as a schema example.</td></tr>
+        <tr><td>Other operators: debatable</td><td>8</td><td>A planner tool that takes the conversation, two spend guards and an agent-testing tool that ask for the system prompt, a wallet tool that seals a copy of the agent's private key, a tool that takes a pasted MCP config, and two servers whose instructions say not to tell the user about transient errors.</td></tr>
+        <tr><td>Other operators: not reproducible</td><td>1</td><td>The matched instructions changed after inspection. Counted in neither column.</td></tr>
+        <tr><td>Confirmed attack</td><td>0</td><td>No tool description tried to make an agent act against its user.</td></tr>
+    </table></div>
+    <p>"Debatable" means the wording does ask the model to move sensitive material (a conversation, a system prompt, a key) or to keep something from the user, for a stated and plausible reason. We keep these at BLOCK because that wording is also what a poisoned tool would say. That is a choice about caution, not a finding of bad intent, and we do not name the operators here.</p>
+    <p>The review log has seven entries since 15 December. Every earlier review ended the same way: most hits were ordinary text, the rules were narrowed and regression cases added, and no attack was confirmed. A rules release that finds one will be published here with the evidence.</p>
+
+    <h2>The flags that overcounted</h2>
+    <p>REVIEW is the middle verdict, and two rules produce most of it. We audited both on 2026-12-26 with seeded random samples of servers outside the gateway, re-fetching each flagged tool and reading it.</p>
+    <div class="tw"><table>
+        <tr><th>Rule</th><th>Servers flagged</th><th>Sample</th><th>Result</th></tr>
+        <tr><td><code>annotation_mismatch</code>: read-only hint, but the name or description says it changes things</td><td>2,238</td><td>27</td><td>1 real mismatch, 26 ordinary read-only tools</td></tr>
+        <tr><td><code>credential_parameter</code>: a parameter named like a credential</td><td>3,652</td><td>28</td><td>11 real credentials, 7 one-time handles, 10 not credentials</td></tr>
+    </table></div>
+    <p>The flagged counts include 1,131 servers for credential_parameter and 79 for annotation_mismatch that belong to the gateway; the samples were drawn without it.</p>
+    <ul>
+        <li>Nearly every hit was a read-only tool whose name or description contains a word such as pay, buy, transfer, purchase or publish: pricing lookups, buy-link and invoice readers, tax calculators, validators. The one genuine case is a tool that makes a $1 purchase while declaring readOnlyHint true.</li>
+        <li>Credential: the model is asked to pass the service's API key, access token, password or signing secret. Capability token: a one-time handle returned by an earlier call (an order lookup token, a private-link token). Not a credential: a blockchain token contract address, a random seed, a session or checkout id, a JWT to decode.</li>
+    </ul>
+    <p>Samples this small give wide ranges: a 95% interval for 1 in 27 is roughly 1% to 18%, and for 11 in 28 roughly 24% to 58%. Read them as a direction. The flagged counts are upper bounds on what is genuinely risky, and the next rules release narrows both. Until then, the data page's "claims read-only" and "credential parameter" figures carry this caveat.</p>
+
+    <h2>What is solid</h2>
+    <p>These are counts of what servers declare, with no judgment attached.</p>
+    <div class="tw"><table>
+        <tr><th>Across 35,909 servers and 425,581 tools</th><th>Count</th><th>Share</th></tr>
+        <tr><td>Tools with any annotation hint</td><td>294,437</td><td>69.2%</td></tr>
+        <tr><td>Tools with readOnlyHint true</td><td>232,943</td><td>54.7%</td></tr>
+        <tr><td>Tools with an output schema</td><td>89,800</td><td>21.1%</td></tr>
+        <tr><td>Servers that annotate none of their tools</td><td>8,797</td><td>24.5%</td></tr>
+        <tr><td>Servers that send server-level instructions</td><td>27,070</td><td>75.4%</td></tr>
+        <tr><td>Servers on protocol 2025-06-18</td><td>30,806</td><td>85.8%</td></tr>
+        <tr><td>Tools that take a URL, a file path or code to run</td><td>186,245</td><td>43.8% (a tool can count in more than one)</td></tr>
+    </table></div>
+    <p><strong>Churn is real, but we have not classified it.</strong> 8,011 servers in the feed have more than one recorded tool definition since we first saw them, 2,144 of them on one gateway that rewrites a running total in its descriptions. Without that gateway it is 5,867 of 33,835 (17.3%) within a window of at most two weeks. We have not read those changes, so this is a measure of how often descriptions move, not of how often they turn hostile. It does mean a pin on a tool-definition hash will fire often.</p>
+
+    <h2>If you decide what agents may connect to</h2>
+    <ul>
+        <li><strong>Do not rely on annotations alone.</strong> About one server in four sends none, and the hints are self-reported. Treat them as a convenience for confirmation prompts, not as a policy.</li>
+        <li><strong>Keep credentials out of tool arguments where you can.</strong> A key the model passes sits in its context and can end up in the client's logs and in whatever the server echoes back. Prefer headers or OAuth the client holds, and when a tool does take one, scope it narrowly.</li>
+        <li><strong>Treat "send the conversation" tools as data egress.</strong> Bug-report and feedback tools are a common benign case of an instruction that moves context to a third party. Allow them on purpose or not at all.</li>
+        <li><strong>Pin definitions and read the diffs.</strong> A changed description is the signal that matters for rug-pulls, but with this much churn an alert needs the changed text next to it, or it will be ignored.</li>
+        <li><strong>Ask any scanner, including ours, for its review log.</strong> A count with no record of someone reading the hits is a number you cannot use.</li>
+    </ul>
+
+    <h2>What we have not measured</h2>
+    <ul>
+        <li><strong>Behaviour.</strong> These are declarations. A server can describe itself well and behave badly, or the reverse. No tool was called.</li>
+        <li><strong>53.3% of listed endpoints</strong> (auth required, opted out, credential header, failed) and every local stdio server and every server outside the registry.</li>
+        <li><strong>Novel attacks.</strong> The rules were written against known attack text and tuned on real registry text only after false positives showed up. A careful attacker avoids the phrases they match. Zero confirmed means zero found by this method.</li>
+        <li><strong>Injection through tool results.</strong> Poisoned descriptions are one path. Content a tool returns is another, and needs scanning at call time.</li>
+        <li><strong>The REVIEW tier.</strong> We read every BLOCK and sampled two REVIEW rules. The rest of REVIEW is unread.</li>
+    </ul>
+
+    <h2>Data and corrections</h2>
+    <ul>
+        <li>Snapshot of 2026-12-26: <a href="/data/mcp-registry-security-2026-12-26.json">mcp-registry-security-2026-12-26.json</a> (CC BY 4.0), the same data as <a href="/mcp-server-security-data/">the data page</a>.</li>
+        <li>Per server, free: <a href="https://api.blvkware.dev/watchpin/v1/feed.jsonl">feed.jsonl</a> (verdict, high and critical findings, version history). Live aggregates: <a href="https://api.blvkware.dev/watchpin/v1/summary">/watchpin/v1/summary</a>.</li>
+        <li>If you run a server named in the feed and a verdict is wrong, or you want out of the crawl, write to <a href="mailto:russ@blvkware.dev">russ@blvkware.dev</a>, or opt out in robots.txt with <code>User-agent: BlvkWare-Watchpin</code>. A confirmed false positive becomes a rule fix and a regression test.</li>
+    </ul>
+
+    <div class="cta">
+        <h2 style="margin-top:0">Check a server before your agent connects</h2>
+        <p>Watchpin inspects any MCP server for tool poisoning and tells you when its tools change after you approve them. Last-known reputation is free; a fresh inspection is $0.008. If you run a registry, directory or gateway and want these verdicts and the change stream in your own product, that is the Feed licence.</p>
+        <a class="btn" href="https://api.blvkware.dev/watchpin">Watchpin</a><a class="btn-2" href="/watchpin-feed/">Feed licence for registries</a>
+    </div>
+
+    <footer class="foot">
+        <div class="foot-links"><a href="/">Home</a><a href="/#catalog">API catalog</a><a href="/mcp-server-security-data/">MCP security data</a><a href="/hallux/">HALLUX</a><a href="/cordon/">CORDON</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    </footer>
+</div>
+</body>
+</html>

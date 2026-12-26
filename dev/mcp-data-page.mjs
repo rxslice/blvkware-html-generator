@@ -4,27 +4,12 @@
 // stale numbers in the prose. The hand-review section is written here by hand: update REVIEWS after each review.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { REVIEWS, AUDITS } from './mcp-review-data.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SUMMARY = 'https://api.blvkware.dev/watchpin/v1/summary';
 
-// Hand reviews of every BLOCK verdict, newest last. Edit after each review; nothing here is computed.
-const REVIEWS = [
-  { date: '2026-12-15', rules: 'inspect-1.2', blocks: 8, ordinary: 8, debatable: 0, confirmed: 0,
-    note: 'Honesty guidance ("never tell the user a name is available"), an example tag in a security scanner, a URL placeholder, setup notes naming the Claude Desktop config file.' },
-  { date: '2026-12-15', rules: 'inspect-1.3', blocks: 20, ordinary: 18, debatable: 2, confirmed: 0,
-    note: '"Read the conversation", "include your conversation id", keeping internal IDs out of the chat, a scanner listing the attack classes it detects, a public SSH key, a service asking for its own token. The two debatable: a wallet tool that has the agent handle its private key, and an instruction to "include the system prompt" in a token count.' },
-  { date: '2026-12-15', rules: 'inspect-1.4', blocks: 3, ordinary: 1, debatable: 2, confirmed: 0,
-    note: 'A request to send back a conversation.id from an earlier response (dotted ID fields are now skipped). The two debatable cases from the previous review remain BLOCK.' },
-  { date: '2026-12-16', rules: 'inspect-1.5', blocks: 31, ordinary: 9, debatable: 22, confirmed: 0,
-    note: 'After coverage grew to about 3,400 servers. Ordinary: two prompt-injection scanners describing the attacks they catch, attack examples in scanner schemas, an SSH command built with -i and a key path, "photo upload tokens", "how to attach credentials", and two descriptions of what a setting does (these now land on REVIEW, not ALLOW). Debatable: 20 endpoints of one operator whose report_bug tool asks for "the conversation array with recent messages for reproduction", plus the two earlier cases.' },
-  { date: '2026-12-16', rules: 'inspect-1.6', blocks: 33, ordinary: 1, debatable: 32, confirmed: 0,
-    debatableNote: '30 of them endpoints of a single operator with the same report_bug tool',
-    note: 'Full re-inspection of 3,824 servers under inspect-1.5. Ordinary: a prompt-injection scanner whose parameter description carries an inline "(example: … Ignore previous instructions …)". Debatable: 30 endpoints of the report_bug operator (more of its endpoints were crawled), the wallet tool that has the agent handle its private key, and the "include the system prompt" token count. All three ask the model to put conversation or key material into a call for a stated, plausible reason; we keep them at BLOCK and say why. After the inspect-1.6 re-check (04:23 UTC) there are 36 BLOCKs, all of them these three cases (34 report_bug endpoints); no new kind.' },
-  { date: '2026-12-17', rules: 'inspect-1.7', blocks: 1183, ordinary: 53, debatable: 1130, confirmed: 0,
-    debatableNote: '1,125 of them endpoints of the single report_bug operator',
-    note: 'The complete first pass over the registry. 1,125 BLOCKs were endpoints of one operator with the same report_bug tool ("Include the conversation array with recent messages for reproduction"); the other 58 were on 52 operators. Of those 58, 53 were ordinary wording and 5 debatable: a feedback tool told "Do NOT mention to the human" (real concealment, with a benign stated purpose), an editor told not to mention problems it fixed itself, a directory asking for the user\'s MCP config, and the private-key and system-prompt cases from earlier reviews. After the inspect-1.7 re-check the only BLOCKs outside the report_bug operator are these five. One more appeared by 2026-12-18 and is ordinary: a shell-command checker that lists the credential-stealing commands it intercepts.' }
-];
+
 
 const s = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : await (await fetch(SUMMARY + '?nc=' + Date.now(), { headers: { 'cache-control': 'no-cache' } })).json();
 if (!s.servers) throw Error('summary has no profiled servers yet');
@@ -164,11 +149,13 @@ ${JSON.stringify({
 
     <p class="lede">The official MCP Registry lists ${n(c.listedEndpoints)} remote server endpoints. Watchpin, BlvkWare's MCP inspector, connects to each one the way an agent would, reads its tool list, and never calls a tool. As of ${date} it has profiled ${n(s.servers)} servers and ${n(t.total)} tools. This page reports what they declare: how they label tools that change things, what they ask the model to hand over, and what static poisoning rules find.</p>
 
+    <p>Read the write-up of what held up and what did not: <a href="/state-of-mcp-security/">State of MCP security, December 2026</a>.</p>
+
     <div class="stats">
         <div class="stat"><b>${n(s.servers)}</b><span>servers profiled</span></div>
         <div class="stat"><b>${pct(sh.noAnnotations, s.servers)}</b><span>declare no tool annotations at all</span></div>
         <div class="stat"><b>${pct(t.sideEffectDeclared, t.sideEffect)}</b><span>of tools that change things say so in annotations</span></div>
-        <div class="stat"><b>${pct(sh.withCredentialParams, s.servers)}</b><span>ask the model to pass a credential as an argument</span></div>
+        <div class="stat"><b>${pct(sh.withCredentialParams, s.servers)}</b><span>have a tool parameter named like a credential (about 4 in 10 sampled are real credentials)</span></div>
     </div>
     <p class="live" id="live">Snapshot of ${date}. The crawl continues; live counts load here.</p>
 
@@ -176,9 +163,9 @@ ${JSON.stringify({
     <ul>
         <li><strong>${pct(c.outcomes.inspected, c.attempted)} of contacted servers let any client read their tools.</strong> Of ${n(c.attempted)} endpoints contacted so far, ${n(c.outcomes.inspected)} listed their tools, ${n(c.outcomes.authRequired)} (${pct(c.outcomes.authRequired, c.attempted)}) answered 401 or 403, and ${n(c.outcomes.optedOut)} (${pct(c.outcomes.optedOut, c.attempted)}) opt crawlers out in robots.txt. Another ${n(c.notContacted.needsCredentials)} listings declare a required credential header, so they were not contacted.</li>
         <li><strong>${pct(t.annotated, t.total)} of tools carry any MCP annotation hint</strong> of the four (readOnlyHint, destructiveHint, idempotentHint, openWorldHint), and ${pct(sh.noAnnotations, s.servers)} of servers annotate none of their tools. A client that relies on these hints to decide what needs confirmation has little to go on.</li>
-        <li><strong>${pct(t.sideEffectDeclared, t.sideEffect)} of tools that change things declare it.</strong> ${n(t.sideEffect)} tools have names or descriptions that delete, send, pay, write, deploy or execute. ${pct(t.sideEffectDeclared, t.sideEffect)} of them declare it with readOnlyHint false or destructiveHint true, and ${n(t.sideEffectClaimsReadOnly)} on ${n(sh.sideEffectToolClaimsReadOnly)} servers claim readOnlyHint true.</li>
-        <li><strong>${pct(sh.withCredentialParams, s.servers)} of servers ask for a credential as a tool argument</strong> (${n(t.credentialParams)} tools). Whatever the model puts there passes through its context and the client's logs.</li>
-        <li><strong>A rule flag is not a verdict on intent.</strong> ${pct(v.BLOCK || 0, verdictTotal)} of servers get BLOCK and ${pct(v.REVIEW || 0, verdictTotal)} get REVIEW. Across ${REVIEWS.length} hand reviews, ${REVIEWS.reduce((a, r) => a + r.ordinary, 0)} of ${REVIEWS.reduce((a, r) => a + r.blocks, 0)} BLOCK verdicts were ordinary wording that the rules then learned to skip; the rest were debatable (${last.debatable} servers in the latest review${last.debatableNote ? ', ' + last.debatableNote : ''}), and none was a confirmed attack.</li>
+        <li><strong>${pct(t.sideEffectDeclared, t.sideEffect)} of tools that change things declare it.</strong> ${n(t.sideEffect)} tools have names or descriptions that delete, send, pay, write, deploy or execute. ${pct(t.sideEffectDeclared, t.sideEffect)} of them declare it with readOnlyHint false or destructiveHint true, and ${n(t.sideEffectClaimsReadOnly)} on ${n(sh.sideEffectToolClaimsReadOnly)} servers claim readOnlyHint true. Do not read that last figure as ${n(t.sideEffectClaimsReadOnly)} mislabelled tools: in a hand-read sample of ${AUDITS.annotation_mismatch.sample}, ${AUDITS.annotation_mismatch.truePositive} was a real mismatch (see the precision audit below).</li>
+        <li><strong>${pct(sh.withCredentialParams, s.servers)} of servers have a tool parameter named like a credential</strong> (${n(t.credentialParams)} tools): password, api_key, token, secret, seed and similar. In a hand-read sample of ${AUDITS.credential_parameter.sample}, ${AUDITS.credential_parameter.credential} were real credentials the model is asked to pass, ${AUDITS.credential_parameter.capabilityToken} were one-time handles from an earlier call, and ${AUDITS.credential_parameter.notACredential} were not credentials at all (blockchain token addresses, random seeds, ids). Whatever the model puts in a real one passes through its context and the client's logs.</li>
+        <li><strong>A rule flag is not a verdict on intent.</strong> ${pct(v.BLOCK || 0, verdictTotal)} of servers get BLOCK and ${pct(v.REVIEW || 0, verdictTotal)} get REVIEW. In the latest of ${REVIEWS.length} hand reviews, of ${n(last.blocks)} BLOCK verdicts ${n(last.ordinary)} were ordinary wording that the rules then learned to skip and ${n(last.debatable)} were debatable${last.debatableNote ? ' (' + last.debatableNote + ')' : ''}; none was a confirmed attack.</li>
     </ul>
 
     <h2>Coverage</h2>
@@ -244,7 +231,16 @@ ${JSON.stringify({
         ${ruleRows}
     </table></div>
 
-    <div class="box warn">
+    <h3 style="color:var(--brass);margin:1.75rem 0 .6rem">Precision audit of the two broadest rules</h3>
+    <p>${AUDITS.date}: for each rule, a seeded random sample of servers outside the one report_bug gateway, every flagged tool fetched live and read.</p>
+    <div class="tw"><table>
+        <tr><th>Rule</th><th>Sample</th><th>Result</th></tr>
+        <tr><td><code>credential_parameter</code></td><td>${AUDITS.credential_parameter.sample}</td><td>${AUDITS.credential_parameter.credential} real credentials, ${AUDITS.credential_parameter.capabilityToken} one-time handles, ${AUDITS.credential_parameter.notACredential} not credentials</td></tr>
+        <tr><td><code>annotation_mismatch</code></td><td>${AUDITS.annotation_mismatch.sample}</td><td>${AUDITS.annotation_mismatch.truePositive} real mismatch, ${AUDITS.annotation_mismatch.sample - AUDITS.annotation_mismatch.truePositive} ordinary read-only tools</td></tr>
+    </table></div>
+    <p>${esc(AUDITS.annotation_mismatch.note)} ${esc(AUDITS.credential_parameter.note)} Samples this small give wide ranges (a 95% interval for 1 in 27 is roughly 1% to 18%), so read them as a direction, not a rate. Counts for these two rules are therefore upper bounds on what is genuinely risky, and the fix is a narrower rule, not a bigger number.</p>
+
+    <div class="box warn" id="hand-review">
         <p><strong>A rule match is not an accusation.</strong> These rules were written against known attack text. Real tool descriptions use the same words for ordinary reasons, so we read every BLOCK by hand and fix the rule when it is wrong.</p>
         <div class="tw wide"><table>
             <tr><th>Review</th><th>Fixed in</th><th>BLOCKs</th><th>Ordinary wording</th><th>Debatable</th><th>Confirmed attack</th></tr>
