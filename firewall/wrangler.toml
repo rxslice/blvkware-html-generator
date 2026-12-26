@@ -1,0 +1,27 @@
+# BlvkWare MCP firewall. Deploy with the button in README.md, or: npm install && npx wrangler deploy
+name = "blvkware-mcp-firewall"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[vars]
+# JSON object: name -> https URL of an upstream MCP server (streamable HTTP).
+# Agents connect to https://<this worker>/s/<name> instead of the upstream URL.
+UPSTREAMS = '{"deepwiki":"https://mcp.deepwiki.com/mcp"}'
+FIREWALL_MODE = "enforce"      # enforce | monitor. Enforcement needs a licence; without one this runs as monitor.
+NEW_TOOLS = "inspect"          # inspect | hold
+ON_CHANGE = "hide"             # hide | serve_pinned
+SUSPICIOUS = "flag"            # flag | block | allow
+ON_SCAN_ERROR = "block"        # block | allow
+INSTALL_REVIEW = "block"       # block | allow
+RETENTION_DAYS = "30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blvkware-firewall"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[observability]
+enabled = true

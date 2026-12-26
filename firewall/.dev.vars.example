@@ -1,0 +1,8 @@
+# Secrets. Agents send FIREWALL_TOKEN as "Authorization: Bearer ..."; ADMIN_TOKEN guards /admin/*.
+# Make both long and random (for example: openssl rand -hex 32).
+FIREWALL_TOKEN=
+ADMIN_TOKEN=
+# bk_live_... from https://api.blvkware.dev/buy . Needed for enforcement: a firewall licence is $49 per 30 days.
+BLVKWARE_API_KEY=
+# Optional: the Authorization header value an upstream needs, named UPSTREAM_AUTH_<NAME> for upstream <name>.
+UPSTREAM_AUTH_DEEPWIKI=
