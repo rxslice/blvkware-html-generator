@@ -1,0 +1,51 @@
+{
+  "title": "When does a changed MCP verdict mean the tools changed?",
+  "version": "1.0",
+  "author": "William Wheeler, BlvkWare",
+  "url": "https://blvkware.dev/mcp-server-security-data/#drift-study",
+  "license": "CC BY 4.0",
+  "snapshot": "2026-12-26",
+  "eventWindowUtc": "2026-12-16 through 2026-12-25 inclusive",
+  "timestamps": "Unix milliseconds",
+  "latest": 1798305648806,
+  "total": 30761,
+  "changed": 8246,
+  "operators": 20152,
+  "any": 5315,
+  "weighted": 0.2572224599250857,
+  "largest": 2027,
+  "events": [
+    {
+      "kind": "tools_changed",
+      "evidence": "both",
+      "n": 4034,
+      "first_at": 1797384025117,
+      "last_at": 1797978625553,
+      "last_id": 38222
+    },
+    {
+      "kind": "tools_changed",
+      "evidence": "definition",
+      "n": 6919,
+      "first_at": 1798126825136,
+      "last_at": 1798242624409,
+      "last_id": 47651
+    },
+    {
+      "kind": "verdict_changed",
+      "evidence": "neither",
+      "n": 539,
+      "first_at": 1798126825136,
+      "last_at": 1798234223570,
+      "last_id": 47574
+    },
+    {
+      "kind": "verdict_changed",
+      "evidence": "rules",
+      "n": 118,
+      "first_at": 1797383423718,
+      "last_at": 1797564023637,
+      "last_id": 34140
+    }
+  ]
+}

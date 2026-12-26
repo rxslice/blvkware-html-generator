@@ -181,7 +181,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <div class="eyebrow">Original research · MCP servers <span class="updated">&middot; <time datetime="2026-12-26">Updated December 26, 2026</time></span></div>
     <h1>What remote MCP servers expose</h1>
 
-    <p class="lede">The official MCP Registry lists 76,842 remote server endpoints. Watchpin, BlvkWare's MCP inspector, connects to each one the way an agent would, reads its tool list, and never calls a tool. As of 2026-12-26 it has profiled 35,909 servers and 425,581 tools. This page reports what they declare: how they label tools that change things, what they ask the model to hand over, and what static poisoning rules find.</p>
+    <p class="lede">The official MCP Registry lists 76,842 remote server endpoints. Watchpin, BlvkWare's MCP inspector, contacts eligible endpoints the way an agent would, reads its tool list, and never calls a tool. As of 2026-12-26 it has profiled 35,909 servers and 425,581 tools. This page reports what they declare: how they label tools that change things, what they ask the model to hand over, and what static poisoning rules find.</p>
 
     <p>Read the write-up of what held up and what did not: <a href="/state-of-mcp-security/">State of MCP security, December 2026</a>.</p>
 
@@ -193,6 +193,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     </div>
     <p class="live" id="live">Snapshot of 2026-12-26. The crawl continues; live counts load here.</p>
 
+    <p><a href="#drift-study">New study: separating tool changes from verdict changes</a></p>
     <h2>The short version</h2>
     <ul>
         <li><strong>51.1% of contacted servers let any client read their tools.</strong> Of 68,458 endpoints contacted so far, 34,958 listed their tools, 16,218 (23.7%) answered 401 or 403, and 12,375 (18.1%) opt crawlers out in robots.txt. Another 6,820 listings declare a required credential header, so they were not contacted.</li>
@@ -202,6 +203,23 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         <li><strong>A rule flag is not a verdict on intent.</strong> 3.2% of servers get BLOCK and 29.0% get REVIEW. In the latest of 7 hand reviews, of 1,145 BLOCK verdicts 5 were ordinary wording that the rules then learned to skip and 1,139 were debatable (1,131 of them endpoints of the one gateway with the report_bug tool); none was a confirmed attack.</li>
     </ul>
 
+    <section id="drift-study">
+    <h2>When does a changed MCP verdict mean the tools changed?</h2>
+    <p><strong>BlvkWare Watchpin Research · 26 December 2026 · Study 1.0</strong></p>
+    <p>In 657 recorded verdict-only changes, the tool fingerprint stayed the same in every case. The rule version changed in 118 cases. In the remaining 539, neither measured input changed. A verdict flip alone is weak evidence of publisher action.</p>
+    <p>Watchpin records a tool change first when fingerprints differ, even if the verdict also moves. We therefore examined tool changes separately. Of 10,953 tool-change events, 6,919 held the rule version fixed and 4,034 (36.8%) also crossed a rule version. For that mixed group, replay both definitions under one rule set before attributing a change in risk.</p>
+    <p>We counted non-backfilled changes dated 16–25 December 2026 UTC in the Watchpin archive. New listings were excluded. Fingerprints cover sorted tool names, titles, descriptions, schemas and annotations. They omit server instructions, runtime behavior and publisher identity. Instructions, session variability and inspection context can affect results. These counts measure observations, not attacks.</p>
+    <h3>How much do large catalogs affect the result?</h3>
+    <p>At the 26 December snapshot (latest eligible observation 17:20 UTC), we selected active registry listings with a profile, at least two checks and at least seven days between first and latest observation. We counted any different stored fingerprint across each endpoint’s available history, including observations before the event window above.</p>
+    <ul>
+      <li><strong>26.81%</strong> of eligible endpoints had multiple versions (8,246 of 30,761).</li>
+      <li><strong>25.72%</strong> was the mean of the within-operator proportions, giving each of 20,152 estimated operators one vote.</li>
+      <li><strong>5,315 operators</strong> had at least one changed endpoint. The largest contributor alone accounted for 2,027 changed endpoints (24.58% of all changed endpoints).</li>
+    </ul>
+    <p>We group by approximate registrable domain, splitting tenants on recognized shared hosts. A domain can represent more than one organization. Coverage excludes many private and credentialed servers. This is a short, uneven observation period, not a weekly incidence estimate. Domain weighting reduces the influence of large catalogs but cannot correct for inaccessible servers.</p>
+    <p><strong>For gateway teams</strong> — keep separate queues for changed definitions and scoring changes. For unexplained flips, retain the two observations and review their context. Do not automatically revoke access based on a verdict flip alone.</p>
+    <p>Cite as William Wheeler, BlvkWare, <a href="#drift-study">When does a changed MCP verdict mean the tools changed?</a>, 26 December 2026, v1.0. <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/integrations/watchpin/research">Aggregate data and calculation method</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 for these aggregates</a> · <a href="/watchpin-feed/#gateways">Gateway adapters</a></p>
+    </section>
     <h2>Coverage</h2>
     <p>Every remote endpoint in the registry's latest listings, 2026-12-26. A server that needs an account is counted, but its tools are not in the figures below.</p>
     <div class="tw"><table>
@@ -328,7 +346,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <h2>Method and limits</h2>
     <ul>
         <li><strong>Population:</strong> remote streamable-HTTP endpoints in the latest listings of the <a href="https://registry.modelcontextprotocol.io/">official MCP Registry</a>. Local (stdio) servers are not covered.</li>
-        <li><strong>What is sent:</strong> <code>initialize</code>, <code>notifications/initialized</code> and <code>tools/list</code>, as <code>BlvkWare-Watchpin/1.0</code>. No tool is called. Each server is re-read weekly, and changes are kept as version history.</li>
+        <li><strong>What is sent:</strong> <code>initialize</code>, <code>notifications/initialized</code> and <code>tools/list</code>, as <code>BlvkWare-Watchpin/1.0</code>. No tool is called. Eligible servers are targeted for weekly reinspection, and changes are kept as version history.</li>
         <li><strong>What is not measured:</strong> behaviour. These are the declarations an agent reads before it calls anything. A server can describe itself well and behave badly, or the reverse.</li>
         <li><strong>Opt-out:</strong> robots.txt (<code>User-agent: BlvkWare-Watchpin</code>, or <code>*</code> covering the MCP path) is honoured and re-read weekly. <a href="https://api.blvkware.dev/watchpin#crawler">About the crawler</a>.</li>
         <li><strong>Counting:</strong> one endpoint is one server, so a provider that lists many endpoints counts many times. Shares of tools are dominated by servers with many tools.</li>
