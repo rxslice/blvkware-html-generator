@@ -241,7 +241,7 @@ ${JSON.stringify({
     <p>${esc(AUDITS.annotation_mismatch.note)} ${esc(AUDITS.credential_parameter.note)} Samples this small give wide ranges (a 95% interval for 1 in 27 is roughly 1% to 18%), so read them as a direction, not a rate. Counts for these two rules are therefore upper bounds on what is genuinely risky, and the fix is a narrower rule, not a bigger number.</p>
 
     <div class="box warn" id="hand-review">
-        <p><strong>A rule match is not an accusation.</strong> These rules were written against known attack text. Real tool descriptions use the same words for ordinary reasons, so we read every BLOCK by hand and fix the rule when it is wrong.</p>
+        <p><strong>A rule match is not an accusation.</strong> These rules were written against known attack text. Real tool descriptions use the same words for ordinary reasons, so we read BLOCK verdicts by hand in batches, fix the rule when it is wrong, and say below which ones have not been read yet.</p>
         <div class="tw wide"><table>
             <tr><th>Review</th><th>Fixed in</th><th>BLOCKs</th><th>Ordinary wording</th><th>Debatable</th><th>Confirmed attack</th></tr>
             ${reviewRows}

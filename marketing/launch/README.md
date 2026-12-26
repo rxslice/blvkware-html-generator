@@ -7,6 +7,7 @@ so nothing here posts itself.
 |---|---|---|
 | `kits.md` | Product Hunt, LinkedIn, X, Reddit, Indie Hackers, Google Ads, Meta ads | Business owners |
 | `hallux.md` | Show HN, developer subreddits, X, MCP directories | Developers, agent builders |
+| `watchpin.md` | Watchpin Show HN and Reddit (December 2026, built around the published MCP registry crawl) | Developers, registry and gateway teams |
 | `cordon.md` | CORDON Show HN, Reddit, Smithery and mcp.so listing text (December 2026, built around the published evaluation) | Developers, agent builders |
 | `check.py` | Holds every block to its platform limit, the site's prices and the copy rules | You, before pasting |
 | `LAUNCH-DAY.md` | The Product Hunt day, hour by hour (Central time), PH rules, what to check if something breaks | You, on 29 September |
@@ -35,6 +36,16 @@ checks a day) that no longer matches the catalog or HALLUX.
 | Reddit, LinkedIn | Copy in `kits.md`, `hallux.md` and `cordon.md` | Your accounts |
 | CORDON listings (checked 2026-12-14) | Official MCP Registry `dev.blvkware/cordon` 1.1.0 active; Glama lists HALLUX and CORDON. **Not on Smithery** (only `blvkware/hallux`), **not on mcp.so** (HALLUX issue #4310 still unanswered) | You: Smithery "Add server" and an mcp.so issue, text in `cordon.md` |
 | Gumroad listings | **Done 2026-09-23**, refreshed 2026-09-27 (runtime bullets, new covers; "What it is not" now says not hosted software), verified on the public pages | Nothing |
+
+## Update (checked 2026-12-26)
+
+| Channel | State |
+|---|---|
+| Smithery | **Gone.** Smithery shut down its accounts, CLI and proxy on 2026-10-31 and is now a curated Arcade directory; `blvkware/hallux` returns 404 and there is no submit path |
+| Glama | HALLUX, CORDON and FileHunter are all listed (search for "blvkware", checked 2026-12-26). Watchpin is not an MCP server, so it has no listing |
+| mcp.so | Not listed (search finds nothing). Submissions now cost $69 (standard) or $99 (featured); the old free GitHub issue route was never answered |
+| Official MCP Registry | `dev.blvkware/hallux` 1.3.3, `dev.blvkware/cordon` 1.3.0, `dev.blvkware.filehunter/filehunter` 1.1.0, all active |
+| Show HN / Reddit | Copy for Watchpin in `watchpin.md`; the `blvkware` HN account is still karma 1 |
 
 ## Results (checked 2026-10-02)
 
