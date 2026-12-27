@@ -114,9 +114,9 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <h1>Know when observed MCP tool definitions change</h1>
     <p class="lede">Watchpin tracks the remote MCP ecosystem and retains observed tool definitions and version history. A one-time approval misses later tool changes. Embed a change history, static-rule verdict and last observation date in your registry or gateway, and receive newly recorded events without maintaining your own ecosystem-wide crawler.</p>
 
-    <p><a class="btn" href="#evaluate">Evaluate Watchpin with your catalog</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
+    <p><a class="btn" href="#coverage-check">Check your catalog free</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
 
-    <p><a href="#procurement">Procurement guide</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
+    <p><a href="#procurement">Procurement guide</a> · <a href="#pilot">$495 catalog review</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
     <h2>Observed coverage</h2>
     <div class="stats">
         <div class="stat"><b id="c-listed">76,866</b><span>remote endpoints listed in the registry</span></div>
@@ -127,6 +127,25 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <p class="live" id="live">Snapshot: 2026-12-26 02:31 UTC. First eligible inspection pass complete; 8,390 listed endpoints were not contacted.</p>
     <p>Eligible endpoints are targeted for re-inspection about once a week; registry discovery targets a ten-minute interval. Live Feed events are delivered when Watchpin records a change, not necessarily when the publisher makes it. Credentialed, templated or SSE-only endpoints may not be contacted; authentication failures, opt-outs and other unavailable endpoints have a crawl status instead of a fresh verdict. The <a href="/mcp-server-security-data/">MCP Registry security data</a> page has the full breakdown and every hand review of the rules.</p>
 
+    <section id="coverage-check" class="box">
+        <h2 style="margin-top:0">How much of your catalog can we see?</h2>
+        <p>Check up to five public MCP Registry names for free. This reads existing observations without calling your servers. Names go to BlvkWare’s public API. Leave out private identifiers, URLs and credentials.</p>
+        <label for="wp-names">Public Registry names, one per line</label>
+        <textarea id="wp-names" rows="3" maxlength="910" spellcheck="false" autocomplete="off" placeholder="dev.blvkware/hallux" style="display:block;box-sizing:border-box;width:100%;padding:.8rem;margin:.6rem 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:1rem var(--mono)"></textarea>
+        <button class="btn" style="border:0;cursor:pointer;font-size:1rem" type="button" id="wp-check">Check coverage</button>
+        <button class="btn-2" style="background:transparent;cursor:pointer;font-size:1rem" type="button" id="wp-demo">Load examples</button>
+        <div id="wp-result" style="overflow-wrap:anywhere;margin-top:1rem" role="status" aria-live="polite"></div>
+        <noscript>JavaScript is required for this lookup. Email russ@blvkware.dev for a sample check.</noscript>
+    </section>
+    <section id="pilot" class="box">
+        <h2 style="margin-top:0">Which MCP approvals should you revisit?</h2>
+        <p><strong>$495 USD once · up to 25 public endpoints · no subscription</strong></p>
+        <p>Send a public catalog link. We check sample coverage first and agree on the scope and delivery date before invoicing. If the available history is too thin to support a useful review, we’ll tell you before you pay.</p>
+        <p>Get a spreadsheet of matches, missing coverage, observation dates and version counts. A written review explains which changes deserve another look, separates rule updates from observed definition changes, and flags unresolved cases. You can use the report internally without licensing a continuous feed.</p>
+        <p>This review covers recorded public metadata. It does not certify runtime safety or include redistribution rights. For a single tool list, try the <a href="/audit/">free preview and optional $49 report</a>.</p>
+        <a class="btn" href="mailto:russ@blvkware.dev?subject=Watchpin%20catalog%20review%20%24495&amp;body=Company%20and%20role%3A%0APublic%20catalog%20link%20or%20sample%20Registry%20names%3A%0ADecision%20we%20need%20to%20make%3A%0ATarget%20date%3A">Request a sample before invoicing</a>
+        <p>Or email <a href="mailto:russ@blvkware.dev">russ@blvkware.dev</a>. No payment is taken here.</p>
+    </section>
     <h2>What your users would see</h2>
     <div class="mock" role="img" aria-label="Illustration of a registry listing with Watchpin change history">
         <div class="mock-tag">Illustration with a made-up server. Not a customer and not real data.</div>
@@ -223,6 +242,64 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
         <div class="foot-links"><a href="/">Home</a><a href="/pricing/">Pricing</a><a href="/mcp-server-security-data/">MCP Registry data</a><a href="https://api.blvkware.dev/watchpin">Watchpin</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
     </footer>
 </div>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const input = el('wp-names'), result = el('wp-result'), check = el('wp-check'), demo = el('wp-demo');
+  demo.onclick = () => {
+    input.value = 'dev.blvkware/hallux\ncom.microsoft/microsoft-learn-mcp\nio.github.upstash/context7';
+    result.textContent = 'Examples loaded. Select Check coverage to look them up.';
+  };
+  input.oninput = () => { result.textContent = ''; };
+  check.onclick = async () => {
+    const names = [...new Set(input.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
+    if (!names.length || names.length > 5 || names.some(n=>n.length>180 || !/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(n))) {
+      result.textContent = 'Enter 1–5 public Registry names, one per line, such as dev.blvkware/hallux. URLs are not accepted.';
+      return;
+    }
+    input.disabled = check.disabled = demo.disabled = true;
+    result.textContent = 'Checking recorded observations…';
+    const api = 'https://api.blvkware.dev/watchpin/v1/';
+    const read = async path => {
+      const r = await fetch(api+path,{signal:AbortSignal.timeout(8000),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+      if (r.status === 404) return null;
+      if (!r.ok) throw Error('Lookup failed');
+      return r.json();
+    };
+    try {
+      const rows = await Promise.all(names.map(async name => {
+        try {
+          const listing = await read('registry?name='+encodeURIComponent(name));
+          if (!listing) return [name,'No match'];
+          if (listing.name!==name || !Array.isArray(listing.endpoints)) throw Error();
+          const all = listing.endpoints;
+          const seen = all.filter(x=>x.crawlStatus==='inspected' && Number.isFinite(Date.parse(x.lastInspected)) && Date.parse(x.lastInspected)<=Date.now() && x.fingerprint);
+          if (!seen.length) return [name,'No current inspection ('+all.length+' listed endpoints)'];
+          const latest = seen.reduce((a,b)=>Date.parse(a.lastInspected)>Date.parse(b.lastInspected)?a:b);
+          const age = (Date.now()-Date.parse(latest.lastInspected))/86400000;
+          let history = 'history unavailable';
+          try {
+            const data = await read('reputation?url='+encodeURIComponent(latest.endpoint));
+            if (data?.known && data.endpoint===latest.endpoint && data.fingerprint===latest.fingerprint && Number.isSafeInteger(data.distinctVersions) && data.distinctVersions>0)
+              history = data.distinctVersions+' observed version'+(data.distinctVersions===1?'':'s');
+          } catch {}
+          return [name,seen.length+'/'+all.length+' inspected · latest '+new Date(latest.lastInspected).toISOString().slice(0,10)+' UTC · '+history,true,age<=7];
+        } catch { return [name,'Lookup failed. Try again later.']; }
+      }));
+      const total = rows.filter(r=>r[2]).length, fresh = rows.filter(r=>r[3]).length;
+      result.textContent = total+' of '+names.length+' listings with inspection data. '+fresh+' observed in the last 7 days.';
+      for (const [name,info] of rows) {
+        const p = document.createElement('p');
+        p.textContent = name+' — '+info;
+        result.appendChild(p);
+      }
+      const note = document.createElement('p');
+      note.textContent = total ? 'Dates and versions refer to the most recently inspected endpoint per listing. A change alone does not establish risk.' : 'Hold off on a paid review for this sample. Ask us about coverage first.';
+      result.appendChild(note);
+    } finally { input.disabled = check.disabled = demo.disabled = false; }
+  };
+})();
+</script>
 <script>
 // Live coverage; the figures in the markup are the dated fallback.
 fetch('https://api.blvkware.dev/watchpin/v1/summary').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
