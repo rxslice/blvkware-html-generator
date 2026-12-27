@@ -1595,7 +1595,7 @@ WATCHPIN_ENTRY = {
 def build_public_pricing():
     source = Path(ROOT) / "site"
     dest = Path(OUT_DIR)
-    for name in ("catalog.css", "policy.css"):
+    for name in ("catalog.css", "policy.css", "watchpin-check.js"):
         shutil.copyfile(source / name, dest / "assets" / name)
     for name in ("cordon-client.mjs", "cordon-integration.md", "cordon-benchmark-2026-12-03.json", "cordon-eval-2026-12-14.json", "cordon-eval-2026-12-14-r3.json", "cordon-eval-2026-12-14-r4.json", "cordon-eval-2026-12-14-r5.json", "cordon-indirect-2026-12-14.json", "cordon-langchain-pilot.zip"):
         shutil.copyfile(source / name, dest / "assets" / name)
