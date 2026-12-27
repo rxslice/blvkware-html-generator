@@ -263,11 +263,11 @@
     function tile(big, small) { var d = el('div'); d.appendChild(el('b', null, big)); d.appendChild(el('span', null, small)); g.appendChild(d); }
     tile(s.seen + ' of ' + s.total, 'endpoints Watchpin has observed (' + s.matchPct + '%)');
     tile(s.medianAge == null ? '\u2013' : (s.medianAge < 2 ? Math.round(s.medianAge * 24) + ' h' : Math.round(s.medianAge) + ' days'), 'median age of the last inspection');
-    tile(s.changed + (s.changedOf ? ' of ' + s.changedOf : ''), 'with changed tool definitions since first seen (endpoint inputs only)');
+    tile(s.changedOf ? s.changed + ' of ' + s.changedOf : 'Unavailable', 'with changed tool definitions since first seen (endpoint inputs only)');
     tile(s.counts.ALLOW + ' / ' + s.counts.REVIEW + ' / ' + s.counts.BLOCK, 'ALLOW / REVIEW / BLOCK');
     out.appendChild(g);
     if (s.unknown || s.unreadable || s.invalid) {
-      out.appendChild(el('p', { 'class': 'wp-hint' }, 'Not in these numbers: ' + s.unknown + ' not observed, ' + s.unreadable + ' listed but unreadable (auth, opt-out or failed), ' + s.invalid + ' not looked up. Treat those as unknown, not as safe.'));
+      out.appendChild(el('p', { 'class': 'wp-hint' }, 'Coverage details: ' + s.unknown + ' not observed, ' + s.unreadable + ' listed but unreadable (auth, opt-out or failed), ' + s.invalid + ' not looked up. Treat those as unknown, not as safe.'));
     }
     var wrap = el('div', { style: 'overflow-x:auto' });
     var t = el('table');
@@ -293,12 +293,17 @@
     var mailBody = [
       'Hi,', '',
       'I ran my catalog through the Watchpin checker on blvkware.dev and would like a free 30-day Feed key to evaluate it properly.', '',
-      'Result: ' + s.seen + ' of ' + s.total + ' endpoints observed (' + s.matchPct + '%); ALLOW/REVIEW/BLOCK = ' + s.counts.ALLOW + '/' + s.counts.REVIEW + '/' + s.counts.BLOCK + '; ' + s.changed + ' with changed tool definitions.', '',
+      'Result: ' + s.seen + ' of ' + s.total + ' endpoints observed (' + s.matchPct + '%); ALLOW/REVIEW/BLOCK = ' + s.counts.ALLOW + '/' + s.counts.REVIEW + '/' + s.counts.BLOCK + '; ' + (s.changedOf ? s.changed + ' of ' + s.changedOf + ' with changed tool definitions.' : 'version counts unavailable.'), '',
       'Company / product:', 'Registry, directory or gateway:', 'How you would use it (display to users, block/warn, internal review):', 'Catalog size:'
     ].join('\n');
     var ask = el('a', { 'class': 'wp-btn', href: 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Watchpin Feed 30-day key: ' + s.seen + ' of ' + s.total + ' observed') + '&body=' + encodeURIComponent(mailBody) }, 'Email me a free 30-day Feed key');
     acts.appendChild(ask); acts.appendChild(csv);
-    acts.appendChild(link('Subscribe monthly ($1,500)', '/hallux/checkout/?plan=feed-monthly', false));
+    if (s.seen > 0) {
+      acts.appendChild(link('See the $495 analyst review', '/watchpin-feed/#pilot', false));
+      acts.appendChild(link('Subscribe monthly ($1,500)', '/hallux/checkout/?plan=feed-monthly', false));
+    } else {
+      out.appendChild(el('p', { 'class': 'wp-hint' }, 'No observed matches in this result. Check unavailable entries and ask us to confirm coverage before paying.'));
+    }
     out.appendChild(acts);
     out.appendChild(el('p', { 'class': 'wp-hint' }, 'The email draft carries only the counts above, not your list. Verdicts are static readings of tool text, not certifications. A Feed key adds the live change stream, full tool definitions and display rights.'));
   }
