@@ -86,6 +86,8 @@ ${JSON.stringify({
         <div class="stat"><b>${pct(sh.noAnnotations, s.servers)}</b><span>of servers annotate none of their tools</span></div>
     </div>
 
+    <div class="wp-check" data-mode="single" id="check"><h2>Check a server you use</h2><p>Paste an MCP endpoint or registry name to see what Watchpin last observed. This needs JavaScript; without it, call <code>https://api.blvkware.dev/watchpin/v1/reputation?url=</code> with the endpoint.</p></div>
+
     <h2>The short version</h2>
     <ul>
         <li><strong>We found no confirmed tool poisoning.</strong> Of ${n(last.blocks)} BLOCK verdicts in the feed on ${esc(last.date)}, ${n(gateway)} were endpoints of one gateway whose <code>report_bug</code> tool asks the model to include the recent conversation. The other ${n(otherBlocks)} sit on ${n(otherBlocks)} different operators: ${last.ordinary} were ordinary wording, ${otherBlocks - last.ordinary - 1} were debatable, and one no longer reproduces because its instructions changed. This is a statement about what the tool descriptions say, not a clean bill of health. See "What we have not measured".</li>
@@ -171,13 +173,14 @@ ${JSON.stringify({
     <div class="cta">
         <h2 style="margin-top:0">Check a server before your agent connects</h2>
         <p>Watchpin inspects any MCP server for tool poisoning and tells you when its tools change after you approve them. Last-known reputation is free; a fresh inspection is $0.008. If you run a registry, directory or gateway and want these verdicts and the change stream in your own product, that is the Feed licence.</p>
-        <a class="btn" href="https://api.blvkware.dev/watchpin">Watchpin</a><a class="btn-2" href="/watchpin-feed/">Feed licence for registries</a>
+        <a class="btn" href="#check">Check a server now</a><a class="btn-2" href="/watchpin-feed/#evaluate">Check a registry or gateway catalog</a><a class="btn-2" href="https://api.blvkware.dev/watchpin">Watchpin API</a>
     </div>
 
     <footer class="foot">
         <div class="foot-links"><a href="/">Home</a><a href="/#catalog">API catalog</a><a href="/mcp-server-security-data/">MCP security data</a><a href="/hallux/">HALLUX</a><a href="/cordon/">CORDON</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
     </footer>
 </div>
+<script src="/assets/watchpin-check.js" defer></script>
 </body>
 </html>
 `;

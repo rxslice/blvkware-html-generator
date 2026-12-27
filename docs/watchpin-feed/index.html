@@ -114,7 +114,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <h1>Know when observed MCP tool definitions change</h1>
     <p class="lede">Watchpin tracks the remote MCP ecosystem and retains observed tool definitions and version history. A one-time approval misses later tool changes. Embed a change history, static-rule verdict and last observation date in your registry or gateway, and receive newly recorded events without maintaining your own ecosystem-wide crawler.</p>
 
-    <p><a class="btn" href="#evaluate">Evaluate Watchpin with your catalog</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
+    <p><a class="btn" href="#evaluate">Check your catalog now, no sign-up</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
 
     <p><a href="#procurement">Procurement guide</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
     <h2>Observed coverage</h2>
@@ -215,6 +215,8 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
     <div class="cta" id="evaluate">
         <h2 style="margin-top:0">Evaluate Watchpin on your own catalog</h2>
         <p>Start with your approved server list. Check endpoint match rate, observation age, change history and the review burden against your current approval process. Treat missing or stale observations as unknown; do not treat a static-rule ALLOW as a safety guarantee. Evaluate a limited set first, using the existing free 30-day key offer for qualified registries and gateways.</p>
+        <div class="wp-check" data-mode="catalog"><h3>Check your catalog now</h3><p>This tool needs JavaScript. Without it, call <code>https://api.blvkware.dev/watchpin/v1/reputation?url=</code> for each endpoint, or write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key">russ@blvkware.dev</a>.</p></div>
+
         <p>Subscribe and use the key on every endpoint above straight away. For an invoice, a security questionnaire or a different arrangement, write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed">russ@blvkware.dev</a>.</p>
         <a class="btn" href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key&amp;body=Registry%2C%20directory%20or%20gateway%3A%0AHow%20you%20would%20use%20it%3A">Request a free 30-day key</a><a class="btn-2" href="/hallux/checkout/?plan=feed-monthly">Subscribe monthly</a><a class="btn-2" href="/hallux/checkout/?plan=feed-annual">Annual</a><a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">See the stream</a>
     </div>
@@ -235,5 +237,6 @@ fetch('https://api.blvkware.dev/watchpin/v1/summary').then(function (r) { return
   document.getElementById('live').textContent = 'Live, ' + s.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC. ' + (s.crawl.inspectionPassComplete ? 'First eligible inspection pass complete.' : f(s.crawl.pending) + ' eligible endpoints waiting for a first visit.') + ' ' + f(s.crawl.notContacted.total) + ' listed endpoints not contacted.';
 }).catch(function () {});
 </script>
+<script src="/assets/watchpin-check.js" defer></script>
 </body>
 </html>
