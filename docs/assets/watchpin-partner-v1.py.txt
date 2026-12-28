@@ -1,0 +1,252 @@
+"""Offline Watchpin partner comparison. Python 3.10+. No network or automatic submission.
+Run with --demo for synthetic data. For an authorized test use --listing PUBLIC_URL
+--current FILE [--previous FILE] --same-scope. Each file is a complete tools/list
+result, JSON-RPC response, or an ordered JSON array of all result pages. Keep files
+local. Compare only the same listing, role, permissions and gateway policy.
+"""
+import argparse
+import hashlib
+import json
+import re
+from urllib.parse import urlsplit
+
+# Source: https://blvkware.dev/assets/watchpin-catalog-2026-12-28.json
+BASELINES = {
+  "c491e4f2db62532ac6bc94f43fb214cf": {
+    "ToolHive": "4987dbfde69ae8bb111f919ed9262a057f9a9ea7492152b035258b6dc61c8b68"
+  },
+  "affbef2393f64469d9f98d43a5c4bb8f": {
+    "ToolHive": "8f688dd220f0393cf2e4c2ac8b188d576ef8ac54be550768a0430db5163eb8ff"
+  },
+  "08e97df5c358d1dd839d68c23265186e": {
+    "Docker": "82473593fedb455a7022cdc114088b1c4d74aad105a9a1aa981e2587746b16ad"
+  },
+  "56027e2afbc943286bd8ea66b3333085": {
+    "ToolHive": "302c03132f4abec54fae8a3bba073b5920b2e46d57731c78bfb445d7f0a140b7"
+  },
+  "3aaf14ff2102083769728687a01a4ac5": {
+    "ToolHive": "2e01a38ab3133a6b1840142df6f1bf30867a7a7dde09dc35266316145a90d5c7"
+  },
+  "01a353652b2cd40e833032947a2dee7d": {
+    "ToolHive": "3e08bcc0701066de5dadf45a9429869dfd071c2c584d91ae78f9e9c5a8fc63b7"
+  },
+  "eb83cb858c6b1ba609cadc6d176450af": {
+    "ToolHive": "a8f925f198de09a7b3d6683513cec65a0fb6d7b9c51a85fbb4518db9c11c743f"
+  },
+  "529eb92da6cd75f466102785c4263a41": {
+    "ToolHive": "e82a2475053829f071af8d0f635fc41a4ae6742ce69f4c3541a2e340f3c1d6f2"
+  },
+  "b4114941dc55dc3c423753f1ebf0128a": {
+    "ToolHive": "1f265a65e78ebc4dfce736e526e39aa67c40237e26dd330ce3864a3f9d2fe40b",
+    "Docker": "1f265a65e78ebc4dfce736e526e39aa67c40237e26dd330ce3864a3f9d2fe40b"
+  },
+  "bcfdf41979a29cce0db147dfec3bcf5e": {
+    "ToolHive": "af7a45f9e2a7f25f26b3ee15852ae9f13e4a9d1af92c1a7531d723fff888918a"
+  },
+  "159feb93f2e44410b71947185c48c1ed": {
+    "ToolHive": "8b91658a3c01fed1d0eef1c7a2b05cbf4620d261b4cdd6bd6294287cb15a3cc6"
+  },
+  "d7a958e4b200c91555ab83b5f266af8c": {
+    "ToolHive": "06165cd7d1ddd7c53142d87ab3f888007d7411ae07ae049967cdb617cda283d9"
+  },
+  "2cb8bc34b3ed4b64088124e55ed769d6": {
+    "ToolHive": "171f1c641c3e31fc7f5f77c8d5dd5fd561d8d2f86bebfbeaa6bb1ecfb134a998"
+  },
+  "f8b3aee250448d577463c18190451d91": {
+    "ToolHive": "73f903e33a536eb1969904f082a8ee1af36b36bfba446377841517a91dce071d"
+  },
+  "24827faf23964bbbba960dcb9f23d1b1": {
+    "ToolHive": "77acf12689b2008477582451877bf9b31addb2bff022c1dc184bfeb488811f04"
+  },
+  "fb8a7e8aaf3908d59c9522fb5c63f6bf": {
+    "ToolHive": "4d933e42416ff1cd8a088eee6dbd4345631b9ccda1a14087ea0d5b60ad86f50a"
+  },
+  "08594bff0255a18741f86daf885c08d4": {
+    "ToolHive": "2cf71280a12901608bcfafa81e830e0a001493f0726e97b9b63a0f25c46eafc2"
+  },
+  "2be54a7cb07fead4bea08484ed1140ff": {
+    "ToolHive": "d72ca155dd7fec6f9227203c13c4544bda5caf5fb681707c7ffe87c68865f8dd"
+  },
+  "2bccb0162f77f36ca61412bc898931f1": {
+    "ToolHive": "981f7fd412259094f065bee47cd68617c056d1329cc759e11aa2be0be0ebb75d"
+  },
+  "26b47923edb62297663859da336057c8": {
+    "ToolHive": "625c4f4701578fc49c3581628413677a1540e340897da97d0963db2bfb0a927b"
+  },
+  "76f813401bf2f6972b74c77cd6337e49": {
+    "Docker": "2faf4b1f0ee26914a233d4081ff02facb47d156e301e703dff78325fa50e807d"
+  },
+  "51338895ee8e8a1a2003a7ba93aa0021": {
+    "ToolHive": "67b610ee03c6ff3b9a4fb532c881fd13a8745a3ceb554a975c18a1912aced838"
+  },
+  "af20658b0cecd451d1e7750833e3fecd": {
+    "ToolHive": "0f1211ca5cf9e5add3ae882c465cfb9da267243d94d61e80dd5357493da9cc5b"
+  },
+  "35c06718a37188905b90c72681d0ff15": {
+    "ToolHive": "e299f8d5e243424a3b32d42ef5f85d7be8ed90968aa6369379c12965b6f493cb"
+  },
+  "c4edc823748f7cf919dbe03bbc762683": {
+    "ToolHive": "37dfa47535c8ea59a72dd90473fb97c49b8479fb726a39f0d6b74ca53898c29f"
+  },
+  "05611ff4746da59bf56e213597d1b440": {
+    "ToolHive": "907d8f2f0cd2f527301e0c99a847cff9b0f9d77c1ddb6641528ac28dcaea3f03"
+  },
+  "7f4123301c0485507cb8b62417df4dd0": {
+    "ToolHive": "9331c05abc66683e3704b730948d8688aae4381ce7f60a754ad31e52822f579d"
+  },
+  "fb39103c7d2edac291c92d23247e0a7d": {
+    "ToolHive": "f0288202a36a7a5455eeddca6fcd183c216b01f259d6e0601e07b15c94758a20"
+  },
+  "95b5c460a6212613d0fe3472cc90d1ce": {
+    "ToolHive": "b157f1caa46f75b4c1b790117f17b40685a098ae16a37f24dc868f8d9adcc289"
+  },
+  "835b74a9ba5f6a1f0a92462ebaa99072": {
+    "ToolHive": "14e2ba296cfad0049d30ab3e7cbf5ca458bfe19c62b4dad8f06b1131ad982446"
+  },
+  "1d756316ba634406f6c9e4296425783d": {
+    "ToolHive": "86d505bfa5c2bd581606b1b26c034977a01e23a7e580f465230262fcca3adf4b"
+  },
+  "7a44e11d8de66005154e1e8ba3cdae5a": {
+    "ToolHive": "c032e2d39b42291dd24a202737066fab9e2f130dfd1ec2bc2e287102345d5dbe"
+  },
+  "1cbd18bf1818c780c9568384b0324fff": {
+    "ToolHive": "cce82f47a97e5910f929d67253e3b8711a154a09fa44bab78ccab357df8b57f4",
+    "Docker": "df728375f7f081a60a82e820b596d6d2a0d27ea61302c444161c46392d8148ed"
+  },
+  "fc49e74370e4f3c674de7bd54b9ab6ca": {
+    "ToolHive": "00412cfa0b7fda884cb521038b9df6ec0d41957fcb670d217a791786f477622b"
+  },
+  "a7bff8d80efe8e7298ca400cbb1671d4": {
+    "ToolHive": "f436422a6ad9b90bae9e503233466aa0bb68d2bbdbcc2787e966d7f066149f58"
+  },
+  "b02ed38d4a3d73a4ee6fb2982a3b49ca": {
+    "ToolHive": "f4652434dbdd29c9776a3bf213ea26314195c73b9e0c473643eca6ef7d62536b"
+  },
+  "af67d204ca52e52801246ea3f2f4db2c": {
+    "ToolHive": "ae075f1afb4255bdfed39aa1a6854ad91e301754e64a49c08bd2fb3e1a1d4b06"
+  },
+  "956f74053c03bea04f650e2341a266b5": {
+    "ToolHive": "ccb6d3842982d157bb20b1fd511d7612498ecc14f8d21397ba3e5c1aeecccd61"
+  },
+  "edfeaa7053db529c33dfd6c7c52da580": {
+    "Docker": "9bd5d8bc82723b39db03884d6f6954a60fad2248749ea7de087bf5098464b8a8"
+  },
+  "96e916eb99ea9fbc63871fba74f89a31": {
+    "ToolHive": "6b6984be6d25ac5aabb55c00b1162e992748480887fdd576285bd17ca98a48b4"
+  },
+  "119d619553c7620d55f2965cb3cd2d04": {
+    "ToolHive": "7ac44b8d3a723b5005739f43eae3dbdb4ee0ec145889f0471b4202b7eb489e98"
+  },
+  "5833aacee8077918f2e7dcef1b23f5e0": {
+    "ToolHive": "9c893094699c62baceacb788b3b8964a1f366697bf099ba791230efc23ef40dd",
+    "Docker": "8226565a7d7d526cfe923c416b937d867f1ba3434b77bac975b3d6c895925e4d"
+  },
+  "17fb03d8b3d8a7dbc9f8bc3d4100f47a": {
+    "ToolHive": "0a217438419462be381496db61ec5383bbda273a139bc99fea380584e734aeb3"
+  },
+  "fb1b1391937bf104bf52f2c57b6bc7a1": {
+    "ToolHive": "b8f9392f5b7c6bbfe78c3774b4936150062a706ecc85cfffad98ead927ea8751"
+  },
+  "4387f05472be508812e7e515da429a67": {
+    "ToolHive": "d6312faf6a9053b9a3c187ec6e18da56e5883b50732ec2b77b1a88b62fe15caf"
+  },
+  "27af4e7d14d9aa7579dff853f8b7033f": {
+    "ToolHive": "cbfb0ec4794a1cc8f2bb7a4c114993907fa7a4043ceac9e94b53a0cee76bffdb"
+  },
+  "2091a148d8c50d6d47ef80361cf1bd6e": {
+    "Docker": "9c0c5961976dd16aee50690afd1a8d65f34b1ac19272c435d8f7e352a1a562ab"
+  },
+  "da209858e1e292ea422a3712e18c01e1": {
+    "ToolHive": "b1d0fed0aa1d365eef10710a796d65ffeb9d3a1cd7f832422d6ce21f9e16b245"
+  },
+  "4206a51db9c6a33e72b301b1f2851349": {
+    "ToolHive": "020b5fe26a8506af729382df7f82f5dbd7a37a3341b181e54211630f52762183"
+  },
+  "045096878fcb47bea7ba6f31151891af": {
+    "ToolHive": "e695246e28df2ec60039255301a06c4cf392118a460beae18e406f24e78ab7a7"
+  }
+}
+
+
+def unique(items):
+    out = {}
+    for key, value in items:
+        if key in out:
+            raise ValueError
+        out[key] = value
+    return out
+
+
+def names(data):
+    pages = data if isinstance(data, list) else [data]
+    if not pages or len(pages) > 500:
+        raise ValueError
+    result, cursors = set(), set()
+    for i, page in enumerate(pages):
+        if not isinstance(page, dict) or 'error' in page or ('tools' in page and 'result' in page):
+            raise ValueError
+        body = page.get('result', page)
+        if not isinstance(body, dict) or not isinstance(body.get('tools'), list):
+            raise ValueError
+        cursor = body.get('nextCursor')
+        if i < len(pages)-1:
+            if not isinstance(cursor, str) or not cursor or cursor in cursors:
+                raise ValueError
+            cursors.add(cursor)
+        elif cursor is not None:
+            raise ValueError
+        for tool in body['tools']:
+            name = tool.get('name') if isinstance(tool, dict) else None
+            if not isinstance(name, str) or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,128}', name) or name in result:
+                raise ValueError
+            result.add(name)
+    return result
+
+
+def read(path):
+    with open(path, 'rb') as src:
+        payload = src.read(8388609)
+    if len(payload) > 8388608:
+        raise ValueError
+    return names(json.loads(payload.decode('utf-8'), object_pairs_hook=unique))
+
+
+def report(url, current, previous=None):
+    if not re.fullmatch(r'https://[A-Za-z0-9.-]+(?:/[A-Za-z0-9_./~-]*)?', url):
+        raise ValueError
+    parsed = urlsplit(url)
+    if not re.fullmatch(r'(?:[a-z0-9-]+\.)+[a-z]{2,24}', parsed.hostname) or any(x in ('.','..') for x in parsed.path.split('/')):
+        raise ValueError
+    public = 'https://' + parsed.hostname + (parsed.path or '/')
+    key = hashlib.sha256(public.encode()).hexdigest()[:32]
+    digest = hashlib.sha256(json.dumps(sorted(current), separators=(',', ':')).encode()).hexdigest()
+    return dict(format='watchpin-partner-v1', evidence='self-reported, unverified',
+                observed_count=len(current), added_count=None if previous is None else len(current-previous),
+                removed_count=None if previous is None else len(previous-current),
+                catalog_date='2026-12-28', comparisons={k:'same names' if digest==v else 'different names'
+                for k,v in BASELINES.get(key, {}).items()})
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--demo', action='store_true')
+    p.add_argument('--listing')
+    p.add_argument('--current')
+    p.add_argument('--previous')
+    p.add_argument('--same-scope', action='store_true', help='I verified the export scope and authorization.')
+    a = p.parse_args()
+    if a.demo:
+        out = report('https://demo.example.org/mcp', {'read','list'}, {'read','search'})
+        out['evidence'] = 'synthetic demo only'
+    elif a.listing and a.current and a.same_scope:
+        out = report(a.listing, read(a.current), read(a.previous) if a.previous else None)
+    else:
+        p.error('Supply --listing, --current and --same-scope or use --demo')
+    print(json.dumps(out, indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, TypeError, OSError, RecursionError):
+        raise SystemExit('No report. Check the public URL and complete, unique tools/list pages (8 MiB max per file).') from None

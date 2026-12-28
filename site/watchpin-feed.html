@@ -103,7 +103,7 @@
 
     <p><a class="btn" href="#evaluate">Check your catalog now, no sign-up</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
 
-    <p><a href="#procurement">Procurement guide</a> · <a href="#pilot">$495 catalog review</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
+    <p><a href="#partners">Authenticated partner review</a> · <a href="#procurement">Procurement guide</a> · <a href="#pilot">$495 catalog review</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
     <h2>Observed coverage</h2>
     <div class="stats">
         <div class="stat"><b id="c-listed">76,866</b><span>remote endpoints listed in the registry</span></div>
@@ -179,6 +179,19 @@
     <p>For an evaluation, select a representative public sample and agree on coverage, maximum age, changed definitions worth reviewing and reviewer time. Record unknowns separately. Agree on an end date and access revocation. Before signing, document data processing, retention and deletion, incident contacts, availability targets, support, renewal and exit requirements. No certification, service level or custom data-processing commitment is implied here.</p>
     <p>Supplier: William Wheeler trading as BlvkWare, P.O. Box 406, Wilmer, AL 36587, USA. <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/integrations/watchpin/procurement">Downloadable review checklist and order worksheet</a>.</p>
     <p><a class="btn-2" href="mailto:russ@blvkware.dev?subject=Watchpin%20licensing%20review&amp;body=Company%20and%20product%3A%0AInternal%20or%20customer-facing%20use%3A%0AFields%20and%20estimated%20volume%3A%0ARequired%20security%20documents%3A%0AEvaluation%20timeline%3A">Request a licensing review</a></p>
+    </section>
+    <section id="partners" class="box">
+      <h2 style="margin-top:0">What does a signed-in user actually see?</h2>
+      <p>Gateway teams and MCP publishers can check one public listing with a test role they control. We’ll review the result privately at no charge and suggest what to check next. No subscription or shared credentials required.</p>
+      <ol>
+        <li>Agree on one public listing, a test role and a review date with us. Use an authorized test environment. Keep credentials, account details and raw exports inside your organization.</li>
+        <li>Review and save the <a href="/assets/watchpin-partner-v1.py.txt" download="watchpin_partner.py">offline Python comparison tool</a> as <code>watchpin_partner.py</code>. Try <code>python3 -I watchpin_partner.py --demo</code> with Python 3.10 or later. The script makes no network requests.</li>
+        <li>Export a complete <code>tools/list</code> result locally. For multiple pages use an ordered JSON array of responses. Replace the example with the public listing URL. Add <code>--previous before.json</code> only for the same listing, role, permissions and gateway policy.</li>
+      </ol>
+      <pre style="overflow:auto"><code>python3 -I watchpin_partner.py --listing https://example.org/mcp --current after.json --same-scope</code></pre>
+      <p>Review the output yourself. It contains counts and, where available, comparisons against catalog name sets for 50 endpoints from 28 December 2026. An empty comparison means no baseline. A mismatch can reflect permissions, naming or stale documentation. This checks names only. No schemas, descriptions, tool execution or security verdicts.</p>
+      <p>Start with a public link only. Before exchanging counts, agree in writing on who can review them, retention, deletion and withdrawal. Participation gives no permission to publish, redistribute or train on your data. Any wider use requires a separate agreement. Self-reported results stay separate from direct observations.</p>
+      <a class="btn" href="mailto:russ@blvkware.dev?subject=Watchpin%20partner%20comparison&amp;body=Organization%20and%20role%3A%0APublic%20listing%20URL%3A%0AQuestion%20we%20want%20to%20answer%3A%0A%0ANo%20credentials%20or%20exports%20attached.">Propose one listing for review</a>
     </section>
     <section id="gateways">
     <h2>Evaluate on Kong Gateway or Zuplo</h2>
