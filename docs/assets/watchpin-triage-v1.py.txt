@@ -1,0 +1,88 @@
+"""Watchpin event triage v1. Python 3.10+, stdlib only.
+Run python3 -I triage.py < pages.jsonl > summary.json
+One compact Watchpin events API response per line. Use consecutive pages
+from one stream and filter, in increasing ID order. Repeat pages are OK.
+Only aggregate fields are emitted. No network access or persistence.
+This describes the supplied sample. Gaps, delayed data and later reratings
+can change results. Equal fingerprints cover normalized tool definitions,
+not every server instruction or behavior. Do not infer intent.
+"""
+import collections
+import json
+import re
+import sys
+
+
+def category(e):
+    if e.get('backfilled') is True:
+        return 'historical'
+    if e['kind'] == 'new':
+        return 'baseline'
+    a, b = e.get('previousFingerprint'), e.get('fingerprint')
+    old, new = e.get('previousRulesVersion'), e.get('rulesVersion')
+    if not all(isinstance(v,str) and v.strip() for v in (a,b,old,new)):
+        return 'unresolved'
+    if not all(re.fullmatch('[0-9a-f]{64}', x) for x in (a,b)):
+        return 'unresolved'
+    if e['kind'] == 'tools_changed' and a != b:
+        return 'tools_only' if old == new else 'tools_and_rules'
+    if e['kind'] == 'verdict_changed' and a == b and old != new:
+        return 'rules_associated'
+    return 'unresolved'
+
+
+def summarize(lines):
+    seen = {}
+    counts = collections.Counter()
+    pairs, endpoints = set(), set()
+    priority = mixed = duplicates = unranked = 0
+    last = 0
+    for line in lines:
+        page = json.loads(line)
+        if not isinstance(page,dict) or not isinstance(page.get('events'),list):
+            raise ValueError
+        for e in page['events']:
+            if not isinstance(e,dict) or type(e.get('id')) is not int or e['id'] < 1:
+                raise ValueError
+            if e.get('kind') not in ('new','tools_changed','verdict_changed') or type(e.get('backfilled',False)) is not bool:
+                raise ValueError
+            if not isinstance(e.get('endpoint'),str) or not e['endpoint'].startswith('https://'):
+                raise ValueError
+            k = e['id']
+            drift = e.get('drift') or {}
+            if not isinstance(drift,dict):
+                raise ValueError
+            record = tuple(e.get(x) for x in ('kind','endpoint','at','previousFingerprint','fingerprint','rulesVersion','previousRulesVersion','verdict','previousVerdict','backfilled')) + (drift.get('ruleVersion'),drift.get('severity'))
+            if k in seen:
+                if seen[k] != record:
+                    raise ValueError
+                duplicates += 1
+                continue
+            if k <= last:
+                raise ValueError
+            last = k
+            seen[k] = record
+            c = category(e)
+            counts[c] += 1
+            if c not in ('tools_only','tools_and_rules'):
+                continue
+            if drift.get('ruleVersion') != '2.3' or drift.get('severity') not in ('low','medium','high','critical'):
+                unranked += 1
+            elif drift['severity'] in ('high','critical'):
+                priority += 1
+                mixed += int(c == 'tools_and_rules')
+                endpoints.add(e['endpoint'])
+                pairs.add((e['previousFingerprint'],e['fingerprint']))
+    if not seen:
+        raise ValueError
+    return dict(events=len(seen), last_event_id=last, duplicate_rows=duplicates,
+                evidence=dict(counts), excluded_from_grade_comparison=unranked,
+                priority_v23=dict(events=priority,mixed=mixed,endpoints=len(endpoints),
+                                  distinct_ordered_pairs=len(pairs)))
+
+
+if __name__ == '__main__':
+    try:
+        print(json.dumps(summarize(sys.stdin),indent=2,sort_keys=True))
+    except (ValueError,TypeError,RecursionError):
+        sys.exit('No summary. Check response shape, event ordering, empty input or conflicting event IDs.')
