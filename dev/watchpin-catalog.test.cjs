@@ -32,3 +32,14 @@ test('snapshot failure preserves observations',async()=>{
   assert.equal(await api.enrich(rows),rows);
   assert.equal(rows[0].versions,3);
 });
+
+test('declaration baselines match count-bearing sources',()=>{
+  assert.equal(Object.keys(data.declaredNameDigests).length,50);
+  for(const [key,rec] of Object.entries(data.index)){
+    for(const k of ['ToolHive','Docker']){
+      if(Number.isInteger(rec[k])) assert.match(data.declaredNameDigests[key][k],/^[a-f0-9]{64}$/);
+    }
+    if ('common' in rec) assert.equal(data.declaredNameDigests[key].Docker === data.declaredNameDigests[key].ToolHive,
+      rec.common === rec.Docker && rec.common === rec.ToolHive);
+  }
+});

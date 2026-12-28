@@ -78,12 +78,17 @@ print(len(records),len(sets),sum(len(v)==2 and v['Docker']!=v['ToolHive'] for v 
 # Public lookup index. Keep URLs local, store only membership and aggregate evidence.
 assert not output['githubMore'] and len(records)>2000
 index={}
+fingerprints={}
 for url,rec in sorted(records.items()):
     key=hashlib.sha256(url.encode()).hexdigest()[:32]
     assert key not in index
+    for k in ('ToolHive','Docker'):
+        if len(rec.get(k,[]))==3: fingerprints.setdefault(key,{})[k]=rec[k][2]
     index[key]={k:(v if k=='common' else v[1] if len(v)>1 else None) for k,v in rec.items()}
 public={k:v for k,v in output.items() if k!='endpoints'}
 public['sources']={'GitHub':'https://api.mcp.github.com/v0.1/servers','Claude':'https://www.claude.com/connectors','Docker':'https://github.com/docker/mcp-registry','ToolHive':'https://github.com/stacklok/toolhive-catalog'}
 public['format']='Exact HTTPS URL (lowercase host, preserve path, empty path becomes /), first 32 hex characters of SHA-256. Values are declared name counts or null if unavailable. common counts shared names between Docker and ToolHive. No verdicts.'
 public['index']=index
+public['declaredNameDigests']=fingerprints
+public['digestMethod']='SHA-256 of sorted distinct tool names, JSON ASCII compact array. Compare within one source only. Catalog changes cannot establish publisher action.'
 json.dump(public,open('watchpin-catalog-'+day+'.json','w'),separators=(',',':'))
