@@ -220,6 +220,11 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
 
     <div class="cta" id="evaluate">
         <h2 style="margin-top:0">Evaluate Watchpin on your own catalog</h2>
+        <p><strong>Catalog evidence · 28 December 2026</strong> — Compare public endpoint URLs against 2,297 distinct URLs from <a href="https://www.claude.com/connectors">Claude</a>, <a href="https://api.mcp.github.com/v0.1/servers">GitHub</a>, <a href="https://github.com/docker/mcp-registry/tree/7acac061940d9b3d6bbfc7dd26b1e9c2ee17b15c/servers">Docker</a> and <a href="https://github.com/stacklok/toolhive-catalog/tree/eb453b1b3cb2b9cb394466463e0366e2ea7f05bb/registries/toolhive/servers">ToolHive</a>. Matching runs locally after the Watchpin lookup. Paths are case-sensitive. Use public URLs for the best coverage.</p>
+        <details><summary>How to interpret catalog evidence</summary>
+          <p>The <a href="/assets/watchpin-catalog-2026-12-28.json">dated index</a> includes selected HTTPS URLs without query strings or templates. A source name means the URL appeared in that catalog. A number counts distinct tool names in that source’s manifest. Missing counts are unknown. Catalog listings never contribute to observed totals, verdicts or version history.</p>
+          <p>For example, Docker and ToolHive each listed 25 names for <code>https://mcp.stripe.com/</code>. Only 24 names overlapped. Check naming, permissions and catalog freshness before reopening an approval. A difference between sources alone cannot establish a server change.</p>
+        </details>
         <p>Start with your approved server list. Check endpoint match rate, observation age, change history and the review burden against your current approval process. Treat missing or stale observations as unknown; do not treat a static-rule ALLOW as a safety guarantee. Evaluate a limited set first, using the existing free 30-day key offer for qualified registries and gateways.</p>
         <div class="wp-check" data-mode="catalog"><h3>Check your catalog now</h3><p>This tool needs JavaScript. Without it, call <code>https://api.blvkware.dev/watchpin/v1/reputation?url=</code> for each endpoint, or write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key">russ@blvkware.dev</a>.</p></div>
 
@@ -243,6 +248,6 @@ fetch('https://api.blvkware.dev/watchpin/v1/summary').then(function (r) { return
   document.getElementById('live').textContent = 'Live, ' + s.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC. ' + (s.crawl.inspectionPassComplete ? 'First eligible inspection pass complete.' : f(s.crawl.pending) + ' eligible endpoints waiting for a first visit.') + ' ' + f(s.crawl.notContacted.total) + ' listed endpoints not contacted.';
 }).catch(function () {});
 </script>
-<script src="/assets/watchpin-check.js" defer></script>
+<script src="/assets/watchpin-check.js?v=20261228" defer></script>
 </body>
 </html>

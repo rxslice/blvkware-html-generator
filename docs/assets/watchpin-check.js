@@ -51,7 +51,22 @@
     return e;
   }
 
+  // Host names ignore case. Paths, trailing slashes and registry IDs may be distinct.
+  function keyOf(value) {
+    if (/^https:\/\//i.test(value)) {
+      try { return new URL(value).href; } catch (_) {}
+    }
+    return value;
+  }
+
   function classify(token) {
+    if (/^https:\/\//i.test(token)) {
+      try {
+        var parsed = new URL(token);
+        if (parsed.username || parsed.password || /[?#]/.test(token))
+          return { kind: 'bad', value: '[withheld]', why: 'Remove credentials, query strings and fragments before checking.' };
+      } catch (_) { return { kind: 'bad', value: '[invalid URL]', why: 'Invalid public URL.' }; }
+    }
     if (/^https:\/\//i.test(token)) return { kind: 'url', value: token };
     if (/^http:\/\//i.test(token)) return { kind: 'bad', value: token, why: 'Only https endpoints can be looked up.' };
     if (/^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._\/-]*$/i.test(token)) return { kind: 'name', value: token };
@@ -59,11 +74,11 @@
   }
 
   function parse(text) {
-    var seen = {}, out = [];
+    var seen = Object.create(null), out = [];
     String(text || '').split(/[\s,;]+/).forEach(function (t) {
       t = t.replace(/^["'<(]+|["'>),.]+$/g, '');
-      if (!t || seen[t.toLowerCase()]) return;
-      seen[t.toLowerCase()] = 1;
+      if (!t || seen[keyOf(t)]) return;
+      seen[keyOf(t)] = 1;
       out.push(classify(t));
     });
     return out;
@@ -103,12 +118,12 @@
   function runAll(items, onRow) {
     var results = [], i = 0, active = 0, done = 0;
     function flat() {
-      var seen = {}, out = [];
+      var seen = Object.create(null), out = [];
       results.forEach(function (rs) {
         (rs || []).forEach(function (r) {
-          var k = r.endpoint.toLowerCase(), j = seen[k];
+          var k = keyOf(r.endpoint), j = seen[k];
           if (j == null) { seen[k] = out.length; out.push(r); }
-          else if (r.state === 'seen' && out[j].state === 'seen' && out[j].versions == null && r.versions != null) out[j] = r;
+          else if (r.state === 'seen' && (out[j].state !== 'seen' || (out[j].versions == null && r.versions != null))) out[j] = r;
         });
       });
       return out;
@@ -206,6 +221,44 @@
   }
 
   /* ---------- catalog ---------- */
+  var snapshot = '/assets/watchpin-catalog-2026-12-28.json';
+  function evidence(row, data) {
+    if (!data || !data.index || data.asOf !== '2026-12-28') return Promise.resolve();
+    row.catalog = 'No exact match';
+    if (!/^https:\/\//i.test(row.endpoint) || row.state === 'invalid') {
+      row.catalog = 'No endpoint to match';
+      return Promise.resolve();
+    }
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(keyOf(row.endpoint))).then(function (buf) {
+      var id = Array.from(new Uint8Array(buf, 0, 16), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      var rec = data.index[id];
+      if (!rec) return;
+      var names = ['Claude', 'GitHub', 'Docker', 'ToolHive'].filter(function (k) {
+        return Object.prototype.hasOwnProperty.call(rec, k);
+      });
+      if (!names.length) return;
+      row.catalog = names.map(function (k) {
+        return k + (Number.isInteger(rec[k]) ? ' (' + rec[k] + ' declared)' : '');
+      }).join(', ');
+      if (Number.isInteger(rec.common)) {
+        row.catalog += rec.common === rec.Docker && rec.common === rec.ToolHive ?
+          ' · same tool names' : ' · review differences (' + rec.common + ' names in common)';
+      }
+    });
+  }
+
+  function enrich(rows) {
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 4000);
+    return fetch(snapshot, { signal: controller.signal }).then(function (r) {
+      if (!r.ok) throw new Error('Snapshot unavailable');
+      return r.json();
+    }).then(function (data) {
+      return Promise.all(rows.map(function (row) { return evidence(row, data); }));
+    }).catch(function () { /* Keep API results available during snapshot outages. */ })
+      .then(function () { clearTimeout(timeout); return rows; });
+  }
+
   function mountCatalog(root) {
     root.appendChild(el('h3', null, 'Check your catalog now'));
     root.appendChild(el('p', null, 'Paste up to ' + MAX + ' remote MCP endpoints or registry names, one per line. The results come from the free Watchpin endpoints, straight from your browser, with no sign-up. You see how many of your servers Watchpin has actually observed, how fresh those observations are, and how many have changed.'));
@@ -228,7 +281,7 @@
       go.disabled = true;
       var progress = el('p', { 'class': 'wp-hint' }, '');
       out.appendChild(progress);
-      runAll(items, function (n) { progress.textContent = 'Checked ' + n + ' of ' + items.length + '\u2026'; }).then(function (rows) {
+      runAll(items, function (n) { progress.textContent = 'Checked ' + n + ' of ' + items.length + '\u2026'; }).then(enrich).then(function (rows) {
         go.disabled = false;
         out.textContent = '';
         if (all.length > MAX) out.appendChild(el('p', { 'class': 'wp-hint' }, 'Only the first ' + MAX + ' were checked. A Feed key reads a whole catalog in bulk.'));
@@ -272,7 +325,7 @@
     var wrap = el('div', { style: 'overflow-x:auto' });
     var t = el('table');
     var head = el('tr');
-    ['Endpoint', 'Verdict', 'Tools', 'Versions', 'Last inspected'].forEach(function (h) { head.appendChild(el('th', null, h)); });
+    ['Endpoint', 'Verdict', 'Observed tools', 'Versions', 'Last inspected', 'Catalog evidence · 28 Dec 2026'].forEach(function (h) { head.appendChild(el('th', null, h)); });
     t.appendChild(head);
     rows.forEach(function (r) {
       var tr = el('tr');
@@ -283,6 +336,7 @@
       tr.appendChild(el('td', null, r.state === 'seen' && r.tools != null ? String(r.tools) : '\u2013'));
       tr.appendChild(el('td', null, r.state === 'seen' && r.versions != null ? String(r.versions) : '\u2013'));
       tr.appendChild(el('td', null, r.state === 'seen' ? ago(r.last) : (r.note || '')));
+      tr.appendChild(el('td', null, r.catalog || 'Snapshot unavailable'));
       t.appendChild(tr);
     });
     wrap.appendChild(t); out.appendChild(wrap);
@@ -309,9 +363,9 @@
   }
 
   function download(rows) {
-    function q(v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var lines = [['endpoint', 'state', 'verdict', 'tools', 'versions_seen', 'first_seen', 'last_inspected', 'note'].join(',')];
-    rows.forEach(function (r) { lines.push([r.endpoint, r.state, r.verdict, r.tools, r.versions, r.firstSeen, r.last, r.note].map(q).join(',')); });
+    function q(v) { v = v == null ? '' : String(v); if (/^\s*[=+@-]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var lines = [['endpoint', 'state', 'verdict', 'tools', 'versions_seen', 'first_seen', 'last_inspected', 'note', 'catalog_evidence_2026_12_28'].join(',')];
+    rows.forEach(function (r) { lines.push([r.endpoint, r.state, r.verdict, r.tools, r.versions, r.firstSeen, r.last, r.note, r.catalog || 'Snapshot unavailable'].map(q).join(',')); });
     var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' });
     var a = el('a', { href: URL.createObjectURL(blob), download: 'watchpin-catalog-check.csv' });
     document.body.appendChild(a); a.click(); a.remove();
