@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watchpin Feed: MCP server verdicts for registries and gateways | BlvkWare</title>
-    <meta name="description" content="Know when observed MCP tool definitions change. Show change history and a static-rule verdict next to every server you list or route. Live change stream, full tool definitions and display rights, from a crawl of the official MCP Registry. Free 30-day key on request; from $1,500/month.">
+    <meta name="description" content="Know when observed MCP tool definitions change. Show change history and a static-rule verdict next to every server you list or route. Live change stream, version comparisons and display rights, from a crawl of the official MCP Registry. Free 30-day key on request; from $1,500/month.">
     <link rel="canonical" href="https://blvkware.dev/watchpin-feed/">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta property="og:title" content="Watchpin Feed: MCP server verdicts for registries and gateways">
-    <meta property="og:description" content="Know when observed MCP tool definitions change. Change history and a static-rule verdict next to every listing, with a live change stream and full tool definitions.">
+    <meta property="og:description" content="Know when observed MCP tool definitions change. Change history and a static-rule verdict next to every listing, with a live change stream and version comparisons.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blvkware.dev/watchpin-feed/">
     <meta property="og:image" content="https://blvkware.dev/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://blvkware.dev/assets/og.png">
@@ -26,7 +26,7 @@
    { "@type": "ListItem", "position": 2, "name": "Pricing", "item": "https://blvkware.dev/pricing/" },
    { "@type": "ListItem", "position": 3, "name": "Watchpin Feed", "item": "https://blvkware.dev/watchpin-feed/" }] },
   { "@type": "Product", "name": "Watchpin Feed", "brand": { "@type": "Organization", "name": "BlvkWare", "url": "https://blvkware.dev/" },
-   "description": "Licence to display Watchpin MCP server verdicts, findings and version history in a registry, directory or gateway, with a live change stream and full tool definitions.",
+   "description": "Licence to display Watchpin MCP server verdicts, findings and version history in a registry, directory or gateway, with a live change stream and version comparisons.",
    "offers": [
     { "@type": "Offer", "price": "1500", "priceCurrency": "USD", "url": "https://blvkware.dev/hallux/checkout/?plan=feed-monthly", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "1500", "priceCurrency": "USD", "billingDuration": "P1M" } },
     { "@type": "Offer", "price": "15000", "priceCurrency": "USD", "url": "https://blvkware.dev/hallux/checkout/?plan=feed-annual", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15000", "priceCurrency": "USD", "billingDuration": "P1Y" } }] }
@@ -153,7 +153,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         <div class="mock-chips"><span>Tools changed 2 days ago</span><span>2 of 14 tools edited</span><span>Verdict ALLOW to REVIEW</span><span>4 versions since first seen</span></div>
         <div class="mock-foot">Tool review by BlvkWare Watchpin</div>
     </div>
-    <p>The change stream, the stored versions and the full tool definitions behind each chip are what the Feed licence gives you. How you present them is up to you.</p>
+    <p>Use the Feed to track changes and review available versions. <a href="#source-rights">Check display and source rights</a> before publishing.</p>
 
     <h2>What the licence adds</h2>
     <div class="tw"><table>
@@ -162,7 +162,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         <tr><td>Lookup by registry listing name (<code>/watchpin/v1/registry</code>)</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td>Bulk feed: verdicts, high and critical findings, version history (<code>/watchpin/v1/feed.jsonl</code>)</td><td class="y">✓</td><td class="y">✓</td></tr>
         <tr><td>Change stream: new servers, tool changes, verdict changes (<code>/watchpin/v1/events</code>)</td><td>24 h delay</td><td class="y">Live</td></tr>
-        <tr><td>Full tool definitions of every version, for your own diffs and review</td><td>–</td><td class="y">✓</td></tr>
+        <tr><td>Stored definitions where available and permitted for internal review</td><td>–</td><td class="y">✓</td></tr>
         <tr><td>Show verdicts, findings and version history to your users</td><td>–</td><td class="y">✓</td></tr>
         <tr><td>Drift monitors on servers you choose, with signed webhooks</td><td>$1 per server / 30 days</td><td class="y">Unlimited</td></tr>
         <tr><td>On-demand inspections, plus HALLUX and CORDON calls</td><td>Pay per call</td><td class="y">25M credits / month</td></tr>
@@ -181,6 +181,19 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <section id="procurement">
     <h2>Licensing and procurement guide</h2>
     <p>For product, security and procurement teams · 26 December 2026 · Scope guide for evaluation. Confirm contract-specific requirements in writing before deployment.</p>
+    <section id="source-rights">
+      <h3>What can your team display?</h3>
+      <p>Watchpin licences cover our analysis, change tracking and service within the agreed scope. For a directory card, use the Watchpin verdict, observation date and change summary with attribution. For customer-facing software, request an Embed scope. Keep publisher text, schemas and logos out of public displays unless you have separate permission.</p>
+      <details><summary>Source notes for procurement · 28 December 2026</summary>
+        <ul>
+          <li><a href="https://modelcontextprotocol.io/registry/terms-of-service">Official MCP Registry</a> submissions are dedicated under CC0. This does not extend to linked packages or separately retrieved tool descriptions.</li>
+          <li><a href="https://github.com/docker/mcp-registry/blob/7acac061940d9b3d6bbfc7dd26b1e9c2ee17b15c/LICENSE">Docker (MIT)</a> and <a href="https://github.com/stacklok/toolhive-catalog/blob/eb453b1b3cb2b9cb394466463e0366e2ea7f05bb/LICENSE">ToolHive (Apache 2.0)</a> licences apply to covered repository content. Preserve applicable notices. Check third-party material separately.</li>
+          <li>GitHub and Claude catalog comparisons convey no licence to republish their directories. Remote server content remains subject to its own terms. Access to a record does not establish downstream rights.</li>
+          <li>Partner evaluations and private customer submissions carry no automatic publication, training or resale rights. Any exclusive arrangement requires a separate written agreement identifying the covered contributions.</li>
+        </ul>
+      </details>
+      <p><a href="mailto:russ@blvkware.dev?subject=Watchpin%20licensing%20scope&amp;body=Public%20listing%20URL%3A%0AFields%20needed%3A%0AWho%20will%20see%20them%3A%0ARetention%20period%3A">Request a field-by-field licensing review</a> before integrating. Include a public listing and your intended audience. Leave out credentials and private inventories.</p>
+    </section>
     <h3>Choose the rights you need</h3>
     <ul>
       <li><strong>Internal research.</strong> Use free lookups, bulk metadata and the delayed stream in your own internal tools. Aggregate research is available under CC BY 4.0. That licence does not cover raw tool definitions.</li>
