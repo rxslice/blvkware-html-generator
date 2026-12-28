@@ -116,7 +116,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
 
     <p><a class="btn" href="#evaluate">Check your catalog now, no sign-up</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
 
-    <p><a href="#partners">Authenticated partner review</a> · <a href="#procurement">Procurement guide</a> · <a href="#pilot">$495 catalog review</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
+    <p><a href="#evidence">Review priority study</a> · <a href="#partners">Authenticated partner review</a> · <a href="#procurement">Procurement guide</a> · <a href="#pilot">$495 catalog review</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
     <h2>Observed coverage</h2>
     <div class="stats">
         <div class="stat"><b id="c-listed">76,866</b><span>remote endpoints listed in the registry</span></div>
@@ -205,6 +205,17 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
       <p>Review the output yourself. It contains counts and, where available, comparisons against catalog name sets for 50 endpoints from 28 December 2026. An empty comparison means no baseline. A mismatch can reflect permissions, naming or stale documentation. This checks names only. No schemas, descriptions, tool execution or security verdicts.</p>
       <p>Start with a public link only. Before exchanging counts, agree in writing on who can review them, retention, deletion and withdrawal. Participation gives no permission to publish, redistribute or train on your data. Any wider use requires a separate agreement. Self-reported results stay separate from direct observations.</p>
       <a class="btn" href="mailto:russ@blvkware.dev?subject=Watchpin%20partner%20comparison&amp;body=Organization%20and%20role%3A%0APublic%20listing%20URL%3A%0AQuestion%20we%20want%20to%20answer%3A%0A%0ANo%20credentials%20or%20exports%20attached.">Propose one listing for review</a>
+    </section>
+    <section class="box" id="evidence">
+      <h2 style="margin-top:0">How many changes deserve a second look?</h2>
+      <p>Across 20,286 recorded tool changes, <strong>414 earned a high or critical grade under drift rules 2.3</strong>. They covered 395 endpoints and 374 distinct before-and-after fingerprint pairs. Review a shared change once, then check the permissions and exposure of each affected deployment.</p>
+      <p>Of those 414 events, 257 kept the same inspection rules and 157 changed both tools and rules. We separated 155 high or critical grades from version 1.0. These grades indicate review priority, not confirmed incidents.</p>
+      <details><summary>Method, data and an offline check for your stream</summary>
+        <p>BlvkWare Watchpin, 28 December 2026. We counted events through ID 65,114, excluding 3,512 historical rows from change comparisons. Of 7,152 verdict-only changes, 6,556 coincided with rule changes and 596 had unchanged tool fingerprints and rule versions. Treat those 596 as unresolved even if an older API labels the cause <code>server</code>. Fingerprints cover normalized tools. Permissions, server instructions and other factors may differ. Grades may be revised.</p>
+        <p><a href="/assets/watchpin-evidence-2026-12-28.json">Download the aggregate research snapshot</a> · <a href="/assets/watchpin-triage-v1.py.txt" download="triage.py">Offline event analysis (Python 3.10+)</a></p>
+        <p>Save the script as <code>triage.py</code>. Supply consecutive events API responses as one compact JSON object per line, in ID order. Use one filter throughout. The free stream has a 24-hour delay. The script groups repeated fingerprint pairs, ignores duplicate rows and reports counts without transmitting your data.</p>
+        <pre style="overflow:auto"><code>python3 -I triage.py &lt; pages.jsonl &gt; summary.json</code></pre>
+      </details>
     </section>
     <section id="gateways">
     <h2>Evaluate on Kong Gateway or Zuplo</h2>

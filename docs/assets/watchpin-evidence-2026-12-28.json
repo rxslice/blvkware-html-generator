@@ -1,0 +1,42 @@
+{
+  "source": "https://api.blvkware.dev/watchpin/v1/events",
+  "date": "2026-12-28",
+  "latest_event_time_utc": "2026-12-28T21:00:47Z",
+  "through_id": 65114,
+  "rows": 65114,
+  "backfilled": 3512,
+  "baseline": 34164,
+  "verdict_only": {
+    "rules_associated": 6556,
+    "unresolved": 596
+  },
+  "observed_tool_changes": {
+    "events": 20286,
+    "endpoints": 10412,
+    "ordered_pairs": 19726,
+    "tools_only": 10718,
+    "tools_and_rules": 9568,
+    "by_drift_grade_version": {
+      "1.0": {
+        "low": 1,
+        "medium": 2,
+        "high": 80,
+        "critical": 75
+      },
+      "2.3": {
+        "low": 12594,
+        "medium": 7120,
+        "high": 406,
+        "critical": 8
+      }
+    },
+    "priority_v23": {
+      "events": 414,
+      "endpoints": 395,
+      "ordered_pairs": 374,
+      "tools_only": 257,
+      "tools_and_rules": 157
+    }
+  },
+  "limitations": "Stored events through the stated ID, excluding backfill from change comparisons. Grades can be revised. Different inspection versions may coincide with tool changes. Fingerprints cover normalized tools. Counts do not establish intent, attacks, ownership or independent incidents."
+}
