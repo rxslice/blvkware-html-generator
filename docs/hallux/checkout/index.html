@@ -3,13 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subscribe to HALLUX | BlvkWare</title>
-    <meta name="description" content="Subscribe to HALLUX Team or Feed. One key for HALLUX, CORDON and Watchpin with millions of checks a month included, billed by Paddle as merchant of record.">
+    <title>Subscribe to Team or Feed | BlvkWare</title>
+    <meta name="description" content="Subscribe to BlvkWare Team or Feed. One key for HALLUX, CORDON and Watchpin with millions of credits a month included, billed by Paddle as merchant of record.">
     <link rel="canonical" href="https://blvkware.dev/hallux/checkout/">
     <!-- A checkout is a step, not a destination: nothing here should rank. -->
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="strict-origin">
-    <meta property="og:title" content="Subscribe to HALLUX | BlvkWare">
+    <meta property="og:title" content="Subscribe to Team or Feed | BlvkWare">
     <meta property="og:description" content="One key, millions of checks a month on HALLUX, CORDON and Watchpin.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://blvkware.dev/hallux/checkout/">
@@ -56,9 +56,28 @@
         .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .seg button:disabled { cursor: not-allowed; opacity: 0.5; }
         .seg .save { color: var(--accent); font-weight: 600; font-size: 0.8rem; margin-left: 0.3rem; }
+        .seg .hint { display: block; font: 500 0.72rem var(--mono); color: var(--ink-2); letter-spacing: 0; margin-top: 0.1rem; }
+        .seg button[aria-pressed="true"] .hint { color: var(--brass); }
+        .includes { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: -1rem 0 2rem; }
+        .includes span { font: 600 0.78rem var(--mono); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.7rem; }
+        .includes span.lead-product { border-color: rgba(212,242,74,0.5); color: var(--accent); }
+        .saving { display: inline-block; margin-left: 0.5rem; font: 700 0.75rem var(--mono); color: var(--bg); background: var(--accent); border-radius: 6px; padding: 0.12rem 0.45rem; vertical-align: middle; }
+        .steps { list-style: none; counter-reset: step; display: grid; gap: 0.6rem; margin: 1.4rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+        .steps li { counter-increment: step; position: relative; padding-left: 2rem; font-size: 0.88rem; color: var(--ink-2); }
+        .steps li::before { content: counter(step); position: absolute; left: 0; top: 0.05rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1px solid var(--line); font: 700 0.72rem/1.3rem var(--mono); text-align: center; color: var(--accent); }
+        .steps strong { color: var(--ink); }
 
         .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.75rem; align-items: start; }
         @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+        @media (max-width: 520px) {
+            .wrap { padding: 2rem 1rem 4rem; }
+            .card { padding: 1.15rem; }
+            .pay.card { padding: 1rem 0.75rem; }
+            .plan-controls { flex-direction: column; gap: 0.6rem; }
+            .seg { display: flex; width: 100%; }
+            .seg button { flex: 1; padding: 0.55rem 0.5rem; }
+            .price { font-size: 1.9rem; }
+        }
         .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; }
         .price { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); line-height: 1.1; }
         .price small { font-size: 0.95rem; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
@@ -130,18 +149,19 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     <header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
 
     <main>
-        <div class="eyebrow">HALLUX subscription <span id="sandbox-badge" class="sandbox" hidden></span></div>
-        <h1>Subscribe to HALLUX <span id="plan-name">Team</span></h1>
-        <p class="lede">One API key, millions of checks a month on <a href="/hallux/">HALLUX</a> and <a href="/cordon/">CORDON</a>. Compare monthly and annual plans below. Paddle is the merchant of record and handles tax, receipts and cancellation.</p>
+        <div class="eyebrow"><span id="eyebrow-text">BlvkWare subscription</span> <span id="sandbox-badge" class="sandbox" hidden></span></div>
+        <h1>Subscribe to <span id="product-name">BlvkWare</span> <span id="plan-name">Team</span></h1>
+        <p class="lede" id="lede">One API key for <a href="/hallux/">HALLUX</a>, <a href="/cordon/">CORDON</a> and <a href="/watchpin-feed/">Watchpin</a>, with millions of credits a month included. Paddle is the merchant of record and handles tax, receipts and cancellation.</p>
+        <p class="includes" id="includes" aria-label="One key works on"><span data-product="hallux">HALLUX</span><span data-product="cordon">CORDON</span><span data-product="watchpin">Watchpin</span></p>
 
         <div class="plan-controls" id="plan-controls">
             <div class="seg" role="group" aria-label="Tier">
-                <button type="button" data-tier="team" class="tier-btn" aria-pressed="true">Team</button>
-                <button type="button" data-tier="feed" class="tier-btn" aria-pressed="false">Feed</button>
+                <button type="button" data-tier="team" class="tier-btn" aria-pressed="true">Team <span class="hint">5M credits / mo</span></button>
+                <button type="button" data-tier="feed" class="tier-btn" aria-pressed="false">Feed <span class="hint">25M + Watchpin Feed</span></button>
             </div>
             <div class="seg" role="group" aria-label="Billing period">
-                <button type="button" data-interval="monthly" class="interval-btn" aria-pressed="true">Monthly</button>
-                <button type="button" data-interval="annual" class="interval-btn" aria-pressed="false">Annual <span class="save">2 months free</span></button>
+                <button type="button" data-interval="monthly" class="interval-btn" aria-pressed="true">Monthly <span class="hint">cancel any time</span></button>
+                <button type="button" data-interval="annual" class="interval-btn" aria-pressed="false">Annual <span class="save">2 months free</span><span class="hint">billed once a year</span></button>
             </div>
         </div>
 
@@ -160,6 +180,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
                 </ul>
                 <ul class="inc" data-show="feed" hidden>
                     <li><strong>Everything in Team</strong>, with 25,000,000 credits a month</li>
+                    <li><strong>Watchpin Feed licence:</strong> live MCP server change stream, full tool definitions, unlimited drift monitors and the right to show verdicts to your users (<a href="/watchpin-feed/#licence">what the licence covers</a>)</li>
                     <li><strong>Unlimited watched identifiers</strong></li>
                     <li>Signed Ed25519 receipts on every paid response</li>
                     <li>MCP server and HTTP API, the same key on both</li>
@@ -177,10 +198,15 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
                     <p class="tax-note">Tax is calculated by Paddle, our merchant of record, from your billing country. Totals fill in as you enter it.</p>
                 </section>
 
+                <ol class="steps" aria-label="What happens next">
+                    <li><strong>Pay with Paddle</strong> in the form beside this summary.</li>
+                    <li><strong>Your key appears on this page</strong> within seconds. Copy it: it is shown once and never emailed.</li>
+                    <li><strong>Use it everywhere:</strong> the same key works on HALLUX, CORDON and Watchpin, over HTTP and MCP.</li>
+                </ol>
                 <div class="trust">
                     <span>Billing is never tied to a verdict</span>
                     <span>Cancel from your Paddle receipt</span>
-                    <span>Key shown once, never emailed</span>
+                    <span>30-day refunds, no reason needed</span>
                 </div>
             </section>
 
@@ -190,10 +216,10 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
                 <noscript><p>Enable JavaScript to use Paddle checkout, or <a href="mailto:russ@blvkware.dev">contact BlvkWare about Team or Feed</a>.</p></noscript>
                 <div id="checkout-closed" class="closed" role="status" hidden>
                     <h2 id="checkout-closed-title"></h2>
-                    <p>Prepaid credits work across HALLUX and CORDON. You can also try the free tier without an account.</p>
+                    <p>Prepaid credits work across HALLUX, CORDON and Watchpin. You can also try the free tier without an account.</p>
                     <div class="row">
                         <a class="btn" id="buy-credits" href="https://api.blvkware.dev/buy">Buy prepaid credit</a>
-                        <a class="btn ghost" href="mailto:russ@blvkware.dev?subject=HALLUX%20subscription">Talk to us about Team or Feed</a>
+                        <a class="btn ghost" id="talk-link" href="mailto:russ@blvkware.dev?subject=BlvkWare%20subscription">Talk to us about Team or Feed</a>
                     </div>
                 </div>
 
@@ -207,16 +233,16 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
                 </section>
 
                 <section id="key-reveal" hidden>
-                    <h2>Your HALLUX API key</h2>
+                    <h2>Your BlvkWare API key</h2>
                     <div class="warn"><p><strong>Copy it now. It is shown once and we cannot show it again.</strong> If you lose it, <a href="/hallux/recover/">generate a replacement</a> with the email you paid with; the old key stops working when you do.</p></div>
                     <div class="keybox">
                         <pre tabindex="0"><code id="api-key"></code></pre>
                         <button type="button" class="btn" id="copy-key">Copy key</button>
                     </div>
                     <p id="copy-status" class="copy-status" role="status" aria-live="polite" hidden></p>
-                    <p>Send it as <code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key: &lt;key&gt;</code>. It works on HALLUX and CORDON.</p>
-<pre tabindex="0"><code>curl -H "Authorization: Bearer $HALLUX_KEY" \
-  <span id="example-base">https://api.blvkware.dev</span>/hallux/v1/check/pkg.pypi/requests-oauth2-helper</code></pre>
+                    <p>Send it as <code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key: &lt;key&gt;</code>. It works on HALLUX, CORDON and Watchpin.</p>
+<pre tabindex="0"><code>curl -H "Authorization: Bearer $BLVKWARE_KEY" \
+  <span id="example-base">https://api.blvkware.dev</span><span id="example-path">/hallux/v1/check/pkg.pypi/requests-oauth2-helper</span></code></pre>
                     <p class="fine">A confirmation with your key prefix is on its way to your email. Manage or cancel the subscription from the link in your Paddle receipt.</p>
                 </section>
             </section>
@@ -227,6 +253,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         <div class="foot-links">
             <a href="/hallux/">HALLUX</a>
             <a href="/cordon/">CORDON</a>
+            <a href="/watchpin-feed/">Watchpin Feed</a>
             <a href="/hallux/recover/">Lost your key?</a>
             <a href="/pricing/">Pricing</a>
             <a href="/docs/payment/">Payment</a>
@@ -248,6 +275,20 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         "feed-annual":  { price: "$15,000",  per: "year",  note: "billed yearly: twelve months for the price of ten" }
     };
     var NAMES = { team: "Team", feed: "Feed" };
+    // Team and Feed are one subscription across every BlvkWare API, so the product only changes the
+    // wording. ?product=watchpin (from the Watchpin Feed page) names Watchpin; the default names BlvkWare.
+    // Same plans, same Paddle prices, same key.
+    var PRODUCTS = {
+        blvkware: { name: "BlvkWare", eyebrow: "BlvkWare subscription", source: "blvkware-inline", lead: null,
+            lede: null, example: "/hallux/v1/check/pkg.pypi/requests-oauth2-helper" },
+        hallux: { name: "HALLUX", eyebrow: "HALLUX subscription", source: "hallux-inline", lead: "hallux",
+            lede: null, example: "/hallux/v1/check/pkg.pypi/requests-oauth2-helper" },
+        cordon: { name: "CORDON", eyebrow: "CORDON subscription", source: "cordon-inline", lead: "cordon",
+            lede: null, example: "/hallux/v1/check/pkg.pypi/requests-oauth2-helper" },
+        watchpin: { name: "Watchpin", eyebrow: "Watchpin licence", source: "watchpin-inline", lead: "watchpin",
+            lede: "Feed is the Watchpin Feed licence: the live MCP server change stream, full tool definitions, unlimited drift monitors and the right to show verdicts in your registry or gateway. The same key also works on HALLUX and CORDON.",
+            example: "/watchpin/v1/events?after=0" }
+    };
     // Only these two API origins are ever called. ?env=staging selects the sandbox one.
     var params = new URLSearchParams(location.search);
     var STAGING = params.get("env") === "staging";
@@ -255,6 +296,8 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
     var API = STAGING ? "https://api-staging.blvkware.dev" : "https://api.blvkware.dev";
     var CLAIM = "hallux_claim" + (STAGING ? "_staging" : "");
     var CONTACT = "russ@blvkware.dev";
+    var PRODUCT_KEY = Object.prototype.hasOwnProperty.call(PRODUCTS, params.get("product") || "") ? params.get("product") : "blvkware";
+    var PRODUCT = PRODUCTS[PRODUCT_KEY];
 
     // All state lives here. The plaintext key never goes into a URL, analytics
     // or localStorage; sessionStorage holds it only until it has been shown.
@@ -281,16 +324,52 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         q.set("plan", slug()); q.delete("completed");
         history.replaceState(null, "", location.pathname + "?" + q.toString());
     }
+    // The Watchpin Feed licence is the Feed tier only, so Team keeps the BlvkWare name and wording.
+    function productName() { return PRODUCT.lede && state.tier !== "feed" ? "BlvkWare" : PRODUCT.name; }
+    var defaultLede = null;
+    function renderLede() {
+        var lede = $("lede");
+        if (defaultLede === null) defaultLede = lede.cloneNode(true);
+        if (PRODUCT.lede && state.tier === "feed") {
+            lede.textContent = PRODUCT.lede + " ";
+            var more = document.createElement("a"); more.href = "/watchpin-feed/#licence"; more.textContent = "What the licence covers";
+            lede.appendChild(more); lede.appendChild(document.createTextNode("."));
+        } else {
+            lede.textContent = "";
+            Array.prototype.slice.call(defaultLede.childNodes).forEach(function (n) { lede.appendChild(n.cloneNode(true)); });
+        }
+    }
+    function renderProduct() {
+        setText("eyebrow-text", PRODUCT.eyebrow);
+        if (PRODUCT.lead) {
+            var chips = $("includes"), first = chips.querySelector('[data-product="' + PRODUCT.lead + '"]');
+            if (first) { first.classList.add("lead-product"); chips.insertBefore(first, chips.firstChild); }
+        }
+        setText("example-path", PRODUCT.example);
+        $("talk-link").href = "mailto:" + CONTACT + "?subject=" + encodeURIComponent(PRODUCT.name + " subscription");
+    }
+    // Annual saving against twelve monthly payments, from the list prices above. Display only.
+    function saving(tier) {
+        var n = function (s) { return Number(String(s).replace(/[^0-9.]/g, "")); };
+        return 12 * n(LIST[tier + "-monthly"].price) - n(LIST[tier + "-annual"].price);
+    }
     function renderPlan() {
         var l = LIST[slug()];
         setText("plan-name", NAMES[state.tier]);
+        setText("product-name", productName());
+        renderLede();
         var lp = $("list-price"); lp.textContent = l.price;
         var small = document.createElement("small"); small.textContent = " / " + l.per; lp.appendChild(small);
+        if (state.interval === "annual" && saving(state.tier) > 0) {
+            var save = document.createElement("span"); save.className = "saving";
+            save.textContent = "save $" + saving(state.tier).toLocaleString("en-US");
+            lp.appendChild(save);
+        }
         setText("list-per", l.note);
         document.querySelectorAll("[data-show]").forEach(function (el) { el.hidden = el.getAttribute("data-show") !== state.tier; });
         document.querySelectorAll(".tier-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tier === state.tier)); });
         document.querySelectorAll(".interval-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.interval === state.interval)); });
-        document.title = "Subscribe to HALLUX " + NAMES[state.tier] + " | BlvkWare";
+        document.title = "Subscribe to " + productName() + " " + NAMES[state.tier] + " | BlvkWare";
         clearSummary();
     }
     function clearSummary() {
@@ -329,6 +408,7 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
 
     async function boot() {
         readPlanFromUrl();
+        renderProduct();
         renderPlan();
         show("checkout-loading", true);
         if (STAGING) {
@@ -353,8 +433,9 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         }
 
         if (paymentLink) {
-            document.title = "HALLUX billing | BlvkWare";
-            document.querySelector("main h1").textContent = "HALLUX billing";
+            document.title = "BlvkWare billing | BlvkWare";
+            document.querySelector("main h1").textContent = "BlvkWare billing";
+            show("includes", false);
             document.querySelector(".lede").textContent = "Paddle handles the billing request from your payment link.";
             show("plan-controls", false);
             document.querySelector('[aria-labelledby="plan-heading"]').hidden = true;
@@ -439,10 +520,11 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
                 api_key: state.session.api_key, tier: state.session.tier
             }));
         } catch (e) { /* private mode: the in-memory copy still completes the in-page flow */ }
-        var success = location.origin + location.pathname + "?plan=" + slug() + "&completed=1" + (STAGING ? "&env=staging" : "");
+        var success = location.origin + location.pathname + "?plan=" + slug() + "&completed=1" +
+            (PRODUCT_KEY !== "blvkware" ? "&product=" + PRODUCT_KEY : "") + (STAGING ? "&env=staging" : "");
         Paddle.Checkout.open({
             items: [{ priceId: state.session.price_id, quantity: 1 }],
-            customData: { claim_id: state.session.claim_id, source: "hallux-inline" },
+            customData: { claim_id: state.session.claim_id, source: PRODUCT.source },
             settings: { successUrl: success }
         });
     }
@@ -467,8 +549,8 @@ pre:focus-visible { outline: 2px solid var(--accent, #D4F24A); outline-offset: 2
         (data.items || []).forEach(function (item) {
             var tr = document.createElement("tr");
             var a = document.createElement("td"), b = document.createElement("td");
-            var name = (item.product && item.product.name) || "HALLUX";
-            a.textContent = item.price_name ? name + " — " + item.price_name : name;
+            // Name the line the way this page names the plan. Paddle's catalog name is shared by every product.
+            a.textContent = productName() + " " + NAMES[state.tier] + " · " + (state.interval === "annual" ? "annual" : "monthly");
             b.textContent = money(item.totals && item.totals.subtotal, cur);
             tr.appendChild(a); tr.appendChild(b); tbody.appendChild(tr);
         });
