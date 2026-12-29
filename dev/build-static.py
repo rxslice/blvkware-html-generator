@@ -436,6 +436,7 @@ MARKETING_PAGES = [
     # Report built from the same snapshot plus the hand review of every BLOCK (dev/mcp-security-report.mjs).
     ("state-of-mcp-security.html", "state-of-mcp-security"),
     # Licence offer for registries and gateways: Watchpin verdicts, change stream and display rights.
+    ("stripe-upgrade-assessment.html", "stripe-upgrade-assessment"),
     ("watchpin-feed.html", "watchpin-feed"),
     # One-click MCP firewall (Cloudflare Worker template in firewall/, built from rxslice/hallux).
     ("mcp-firewall.html", "mcp-firewall"),
@@ -474,6 +475,7 @@ SITEMAP = [
     ("/ai-package-hallucination-data/", "0.85", "monthly"),
     ("/mcp-server-security-data/", "0.85", "weekly"),
     ("/state-of-mcp-security/", "0.85", "monthly"),
+    ("/stripe-upgrade-assessment/", "0.8", "monthly"),
     ("/watchpin-feed/", "0.8", "monthly"),
     ("/mcp-firewall/", "0.8", "monthly"),
     ("/docs/hallux-spec/", "0.7", "monthly"),
@@ -1360,6 +1362,9 @@ def add_site_nav():
             continue
         with io.open(path, encoding="utf-8") as fh:
             html = fh.read()
+        if rel in ("/./", "/pricing/", "/stripe-upgrade-assessment/", "/watchpin-feed/", "/cordon/", "/hallux/", "/filehunter/", "/audit/", "/integrations/", "/pkgguard/") and "/assets/vera.mjs" not in html:
+            html = html.replace("</body>", '<script type="module" src="/assets/vera.mjs"></script></body>')
+            Path(path).write_text(html, encoding="utf-8")
         m = top.search(html)
         if not m:
             continue
@@ -1595,11 +1600,14 @@ WATCHPIN_ENTRY = {
 def build_public_pricing():
     source = Path(ROOT) / "site"
     dest = Path(OUT_DIR)
-    for name in ("catalog.css", "policy.css", "watchpin-check.js"):
+    for name in ("vera.css", "vera.mjs", "desk.mjs", "catalog.css", "policy.css", "watchpin-check.js"):
         shutil.copyfile(source / name, dest / "assets" / name)
     for name in ("cordon-client.mjs", "cordon-integration.md", "cordon-benchmark-2026-12-03.json", "cordon-eval-2026-12-14.json", "cordon-eval-2026-12-14-r3.json", "cordon-eval-2026-12-14-r4.json", "cordon-eval-2026-12-14-r5.json", "cordon-indirect-2026-12-14.json", "cordon-langchain-pilot.zip"):
         shutil.copyfile(source / name, dest / "assets" / name)
     shutil.copyfile(source / "web-bot-auth-jwks.json", dest / ".well-known" / "http-message-signatures-directory")
+    assessment = dest / "stripe-upgrade-assessment"
+    assessment.mkdir(exist_ok=True)
+    shutil.copyfile(source / "stripe-upgrade-assessment.html", assessment / "index.html")
     catalog_path = dest / ".well-known" / "ai-catalog.json"
     catalog_data = json.loads(catalog_path.read_text(encoding="utf-8"))
     entries = {e["id"]: e for e in catalog_data["entries"]}
@@ -1698,6 +1706,8 @@ def build_catalog_site():
     integrations = Path(OUT_DIR) / "integrations"
     integrations.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(Path(ROOT) / "site" / "integrations.html", integrations / "index.html")
+    feed = Path(OUT_DIR) / "watchpin-feed" / "index.html"
+    shutil.copyfile(Path(ROOT) / "site" / "watchpin-feed.html", feed)
     build_public_pricing()
     build_not_found_page()
     import agent_discovery

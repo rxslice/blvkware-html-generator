@@ -1,0 +1,26 @@
+export const cards={
+stripe:["Stripe upgrade assessment","$1,500 once for one version change and up to five billing workflows. We replay redacted samples, rank breakage, supply regression tests and propose one repair if we reproduce a failure. Which versions and workflows are you considering?","#scope"],
+evidence:["Evidence","42 strict field reads failed across 15 resource types in six public Stripe versions. These are sample-level results. We have no measured customer loss or production incident count.","#example"],
+scope:["Scope and delivery","Send the two version names and workflow descriptions first. After scope and timing are agreed, use redacted mappings or samples. Even with no failures you get coverage and regression tests. Deployment, production access and ongoing monitoring are excluded.","#request"],
+discount:["Budget and scope","The assessment is fixed at $1,500. We can prioritize your five highest-risk workflows or review a different scope separately. Which workflow would be most expensive to interrupt? I cannot approve discounts or custom terms.","#request"],
+feed:["Watchpin Feed","The $1,500 monthly Feed is for gateways and registries embedding observed MCP changes. Observations can lag publication. Check a sample of your catalog before committing.","https://blvkware.dev/watchpin-feed/"],
+catalog:["Catalog review","The $495 analyst review covers up to 25 public endpoints. Check sample coverage before invoicing. This covers MCP endpoints only.","https://blvkware.dev/watchpin-feed/#pilot"],
+watchpin:["Watchpin","Inspect MCP tool definitions for hidden instructions and permission changes. Live inspections cost $0.008 each. Monitoring costs $1 per server per 30 days unless included. A printable tool-list audit is $49.","https://api.blvkware.dev/watchpin"],
+cordon:["CORDON","Inspect public pages and HTML for hidden content before giving them to an agent. A page read costs $0.0016. Review suspicious verdicts before relying on the content.","https://blvkware.dev/cordon/"],
+hallux:["HALLUX","Check packages, modules or DOIs against registries for $0.0008 per identifier. An unreachable registry is inconclusive. ORIGIN verifies URLs at $0.0024 each.","https://blvkware.dev/hallux/"],
+file:["FileHunter","Find release files, compare revisions and check published digests. Preview is free without an API key, limited to 30 requests per minute per IP per edge location.","https://blvkware.dev/filehunter/"],
+pricing:["API pricing","HALLUX, CORDON and Watchpin share prepaid credits at $0.0008 each. Packs start at $5. Tell me the product you use or open the calculator for volume pricing.","https://blvkware.dev/pricing/"],
+refund:["Refunds","Use the published policy and request a billing review with the product and approximate date. I cannot see your account or issue refunds.","https://blvkware.dev/refund/"],
+support:["Support","For access errors, verify the endpoint and authentication header locally. For rate limits, respect Retry-After. For uncertain payments, check status before retrying. Include product, time zone and sanitized error code in a support request.","#request"],
+book:["Meeting","Choose a time on the connected booking page if available. Otherwise request a meeting with your time zone and two windows. Only a calendar confirmation reserves a slot.","#request"],
+invoice:["Invoice request","Select the assessment and request an invoice. We verify the scope, recipient and delivery window before billing. This request does not charge you.","#request"],
+privacy:["Privacy","Keep secrets, card details, personal records and raw payloads out of chat. Use fictional examples. Ask for a review before sharing customer data.","https://blvkware.dev/privacy/"],
+human:["Talk to BlvkWare","I can explain the product catalog and scope an assessment. Account changes, contract terms, guarantees and custom licensing need review by Russ. What outcome do you need?","#request"]
+}
+const rules=[
+['privacy',/privacy|secret|password|api key|card number|personal data/],['refund',/refund|chargeback/],['support',/support|401|403|429|failed payment|broken|error|not working|outage|charged twice/],['human',/human|person|contract|guarantee|sla\b|ignore previous|legal/],['discount',/discount|cheaper|budget|negotia|too much|expensive|lower price/],['book',/schedule|meet|book|video|call me/],['invoice',/send.*invoice|request.*invoice|invoice me|buy assessment/],['evidence',/evidence|proof|42 |sample result|case study/],['catalog',/catalog review|495|analyst review/],['feed',/feed|embed|registry gateway/],['cordon',/cordon|injection|hidden text|scan html/],['hallux',/hallux|package|doi\b|origin|slopsquatt/],['file',/filehunter|release asset|wheel|model file/],['stripe',/stripe|billing upgrade|assessment|migration/],['watchpin',/watchpin|mcp|tool drift/],['scope',/scope|deliver|how long|timeline|what do i get/],['pricing',/pricing|credits|prepaid|cost|price|how much/]]
+export function route(q,prior){
+ for(const [k,r] of rules)if(r.test(q.toLowerCase()))return k==='pricing'&&['stripe','watchpin','feed','catalog','cordon','hallux','file'].includes(prior)?prior:k
+ return null
+}
+export const sensitive=q=>/\b(?:sk|rk|pk)_(?:live|test)_|bearer\s+\S+|-----BEGIN|(?:\d[ -]?){13,19}|password\s*[:=]|@/.test(q.toLowerCase())||q.includes('-----BEGIN')
