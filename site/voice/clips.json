@@ -1,0 +1,23 @@
+{
+  "Hi, I'm Vera. I can help with pricing, a Stripe upgrade, or an API error. What are you working on?": "hello-05ca768709.mp3",
+  "Please remove email addresses, credentials and payment details.": "safe-620a5c2139.mp3",
+  "Voice input is unavailable. Please type your question instead.": "mic-f12f440609.mp3",
+  "$1,500 once for one version change and up to five billing workflows. We replay redacted samples, rank breakage, supply regression tests and propose one repair if we reproduce a failure. Which versions and workflows are you considering?": "stripe-462560eff4.mp3",
+  "42 strict field reads failed across 15 resource types in six public Stripe versions. These are sample-level results. We have no measured customer loss or production incident count. For example, when two items renew on different dates, reading only the first item can schedule a reminder for the wrong day.": "evidence-7f525ed5e7.mp3",
+  "Send the two version names and workflow descriptions first. After scope and timing are agreed, use redacted mappings or samples. Even with no failures you get coverage and regression tests. Deployment, production access and ongoing monitoring are excluded.": "scope-e19fe56753.mp3",
+  "The assessment is fixed at $1,500. We can prioritize your five highest-risk workflows or review a different scope separately. Which workflow would be most expensive to interrupt? I cannot approve discounts or custom terms.": "discount-e0b422486e.mp3",
+  "The $1,500 monthly Feed is for gateways and registries embedding observed MCP changes. Observations can lag publication. Check a sample of your catalog before committing.": "feed-d29c2b2606.mp3",
+  "The $495 analyst review covers up to 25 public endpoints. Check sample coverage before invoicing. This covers MCP endpoints only.": "catalog-64da1cd96c.mp3",
+  "Inspect MCP tool definitions for hidden instructions and permission changes. Live inspections cost $0.008 each. Monitoring costs $1 per server per 30 days unless included. A printable tool-list audit is $49.": "watchpin-20ce72fbeb.mp3",
+  "Inspect public pages and HTML for hidden content before giving them to an agent. A page read costs $0.0016. Review suspicious verdicts before relying on the content.": "cordon-3003118aeb.mp3",
+  "Check packages, modules or DOIs against registries for $0.0008 per identifier. An unreachable registry is inconclusive. ORIGIN verifies URLs at $0.0024 each.": "hallux-ee2a4b5bae.mp3",
+  "Find release files, compare revisions and check published digests. Preview is free without an API key, limited to 30 requests per minute per IP per edge location.": "file-ee75736604.mp3",
+  "HALLUX, CORDON and Watchpin share prepaid credits at $0.0008 each. Packs start at $5. Tell me the product you use or open the calculator for volume pricing.": "pricing-eed69dc3dd.mp3",
+  "Use the published policy and request a billing review with the product and approximate date. I cannot see your account or issue refunds.": "refund-87eea9eb56.mp3",
+  "For access errors, verify the endpoint and authentication header locally. For rate limits, respect Retry-After. For uncertain payments, check status before retrying. Include product, time zone and sanitized error code in a support request.": "support-3390c2b3a9.mp3",
+  "Choose a time on the connected booking page if available. Otherwise request a meeting with your time zone and two windows. Only a calendar confirmation reserves a slot.": "book-118340278a.mp3",
+  "We use PayPal invoices for the $1,500 one-time assessment. Stripe is the API we review. The separate WatchPin Feed subscription uses Paddle at $1,500 per month. Which product are you considering?": "payment-6b40d796e6.mp3",
+  "For the Stripe API assessment, request a one-time $1,500 USD PayPal invoice. We confirm scope, recipient and timing first. This form takes no payment. For other products, include the product name.": "invoice-4dc6489075.mp3",
+  "Keep secrets, card details, personal records and raw payloads out of chat. Use fictional examples. Ask for a review before sharing customer data.": "privacy-ef7700a3a9.mp3",
+  "I can explain the product catalog and scope an assessment. Account changes, contract terms, guarantees and custom licensing need review by Russ. What outcome do you need?": "human-fed08308af.mp3"
+}
