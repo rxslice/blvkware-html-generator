@@ -19,6 +19,8 @@ jobs:
             curl -fsSL --retry 2 "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$file" -o "$file"
           done
           python dev/render-vera.py
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          for clip in site/voice/*.mp3; do ffmpeg -v error -xerror -i "$clip" -f null -; done
           git add site/voice
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Render VERA reply clips"
           git push origin HEAD:vera-voice-render-v1
