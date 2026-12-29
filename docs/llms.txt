@@ -4,7 +4,7 @@
 
 ## Professional services
 
-- [WatchPin Stripe upgrade assessment](https://blvkware.dev/stripe-upgrade-assessment/) costs $1,500 USD once for one version change and up to five workflows. Request a scope review before invoicing. No automatic purchase. Separate from the $1,500/month WatchPin Feed and $495 MCP catalog review. Never send credentials or customer records.
+- [WatchPin Stripe upgrade assessment](https://blvkware.dev/stripe-upgrade-assessment/) costs $1,500 USD once for one version change and up to five workflows. Request a scope review before a one-time PayPal invoice. Stripe is the API under review. No automatic purchase. Separate from the $1,500/month WatchPin Feed and $495 MCP catalog review. Never send credentials or customer records.
 
 ## Agent setup and evidence
 
