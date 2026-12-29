@@ -28,8 +28,8 @@
   { "@type": "Product", "name": "Watchpin Feed", "brand": { "@type": "Organization", "name": "BlvkWare", "url": "https://blvkware.dev/" },
    "description": "Licence to display Watchpin MCP server verdicts, findings and version history in a registry, directory or gateway, with a live change stream and version comparisons.",
    "offers": [
-    { "@type": "Offer", "price": "1500", "priceCurrency": "USD", "url": "https://blvkware.dev/hallux/checkout/?plan=feed-monthly", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "1500", "priceCurrency": "USD", "billingDuration": "P1M" } },
-    { "@type": "Offer", "price": "15000", "priceCurrency": "USD", "url": "https://blvkware.dev/hallux/checkout/?plan=feed-annual", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15000", "priceCurrency": "USD", "billingDuration": "P1Y" } }] }
+    { "@type": "Offer", "price": "1500", "priceCurrency": "USD", "url": "https://blvkware.dev/hallux/checkout/?plan=feed-monthly&product=watchpin", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "1500", "priceCurrency": "USD", "billingDuration": "P1M" } },
+    { "@type": "Offer", "price": "15000", "priceCurrency": "USD", "url": "https://blvkware.dev/hallux/checkout/?plan=feed-annual&product=watchpin", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15000", "priceCurrency": "USD", "billingDuration": "P1Y" } }] }
  ]
 }
     </script>
@@ -80,6 +80,15 @@
         .btn { display: inline-block; background: var(--accent); color: #14170A; font-weight: 700; padding: 0.85rem 1.5rem; border-radius: 10px; margin-top: 0.5rem; }
         .btn:hover { text-decoration: none; opacity: 0.92; }
         .btn-2 { display: inline-block; color: var(--ink-2); font-weight: 600; padding: 0.85rem 1.2rem; border: 1px solid var(--line); border-radius: 10px; margin: 0.5rem 0 0 0.4rem; }
+        .btn-2:hover { color: var(--ink); text-decoration: none; border-color: rgba(212,242,74,0.45); }
+        .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.25rem 0 0; }
+        .actions .btn, .actions .btn-2 { margin: 0; }
+        .price a.stat { display: block; color: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; background: var(--surface); transition: border-color .15s; }
+        .price a.stat:hover, .price a.stat:focus-visible { text-decoration: none; border-color: rgba(212,242,74,0.6); }
+        .price a.stat span { display: block; color: var(--ink-2); }
+        .price a.stat em { display: block; font-style: normal; font-weight: 700; color: var(--accent); margin-top: 0.6rem; }
+        .price a.stat.best { border-color: rgba(212,242,74,0.45); }
+        @media (max-width: 520px) { .actions .btn, .actions .btn-2 { flex: 1 1 100%; text-align: center; } }
         .mock { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; margin: 1.25rem 0; }
         .mock-tag { font-family: var(--mono); font-size: 0.7rem; color: var(--brass); margin-bottom: 0.6rem; }
         .mock-name { font-weight: 700; color: var(--ink); }
@@ -103,7 +112,7 @@
 
     <p><a class="btn" href="#evaluate">Check your catalog now, no sign-up</a> <a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">Explore the sample stream</a></p>
 
-    <p><a href="#evidence">Review priority study</a> · <a href="#partners">Authenticated partner review</a> · <a href="#procurement">Procurement guide</a> · <a href="#pilot">$495 catalog review</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
+    <p><a href="#price">Feed licence: $1,500 a month</a> · <a href="#evidence">Review priority study</a> · <a href="#partners">Authenticated partner review</a> · <a href="#procurement">Procurement guide</a> · <a href="#pilot">$495 catalog review</a> · <a href="#gateways">Kong and Zuplo</a> · <a href="/mcp-server-security-data/#drift-study">Original research</a></p>
     <h2>Observed coverage</h2>
     <div class="stats">
         <div class="stat"><b id="c-listed">76,866</b><span>remote endpoints listed in the registry</span></div>
@@ -142,7 +151,7 @@
     </div>
     <p>Use the Feed to track changes and review available versions. <a href="#source-rights">Check display and source rights</a> before publishing.</p>
 
-    <h2>What the licence adds</h2>
+    <h2 id="licence">What the licence adds</h2>
     <div class="tw"><table>
         <tr><th>Capability</th><th>Free</th><th>Feed</th></tr>
         <tr><td>Last-known verdict for any endpoint (<code>/watchpin/v1/reputation</code>)</td><td class="y">✓</td><td class="y">✓</td></tr>
@@ -248,11 +257,12 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
         <p><strong>What we suggest you show.</strong> Change history and version diffs are the most reliable signal, because they record what changed rather than a guess. BLOCK findings come with the matched text. REVIEW is a weaker flag: about half of current REVIEWs come only from changed tools, and two high-severity heuristics (<code>credential_parameter</code> and <code>annotation_mismatch</code>) are often wrong, with their hand-checked precision published in <a href="/state-of-mcp-security/">State of MCP security</a>. We suggest showing REVIEW as "tools changed" or "check this server", not as a warning.</p>
     </div>
 
-    <h2>Price</h2>
+    <h2 id="price">Price</h2>
     <div class="price">
-        <div class="stat"><b>$1,500</b><span>per month, cancel any time</span></div>
-        <div class="stat"><b>$15,000</b><span>per year (two months free)</span></div>
+        <a class="stat" href="/hallux/checkout/?plan=feed-monthly&amp;product=watchpin"><b>$1,500</b><span>per month, cancel any time</span><em>Subscribe monthly &rarr;</em></a>
+        <a class="stat best" href="/hallux/checkout/?plan=feed-annual&amp;product=watchpin"><b>$15,000</b><span>per year (two months free, saves $3,000)</span><em>Subscribe annually &rarr;</em></a>
     </div>
+    <p>Feed is one subscription across BlvkWare: the same key also carries the 25,000,000 monthly credits on HALLUX and CORDON. Checkout opens on this page's Feed plan, with Paddle.</p>
     <p>Paddle is the merchant of record and handles tax, invoices and cancellation. 30-day refunds, no reason needed (<a href="/refund/">refund policy</a>). Try the free endpoints and the delayed stream first: the stream carries the same events a Feed key gets, a day later. Or ask for a free Feed key that runs for 30 days; no card is needed.</p>
 
     <div class="cta" id="evaluate">
@@ -266,7 +276,7 @@ curl -s -H "Authorization: Bearer $BLVKWARE_KEY" \
         <div class="wp-check" data-mode="catalog"><h3>Check your catalog now</h3><p>This tool needs JavaScript. Without it, call <code>https://api.blvkware.dev/watchpin/v1/reputation?url=</code> for each endpoint, or write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key">russ@blvkware.dev</a>.</p></div>
 
         <p>Subscribe and use the key on every endpoint above straight away. For an invoice, a security questionnaire or a different arrangement, write to <a href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed">russ@blvkware.dev</a>.</p>
-        <a class="btn" href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key&amp;body=Registry%2C%20directory%20or%20gateway%3A%0AHow%20you%20would%20use%20it%3A">Request a free 30-day key</a><a class="btn-2" href="/hallux/checkout/?plan=feed-monthly">Subscribe monthly</a><a class="btn-2" href="/hallux/checkout/?plan=feed-annual">Annual</a><a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">See the stream</a>
+        <div class="actions"><a class="btn" href="/hallux/checkout/?plan=feed-monthly&amp;product=watchpin">Subscribe to Watchpin Feed</a><a class="btn-2" href="/hallux/checkout/?plan=feed-annual&amp;product=watchpin">Annual, two months free</a><a class="btn-2" href="mailto:russ@blvkware.dev?subject=Watchpin%20Feed%2030-day%20key&amp;body=Registry%2C%20directory%20or%20gateway%3A%0AHow%20you%20would%20use%20it%3A">Request a free 30-day key</a><a class="btn-2" href="https://api.blvkware.dev/watchpin/v1/events?after=0&amp;limit=20">See the stream</a></div>
     </div>
 
     <footer class="foot">
