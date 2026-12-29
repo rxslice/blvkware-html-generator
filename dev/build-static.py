@@ -1362,8 +1362,12 @@ def add_site_nav():
             continue
         with io.open(path, encoding="utf-8") as fh:
             html = fh.read()
-        if rel in ("/./", "/pricing/", "/stripe-upgrade-assessment/", "/watchpin-feed/", "/cordon/", "/hallux/", "/filehunter/", "/audit/", "/integrations/", "/pkgguard/") and "/assets/vera.mjs" not in html:
-            html = html.replace("</body>", '<script type="module" src="/assets/vera.mjs"></script></body>')
+        if rel in ("/./", "/pricing/", "/stripe-upgrade-assessment/", "/watchpin-feed/", "/cordon/", "/hallux/", "/filehunter/", "/audit/", "/integrations/", "/pkgguard/"):
+            import hashlib
+            version = hashlib.sha256((Path(OUT_DIR) / "assets/vera.mjs").read_bytes()).hexdigest()[:12]
+            tag = f'<script type="module" src="/assets/vera.mjs?v={version}"></script>'
+            html = re.sub(r'<script type="module" src="/assets/vera[.]mjs(?:[?]v=[a-f0-9]+)?"></script>', '', html)
+            html = html.replace("</body>", tag + "</body>")
             Path(path).write_text(html, encoding="utf-8")
         m = top.search(html)
         if not m:
@@ -1605,6 +1609,10 @@ def build_public_pricing():
     for name in ("cordon-client.mjs", "cordon-integration.md", "cordon-benchmark-2026-12-03.json", "cordon-eval-2026-12-14.json", "cordon-eval-2026-12-14-r3.json", "cordon-eval-2026-12-14-r4.json", "cordon-eval-2026-12-14-r5.json", "cordon-indirect-2026-12-14.json", "cordon-langchain-pilot.zip"):
         shutil.copyfile(source / name, dest / "assets" / name)
     shutil.copyfile(source / "web-bot-auth-jwks.json", dest / ".well-known" / "http-message-signatures-directory")
+    import hashlib
+    desk_version = hashlib.sha256((source / "desk.mjs").read_bytes()).hexdigest()[:12]
+    widget = (source / "vera.mjs").read_text(encoding="utf-8").replace("./desk.mjs'", f"./desk.mjs?v={desk_version}'")
+    (dest / "assets/vera.mjs").write_bytes(widget.encode("utf-8"))
     assessment = dest / "stripe-upgrade-assessment"
     assessment.mkdir(exist_ok=True)
     shutil.copyfile(source / "stripe-upgrade-assessment.html", assessment / "index.html")
