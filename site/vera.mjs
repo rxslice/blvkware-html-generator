@@ -6,79 +6,52 @@ ui.innerHTML='<link rel="stylesheet" href="/assets/vera.css">'+
 '<button id="launch" aria-haspopup="dialog">◉ Ask VERA · AI</button>'+
 '<dialog aria-label="VERA sales and support"><header><svg width="50" height="50" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#d7f75e"/><rect x="9" y="11" width="42" height="38" rx="17" fill="#192016"/><g fill="#d7f75e"><ellipse cx="22" cy="26" rx="3" ry="5"/><ellipse cx="38" cy="26" rx="3" ry="5"/><rect id="mouth" x="24" y="37" width="12" height="2" rx="2"/></g></svg><strong>VERA<br><small>BlvkWare AI assistant</small></strong><button id="close" aria-label="Close">×</button></header>'+
 '<section><div id="log" role="log"></div><div id="quick"><button>Stripe upgrade</button><button>Feed</button><button>Support</button><button>Meeting</button></div>'+
-'<form id="chat"><input aria-label="Question" placeholder="Ask about a product" required maxlength="300"><button>Ask</button></form>'+
-'<div><button id="mic">Speak</button> <div id="listen"><label><input type="checkbox" id="voice"> Read aloud</label><div id="controls" hidden><select id="speaker" aria-label="English voice" style="width:100%;margin:8px 0"></select><select id="pace" aria-label="Voice speed"><option value="0.84">Slower</option><option value="0.98" selected>Normal</option><option value="1.16">Faster</option></select> <button id="replay">Replay</button> <small id="audioNote" aria-live="polite"></small></div></div></div>'+
-'<small>Chat stays in this tab. Voice may use your browser provider. Leave out secrets and personal data.</small>'+
+'<small id="thinking" aria-live="polite"></small><form id="chat"><input aria-label="Question" placeholder="Ask about a product" required maxlength="300"><button>Ask</button></form>'+
+'<div><button id="mic">Speak</button> <div id="listen"><label><input type="checkbox" id="voice"> Read aloud</label><div id="controls" hidden><button id="replay">Replay</button> <small id="audioNote" aria-live="polite"></small></div></div></div>'+
+'<small>Cloudflare AI uses your question and previous topic to select answers from our product guide. Microphone input may use your browser provider. Leave out secrets and personal data.</small>'+
 '<details><summary>Contact the team</summary><form id="ticket"><select name="kind" aria-label="Request type"><option>Assessment</option><option>Support</option><option>Meeting</option><option>Invoice</option><option>Sales</option></select><input name="email" type="email" placeholder="Work email" aria-label="Reply email" maxlength="200" required><textarea name="note" aria-label="Request" required minlength="8" maxlength="600" rows="4"></textarea><input name="website" hidden><label><input name="consent" type="checkbox" required> Send only this form to BlvkWare for a reply. Requests are queued for up to 30 days. No charge or booking.</label><button>Submit request</button></form><p role="status"></p><a href="mailto:russ@blvkware.dev">russ@blvkware.dev</a> · <a href="/privacy/">Privacy</a></details></section></dialog>'
 const $=s=>ui.querySelector(s),dialog=$('dialog'),ticket=$('#ticket'),voice=$('#voice'),log=$('#log'),field=$('#chat input')
 let prior,recognition
-let lastReply='', active, generation=0, selected='', voices=[]
-const replay=$('#replay'), picker=$('#speaker'), pace=$('#pace'), synth=window.speechSynthesis
-function quality(v){
- const name=v.name
- return (/natural|neural|premium/i.test(name)?100:/enhanced|online|google/i.test(name)?65:0)
-   + (/aria|jenny|ava\b|samantha|serena|karen|michelle|sonia|zoe|susan|zira/i.test(name)?25:0)
-   + (/en[-_]US/i.test(v.lang)?12:0) + (v.default?2:0)
-   - (/espeak|compact|novelty|whisper|trinoids|bells|zarvox/i.test(name)?80:0)
-}
-function refresh(){
- voices=(synth?.getVoices()||[]).filter(v=>/^en\b/i.test(v.lang)).sort((a,b)=>quality(b)-quality(a))
- picker.replaceChildren(new Option('Auto'+(voices.length?' · '+voices[0].name:''),''))
- for(const v of voices)picker.add(new Option(v.name+' · '+v.lang,v.voiceURI))
- picker.value=voices.some(v=>v.voiceURI===selected)?selected:''
- picker.hidden=voices.length<2
-}
-function spoken(text){
- const words={'$1,500':'fifteen hundred dollars','$495':'four hundred and ninety five dollars','$49':'forty nine dollars','$5':'five dollars','$1':'one dollar',
- '$0.0008':'zero point zero zero zero eight dollars','$0.0016':'zero point zero zero one six dollars',
- '$0.0024':'zero point zero zero two four dollars','$0.008':'zero point zero zero eight dollars',
- API:'A P I',MCP:'M C P',HTML:'H T M L',IP:'I P',DOIs:'D O eyes',URLs:'U R ells',HALLUX:'Hallux',CORDON:'Cordon',ORIGIN:'Origin',Watchpin:'Watch Pin',WatchPin:'Watch Pin',VERA:'Vera'}
- return text.replace(/\$[\d,.]*\d|\b[A-Za-z]+\b/g,w=>Object.hasOwn(words,w)?words[w]:w)
-}
+import clips from './vera-clips.mjs'
+let lastReply='', active
+const replay=$('#replay'),note=$('#audioNote')
 function silence(){
- generation++
- if(active){active=null;synth?.cancel()}
+ const player=active
+ active=null
+ if(player){
+  player.pause()
+  player.removeAttribute('src')
+  player.load()
+ }
  replay.textContent='Replay'
  dialog.classList.remove('talk')
+ note.textContent=''
 }
 function read(){
  silence()
  if(!lastReply||!dialog.open||!voice.checked||recognition)return
- const turn=generation
+ const files=lastReply.split(/(?<=[.?]) /).map(s=>clips[s])
+ if(clips[lastReply])files.splice(0,files.length,clips[lastReply])
+ const file=files.every(Boolean)&&files.shift()
+ if(!file){note.textContent='Audio unavailable for this reply.';return}
+ const player=active=new Audio('/assets/vera/'+file)
  replay.textContent='Stop'
- $('#audioNote').textContent=''
- function start(){
- if(turn!==generation)return
- refresh()
- const speaker=voices.find(v=>v.voiceURI===picker.value)||voices[0]
- const parts=spoken(lastReply).split(/(?<=[.!?])\s+/)
- function next(){
- if(turn!==generation)return
- if(!parts.length){silence();return}
- const u=new SpeechSynthesisUtterance(parts.shift())
- active=u
- if(speaker)u.voice=speaker
- u.lang=speaker?.lang||'en-US'
- u.rate=Number(pace.value)
- u.onstart=()=>{if(turn===generation)dialog.classList.add('talk')}
- u.onend=()=>{if(turn===generation){dialog.classList.remove('talk');setTimeout(next,145)}}
- u.onerror=()=>{if(turn===generation){silence();$('#audioNote').textContent='Try another voice or tap Replay.'}}
- synth.speak(u)
+ player.onplaying=()=>{if(active===player)dialog.classList.add('talk')}
+ player.onended=()=>{
+  if(active!==player)return
+  if(!files.length)return silence()
+  player.src='/assets/vera/'+files.shift()
+  player.play().catch(player.onerror)
  }
- next()
+ player.onerror=()=>{
+  if(active!==player)return
+  silence()
+  note.textContent='Audio unavailable. Tap Replay to try again.'
  }
- if(voices.length)start()
- else setTimeout(start,300)
+ player.play().catch(player.onerror)
 }
-if(synth){
- refresh()
- synth.addEventListener?.('voiceschanged',refresh)
-}else $('#listen').hidden=true
 voice.onchange=()=>{$('#controls').hidden=!voice.checked;voice.checked?read():silence()}
-picker.onchange=()=>{selected=picker.value;read()}
-pace.onchange=read
-replay.onclick=()=>replay.textContent==='Stop'?silence():read()
-
+replay.onclick=()=>active?silence():read()
 function say(message,user=false,url){
  const p=document.createElement('p')
  p.textContent=message
@@ -108,14 +81,45 @@ function contact(kind){
  ticket.email.focus()
  $('details').scrollIntoView({block:'nearest'})
 }
-function ask(q){
+const intro={cordon:'For web pages, use Cordon.',hallux:'For package verification, use Hallux.',watchpin:'For M C P tools, use Watch Pin.',file:'For release files, use File Hunter.'}
+let pending
+function cancelQuestion(){
+ pending?.abort()
+ pending=null
+ $('#thinking').textContent=''
+}
+async function ask(q){
  if(!q.trim())return
- if(sensitive(q))return say('Please remove email addresses, credentials and payment details.')
+ cancelQuestion()
+ silence()
+ if(sensitive(q)||q.length>300)return say('Please remove email addresses, credentials and payment details.')
  say(q,true)
- let k=route(q,prior)||(/demo|example|show me/i.test(q)?'evidence':'human')
- prior=k
+ const turn=pending=new AbortController()
+ $('#thinking').textContent='Checking the product guide…'
+ const timeout=setTimeout(()=>turn.abort(),5000)
+ let parts=[]
+ try{
+  const r=await fetch('/vera/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,prior}),signal:turn.signal})
+  if(r.ok){
+   const data=await r.json()
+   if(Array.isArray(data.parts)&&data.parts.length<=4&&data.parts.every(p=>Object.hasOwn(cards,p.key)&&cards[p.key][1].split(/(?<=[.?]) /).includes(p.sentence)&&clips[p.sentence]))parts=data.parts
+  }
+ }catch{}finally{clearTimeout(timeout)}
+ if(pending!==turn||!dialog.open)return
+ cancelQuestion()
+ const k=parts[0]?.key||route(q,prior)||(/demo|example|show me/i.test(q)?'evidence':'human')
  let [,answer,url]=cards[k]
- if(k==='evidence')answer+=' For example, when two items renew on different dates, reading only the first item can schedule a reminder for the wrong day.'
+ if(parts.length){
+  const seen=new Set()
+  const lines=[]
+  for(const {key,sentence} of parts){
+   if(!seen.has(key)&&intro[key]&&(prior!==key||parts.some(p=>p.key!==key)))lines.push(intro[key])
+   seen.add(key)
+   lines.push(sentence)
+  }
+  answer=lines.join(' ')
+ }else if(k==='evidence')answer+=' For example, when two items renew on different dates, reading only the first item can schedule a reminder for the wrong day.'
+ prior=k
  say(answer,false,url)
  const kind=({book:'Meeting',support:'Support',invoice:'Invoice',human:'Sales',refund:'Support',stripe:'Assessment',scope:'Assessment',feed:'Sales',catalog:'Sales'})[k]
  if(kind){ticket.kind.value=kind;hint()}
@@ -125,13 +129,15 @@ $('#chat').onsubmit=e=>{e.preventDefault();ask(field.value);field.value=''}
 $('#quick').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)}
 $('#launch').onclick=()=>dialog.showModal()
 $('#close').onclick=()=>dialog.close()
-function stop(){recognition?.abort();silence()}
+function stop(){cancelQuestion();recognition?.abort();silence()}
 dialog.onclose=stop
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
 $('#mic').hidden=!Speech
 $('#mic').onclick=()=>{
  if(recognition){recognition.stop();return}
  stop()
+ voice.checked=true
+ $('#controls').hidden=false
  recognition=new Speech()
  recognition.lang='en-US'
  let transcript,failed
@@ -139,7 +145,7 @@ $('#mic').onclick=()=>{
  recognition.onerror=e=>{failed=e.error!=='aborted'}
  recognition.onend=()=>{recognition=null;$('#mic').textContent='Speak';if(dialog.open){if(transcript)ask(transcript);else if(failed)say('Voice input is unavailable. Please type your question instead.')}}
  $('#mic').textContent='Stop listening'
- recognition.start()
+ try{recognition.start()}catch{recognition=null;$('#mic').textContent='Speak';say('Voice input is unavailable. Please type your question instead.')}
 }
 ticket.onsubmit=async e=>{
  e.preventDefault()

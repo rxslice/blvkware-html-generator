@@ -1612,6 +1612,9 @@ def build_public_pricing():
     import hashlib
     desk_version = hashlib.sha256((source / "desk.mjs").read_bytes()).hexdigest()[:12]
     widget = (source / "vera.mjs").read_text(encoding="utf-8").replace("./desk.mjs'", f"./desk.mjs?v={desk_version}'")
+    clips = (source / "vera-clips.mjs").read_text(encoding="utf-8")
+    widget = widget.replace("import clips from './vera-clips.mjs'", clips.replace("export default ", "const clips=", 1))
+    shutil.copytree(source / "vera", dest / "assets/vera", dirs_exist_ok=True)
     (dest / "assets/vera.mjs").write_bytes(widget.encode("utf-8"))
     assessment = dest / "stripe-upgrade-assessment"
     assessment.mkdir(exist_ok=True)
