@@ -137,6 +137,17 @@ ul{color:var(--soft);padding-left:1.2em}li+li{margin-top:6px}
 <p>A typical check of an MCP server inspected in the last day uses 4 credits: 3 for the domain check and 1 for scanning its tool text. A live inspection adds 10, and each package adds 1. Pay-per-call x402 payments work on the individual engines but not on the combined call yet.</p>
 </section>
 
+<section class="block" id="mcp-tool-changes">
+<h2>How often do MCP tool definitions change?</h2>
+<p><small>Watchpin research · December 31, 2026</small></p>
+<p><strong>10,430 of 35,757 MCP endpoints checked at least twice (29.2%) had more than one recorded tool fingerprint.</strong> Those endpoints spanned 7,310 hostnames. A gateway that saved only the latest version would lose the earlier evidence at each of those endpoints.</p>
+<p>For example, a tool can keep its name while its description or input requirements change. When reviewing an upgrade, compare the old and new definitions before deciding whether the existing approval still applies. A changed fingerprint alone says nothing about malicious intent.</p>
+<details><summary>How we counted and what the result means</summary>
+<p>We grouped Watchpin’s stored versions by endpoint and counted distinct fingerprints through December 31. Of 39,502 endpoints across 29,771 hostnames, we excluded 3,745 with only one check. Each remaining endpoint counted once, regardless of how many versions we saw.</p>
+<p>Inspection intervals vary. Multiple endpoints may belong to one operator. Differences can reflect what the server returned during an inspection, including temporary changes. This is a cumulative observation in our catalog, not a monthly change rate or a count of confirmed publisher edits.</p></details>
+<p><a href="#plans">Compare plans for reviewing MCP tool history</a> · <a href="#mcp-tool-changes">Link to this study</a></p>
+</section>
+
 <section class="block" id="record">
 <h2>The record behind every verdict</h2>
 <p>Watchpin's crawl of public MCP registries has kept every inspection, every distinct set of tool definitions and every change event since December 13, 2026. A new crawl can show you today's state. It cannot show you what a server said last month.</p>
