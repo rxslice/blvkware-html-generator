@@ -13,7 +13,7 @@
 
 ## Watchpin assessment
 
-- [Watchpin MCP](https://api.blvkware.dev/watchpin/mcp) (Streamable HTTP) supports watchpin_assess, watchpin_history and watchpin_get_assessment. [Server card](https://blvkware.dev/.well-known/mcp/watchpin.json). Assessments persist evidence and use engine credits. Request approval for paid use.
+- [Watchpin MCP](https://api.blvkware.dev/watchpin/mcp) (Streamable HTTP) supports watchpin_assess, watchpin_history and watchpin_get_assessment; watchpin_assess is also on the main BlvkWare MCP server (https://api.blvkware.dev/mcp). [Server card](https://blvkware.dev/.well-known/mcp/watchpin.json). Assessments persist evidence and use engine credits. Request approval for paid use.
 - [Watchpin](https://blvkware.dev/watchpin/) · [OpenAPI](https://api.blvkware.dev/watchpin/v2/openapi.json): POST https://api.blvkware.dev/watchpin/v2/assess with any of server, packages, command, repository, release, content, documentationUrl, urls. Returns verdict (ALLOW, UNVERIFIED, REVIEW, BLOCK), recommended_action, per-engine evidence with timestamps, unknowns and limits. Each engine bills the shared key or free allowance as if called directly; a live inspection costs 10 credits, so get approval before inspect: true. ALLOW is not a safety guarantee.
 
 ## Pick the API

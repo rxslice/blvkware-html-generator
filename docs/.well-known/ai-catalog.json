@@ -160,6 +160,7 @@
         "witness_verify",
         "hallux_report",
         "watchpin_reputation",
+        "watchpin_assess",
         "trust_check",
         "watchpin_inspect",
         "watchpin_monitor",
