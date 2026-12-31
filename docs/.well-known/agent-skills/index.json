@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Review public MCP server reputation, inspect tool definitions and monitor changes to an approved fingerprint.",
       "url": "https://blvkware.dev/.well-known/agent-skills/watchpin/SKILL.md",
-      "digest": "sha256:bfba6a7eb58e247e315acf4bacb25026862b6fff833bbd00529a257a6a283036"
+      "digest": "sha256:122a4c9a6493399d566ee2fc0dfec97365cf8ee82e8103c2bcfdb3002f0e4905"
     },
     {
       "name": "filehunter",

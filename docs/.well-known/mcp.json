@@ -1,6 +1,12 @@
 {
   "servers": [
     {
+      "name": "watchpin",
+      "url": "https://api.blvkware.dev/watchpin/mcp",
+      "transport": "streamable-http",
+      "card": "https://blvkware.dev/.well-known/mcp/watchpin.json"
+    },
+    {
       "name": "filehunter",
       "url": "https://filehunter.blvkware.dev/mcp",
       "transport": "streamable-http",

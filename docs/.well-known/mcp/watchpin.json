@@ -1,0 +1,58 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "watchpin",
+    "title": "Watchpin by BlvkWare",
+    "version": "2.0.0"
+  },
+  "description": "Assess MCP servers, packages, content and release files in one call. Review evidence, unknowns and observation history.",
+  "iconUrl": "https://blvkware.dev/assets/logo-192.png",
+  "documentationUrl": "https://blvkware.dev/watchpin/",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://api.blvkware.dev/watchpin/mcp"
+  },
+  "endpoint": "https://api.blvkware.dev/watchpin/mcp",
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": null,
+    "prompts": null
+  },
+  "tools": [
+    {
+      "name": "watchpin_assess",
+      "description": "Assess one or more subjects. Uses engine credits and stores evidence. Live inspection requires explicit approval."
+    },
+    {
+      "name": "watchpin_history",
+      "description": "Look up historical observations by exact subject."
+    },
+    {
+      "name": "watchpin_get_assessment",
+      "description": "Retrieve a stored assessment by ID."
+    }
+  ],
+  "authentication": {
+    "required": false,
+    "schemes": [
+      {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    ]
+  },
+  "pricing": {
+    "free": "Daily engine allowances apply. Paid requests use shared credits.",
+    "paid": "https://blvkware.dev/pricing/"
+  },
+  "publisher": {
+    "name": "BlvkWare",
+    "url": "https://blvkware.dev",
+    "contact": "agents@blvkware.dev"
+  },
+  "registryName": "dev.blvkware.watchpin/watchpin"
+}

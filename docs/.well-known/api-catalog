@@ -1,6 +1,36 @@
 {
   "linkset": [
     {
+      "anchor": "https://api.blvkware.dev/watchpin/v2",
+      "service-desc": [
+        {
+          "href": "https://api.blvkware.dev/watchpin/v2/openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://blvkware.dev/watchpin/",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "https://api.blvkware.dev/watchpin/mcp",
+      "service-desc": [
+        {
+          "href": "https://blvkware.dev/.well-known/mcp/watchpin.json",
+          "type": "application/mcp-server-card+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://blvkware.dev/watchpin/",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
       "anchor": "https://filehunter.blvkware.dev/v1",
       "service-desc": [
         {
