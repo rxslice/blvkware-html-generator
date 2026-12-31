@@ -138,6 +138,7 @@ def main():
         print("ok: public build succeeded with no unresolved HALLUX tokens")
 
         subprocess.run(["node", "dev/check-estimator.mjs"], cwd=repo, check=True)
+        subprocess.run(["node", "dev/check-vera.mjs"], cwd=repo, check=True)
         subprocess.run(["node", "--test", "dev/check-release-watch.mjs"], cwd=repo, check=True)
         subprocess.run(["node", "dev/check-watch-builder.mjs"], cwd=repo, check=True)
         subprocess.run(["node", "dev/check-task-finder.mjs"], cwd=repo, check=True)

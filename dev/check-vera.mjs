@@ -1,3 +1,4 @@
+import "./check-vera-chat.mjs"
 import {cards} from '../site/desk.mjs'
 import clips from '../site/vera-clips.mjs'
 import {readFileSync} from 'node:fs'
