@@ -66,6 +66,9 @@ ul{color:var(--soft);padding-left:1.2em}li+li{margin-top:6px}
 <label>Packages (comma separated)<input id="f-packages" placeholder="pkg.npm:react, pkg.pypi:httpx" maxlength="1000"></label>
 <label>GitHub repository<input id="f-repo" placeholder="owner/repo" maxlength="140"></label>
 </div>
+<div>
+<label>Release (pypi:name, github:owner/repo or huggingface:owner/model)<input id="f-release" placeholder="pypi:httpx" maxlength="200"></label>
+</div>
 <div class="row2">
 <label>Live inspection<select id="f-inspect"><option value="auto">Auto (if older than 24 hours)</option><option value="false">No, use the last record</option><option value="true">Yes, inspect now (10 credits)</option></select></label>
 <label>API key (optional, never stored here)<input id="f-key" type="password" autocomplete="off" placeholder="bk_live_..."></label>
@@ -162,8 +165,9 @@ ul{color:var(--soft);padding-left:1.2em}li+li{margin-top:6px}
     if ((v = document.getElementById("f-server").value.trim())) body.server = v;
     if ((v = document.getElementById("f-packages").value.trim())) body.packages = v.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
     if ((v = document.getElementById("f-repo").value.trim())) body.repository = v;
+    if ((v = document.getElementById("f-release").value.trim())) { var m = v.match(/^(pypi|github|huggingface):(.+)$/); if (!m) { say("Write the release as pypi:name, github:owner/repo or huggingface:owner/model."); return; } body.release = { source: m[1], project: m[2].trim() }; }
     var ins = document.getElementById("f-inspect").value; body.inspect = ins === "auto" ? "auto" : ins === "true";
-    if (!body.server && !body.packages && !body.repository) { say("Enter a server, a package or a repository."); return; }
+    if (!body.server && !body.packages && !body.repository && !body.release) { say("Enter a server, a package, a repository or a release."); return; }
     var headers = { "content-type": "application/json" }, key = document.getElementById("f-key").value.trim();
     if (key) headers.authorization = "Bearer " + key;
     btn.disabled = true; vd.textContent = ""; vd.className = ""; out.hidden = true; say("Running the engines your request needs...");
