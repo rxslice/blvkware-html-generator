@@ -77,6 +77,7 @@ MCP_SERVERS = (
             ("witness_verify", "Check a witness receipt by sequence number, entry hash or payload hash for free."),
             ("hallux_report", "Report identifiers a model produced that turned out not to exist."),
             ("watchpin_reputation", "Look up a public MCP endpoint's last recorded verdict and fingerprint for free."),
+            ("watchpin_assess", "One Watchpin verdict across an MCP server, packages, a repository, a release and content, with each engine's evidence and unknowns. Engine credits apply; live inspection only with inspect true."),
             ("trust_check", "Check packages, URLs and MCP reputation. Uses credits and records a signed verdict in the public witness log."),
             ("watchpin_inspect", "Inspect public MCP tool definitions and compare with an approved pin. Paid inspection."),
             ("watchpin_monitor", "Enroll an approved server for recurring checks and signed webhook alerts. Requires a key and renewal approval."),

@@ -64,6 +64,10 @@
       "description": "Look up a public MCP endpoint's last recorded verdict and fingerprint for free."
     },
     {
+      "name": "watchpin_assess",
+      "description": "One Watchpin verdict across an MCP server, packages, a repository, a release and content, with each engine's evidence and unknowns. Engine credits apply; live inspection only with inspect true."
+    },
+    {
       "name": "trust_check",
       "description": "Check packages, URLs and MCP reputation. Uses credits and records a signed verdict in the public witness log."
     },
