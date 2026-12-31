@@ -6,7 +6,7 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "site"
-LINKS = (("/#catalog", "APIs"), ("/#tools", "Tools"), ("/#roadmap", "Roadmap"), ("/pricing/", "Pricing"))
+LINKS = (("/watchpin/", "Watchpin"), ("/#catalog", "APIs"), ("/#tools", "Tools"), ("/#roadmap", "Roadmap"), ("/pricing/", "Pricing"))
 
 
 POLICIES = (("/terms/", "Terms of Service"), ("/privacy/", "Privacy Policy"),

@@ -1,6 +1,6 @@
 # BlvkWare
 
-> Hosted APIs and Model Context Protocol (MCP) servers for AI agent workflows. CORDON inspects untrusted content before inference. HALLUX verifies identifiers and URLs before an agent acts on them.
+> Watchpin is agentic trust intelligence: one call checks the MCP server, packages, content and release files an agent is about to use. CORDON (content), HALLUX (identifiers and URLs) and FileHunter (release files) are the engines behind it and stay available on their own.
 
 ## Professional services
 
@@ -10,6 +10,10 @@
 
 - [Prepare a recurring package watch](https://blvkware.dev/hallux/#watch) with WebMCP `prepare_hallux_watch`. This local preview never activates billing. Check existing watches and obtain renewal approval before enrollment.
 - [Verify a tool call receipt](https://blvkware.dev/hallux/#witness) with HALLUX MCP witness_verify for free. Recording hashes with witness_record costs one credit and requires approval.
+
+## Watchpin assessment
+
+- [Watchpin](https://blvkware.dev/watchpin/) · [OpenAPI](https://api.blvkware.dev/watchpin/v2/openapi.json): POST https://api.blvkware.dev/watchpin/v2/assess with any of server, packages, command, repository, release, content, documentationUrl, urls. Returns verdict (ALLOW, UNVERIFIED, REVIEW, BLOCK), recommended_action, per-engine evidence with timestamps, unknowns and limits. Each engine bills the shared key or free allowance as if called directly; a live inspection costs 10 credits, so get approval before inspect: true. ALLOW is not a safety guarantee.
 
 ## Pick the API
 

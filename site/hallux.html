@@ -115,6 +115,7 @@
     <h1>HALLUX: Package Verification API</h1>
 
     <p class="lede">Check whether an npm or PyPI package exists before an AI agent installs it. HALLUX is a hosted HTTP API and MCP server for checking package names, container images, GitHub repositories, and DOIs against their authoritative sources. It distinguishes missing identifiers from registry outages.</p>
+    <p class="note">HALLUX is one of the engines behind <a href="/watchpin/">Watchpin</a>, which checks a server, its packages, its content and its release files in one call. It stays available on its own, with the same API, MCP server and prices.</p>
 
     <h2 id="agent-quickstart">Agent quickstart</h2>
     <p>Use <code>hallux_check</code> for an identifier, <code>hallux_check_command</code> before running an install command, and <code>hallux_check_manifest</code> for a dependency file. Existence is not a safety audit. Treat an <code>unknown</code> verdict as unverified.</p>

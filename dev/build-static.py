@@ -437,6 +437,8 @@ MARKETING_PAGES = [
     ("state-of-mcp-security.html", "state-of-mcp-security"),
     # Licence offer for registries and gateways: Watchpin verdicts, change stream and display rights.
     ("stripe-upgrade-assessment.html", "stripe-upgrade-assessment"),
+    # The flagship: one assessment over Watchpin, CORDON, HALLUX and FileHunter (POST /watchpin/v2/assess).
+    ("watchpin.html", "watchpin"),
     ("watchpin-feed.html", "watchpin-feed"),
     # One-click MCP firewall (Cloudflare Worker template in firewall/, built from rxslice/hallux).
     ("mcp-firewall.html", "mcp-firewall"),
@@ -476,6 +478,7 @@ SITEMAP = [
     ("/mcp-server-security-data/", "0.85", "weekly"),
     ("/state-of-mcp-security/", "0.85", "monthly"),
     ("/stripe-upgrade-assessment/", "0.8", "monthly"),
+    ("/watchpin/", "0.9", "weekly"),
     ("/watchpin-feed/", "0.8", "monthly"),
     ("/mcp-firewall/", "0.8", "monthly"),
     ("/docs/hallux-spec/", "0.7", "monthly"),
@@ -1590,7 +1593,9 @@ WATCHPIN_ENTRY = {
     "type": "application/openapi+json",
     "url": "https://api.blvkware.dev/openapi.json",
     "endpoint": "https://api.blvkware.dev/watchpin/v1/inspect",
-    "documentation": "https://api.blvkware.dev/watchpin",
+    "assess": {"endpoint": "https://api.blvkware.dev/watchpin/v2/assess", "openapi": "https://api.blvkware.dev/watchpin/v2/openapi.json",
+               "description": "One assessment over Watchpin, CORDON, HALLUX and FileHunter: verdict, per-engine evidence, unknowns and stored provenance. Each engine bills as if called directly."},
+    "documentation": "https://blvkware.dev/watchpin/",
     "description": "Vet an MCP server before an agent connects: fetches its live tool definitions, scans for tool poisoning (hidden instructions, exfiltration, shadowing, credential parameters, invisible characters) and reports drift since the version you pinned. Verdict ALLOW / REVIEW / BLOCK / UNVERIFIED.",
     "tools": ["watchpin_inspect", "watchpin_reputation"],
     "mcp": "https://api.blvkware.dev/mcp",

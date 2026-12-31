@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watchpin: agentic trust intelligence for MCP servers, packages and releases | BlvkWare</title>
+<meta name="description" content="One API call checks the MCP server, packages, content and release files an AI agent is about to use, with Watchpin, CORDON, HALLUX and FileHunter. One verdict, the evidence behind it, and what could not be checked.">
+<link rel="service-desc" type="application/openapi+json" href="https://api.blvkware.dev/watchpin/v2/openapi.json">
+<link rel="canonical" href="https://blvkware.dev/watchpin/">
+<link rel="icon" href="/assets/favicon-48.png">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<meta property="og:title" content="Watchpin · Know what your agents can trust">
+<meta property="og:description" content="One assessment across MCP servers, packages, content and release files, with evidence, timestamps and explicit unknowns.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://blvkware.dev/watchpin/">
+<meta property="og:image" content="https://blvkware.dev/assets/logo-512.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebAPI","name":"Watchpin","url":"https://blvkware.dev/watchpin/","documentation":"https://api.blvkware.dev/watchpin/v2/openapi.json","description":"Agentic trust intelligence: one assessment of an MCP server, packages, content and release files using Watchpin, CORDON, HALLUX and FileHunter, with per-engine evidence and explicit unknowns.","provider":{"@type":"Organization","name":"BlvkWare","url":"https://blvkware.dev/"}}
+</script>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--lime:#d7f75e;--ink:#f0f3e7;--soft:#b8c1ae;--line:#3b4436;--mono:'DM Mono',monospace}
+body{background:#111410;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;margin:0}
+main,footer{margin:auto;width:min(1150px,90vw)}footer{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px 0;border-top:1px solid var(--line);margin-top:60px}
+a{color:var(--lime);text-underline-offset:4px}.logo{font-size:23px;font-weight:800;letter-spacing:-1px;color:inherit;text-decoration:none}.logo b,em{color:var(--lime)}
+.hero{display:grid;grid-template-columns:1fr 1.05fr;align-items:start;gap:6%;padding:60px 0 40px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(46px,5.2vw,78px);line-height:1.02;letter-spacing:-.06em;margin:18px 0}
+em{font-family:Georgia,serif;font-weight:400}h2{font-size:clamp(28px,3vw,42px);line-height:1.12;letter-spacing:-.04em;margin:0 0 18px}h3{font-size:19px;margin:0 0 6px}
+p{color:var(--soft)}p+p{margin-top:12px}.intro{font-size:18px;max-width:48ch}.label,code,pre,small{font:14px/1.6 var(--mono)}
+.label{color:var(--lime);letter-spacing:.09em;text-transform:uppercase}small{color:var(--soft);font-size:12px}
+.actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
+button,.action{background:var(--lime);color:#14190b;border:0;padding:12px 19px;cursor:pointer;font:700 15px Manrope,sans-serif;border-radius:6px;text-decoration:none;display:inline-block}
+button:hover,.action:hover{background:#ecffa2}button:disabled{opacity:.65}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.panel{min-width:0;border:1px solid #465239;background:#191e16;padding:clamp(18px,2.5vw,30px);border-radius:14px}
+.panel h2{font-size:24px;margin:0 0 6px}label{font-size:14px;color:var(--soft);display:block;margin-top:14px}
+select,input,textarea{display:block;margin-top:6px;width:100%;padding:11px;background:#111410;border:1px solid #56604c;border-radius:6px;font:14px var(--mono);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}form button{width:100%;margin:18px 0 10px}
+#verdict{font:700 22px Manrope,sans-serif;margin:8px 0 4px}#verdict.BLOCK{color:#ff8a7a}#verdict.REVIEW{color:#ffd166}#verdict.UNVERIFIED{color:#9fc5ff}#verdict.ALLOW{color:var(--lime)}
+#out{max-height:360px;overflow:auto;background:#0d100c;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+section.block{padding:44px 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:#151913;min-width:0}
+.card p{font-size:15px}.card .use{display:block;margin-top:10px;font:13px var(--mono)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink)}td{color:var(--soft)}
+pre.code{background:#0d100c;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font-size:13px}
+ul{color:var(--soft);padding-left:1.2em}li+li{margin-top:6px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.plans .card strong{display:block;font:800 30px Manrope,sans-serif;color:var(--ink);margin:6px 0 2px}.plans .featured{border-color:var(--lime)}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.plans{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="/assets/site-shell.css?v=262ec9d0e645"></head>
+<body><header class="bw-header"><a class="bw-logo" href="/">BlvkWare<b>.</b></a><nav class="bw-desktop" aria-label="Main"><a href="/watchpin/" aria-current="page">Watchpin</a><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><details class="bw-policies"><summary>Policies</summary><div><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></div></details></nav><details><summary>Menu</summary><nav aria-label="Main"><a href="/watchpin/" aria-current="page">Watchpin</a><a href="/#catalog">APIs</a><a href="/#tools">Tools</a><a href="/#roadmap">Roadmap</a><a href="/pricing/">Pricing</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/refund/">Refund Policy</a><a href="/legal/">Licences and contact</a></nav></details></header>
+<main>
+<section class="hero">
+<div>
+<span class="label">BlvkWare Watchpin / Agentic trust intelligence</span>
+<h1>Know what your agents can <em>trust.</em></h1>
+<p class="intro">Before an agent connects to an MCP server, installs a package, downloads a release or reads a page, Watchpin checks it with every BlvkWare engine. You get one verdict, the evidence behind it, and a plain list of what could not be checked.</p>
+<div class="actions"><a class="action" href="#try">Try an assessment</a><a href="#api">API reference</a><a href="#plans">Plans and licensing</a></div>
+<p style="margin-top:18px">Watchpin never calls anything safe. A matching digest or an existing package is evidence, not permission: it tells you what was observed, when, and by which engine.</p>
+</div>
+<div class="panel" id="try">
+<h2>Run an assessment</h2>
+<p>Free within the daily allowance, no key needed. Paste a key to use your plan.</p>
+<form id="assess">
+<label>MCP server URL<input id="f-server" type="url" inputmode="url" placeholder="https://learn.microsoft.com/api/mcp" value="https://learn.microsoft.com/api/mcp" maxlength="500"></label>
+<div class="row2">
+<label>Packages (comma separated)<input id="f-packages" placeholder="pkg.npm:react, pkg.pypi:httpx" maxlength="1000"></label>
+<label>GitHub repository<input id="f-repo" placeholder="owner/repo" maxlength="140"></label>
+</div>
+<div class="row2">
+<label>Live inspection<select id="f-inspect"><option value="auto">Auto (if older than 24 hours)</option><option value="false">No, use the last record</option><option value="true">Yes, inspect now (10 credits)</option></select></label>
+<label>API key (optional, never stored here)<input id="f-key" type="password" autocomplete="off" placeholder="bk_live_..."></label>
+</div>
+<button type="submit" id="run">Run assessment</button>
+</form>
+<div id="status" role="status" aria-live="polite"><small>Results appear here. Each engine bills your key or the free allowance as if you called it directly.</small></div>
+<div id="verdict"></div>
+<pre tabindex="0" id="out" hidden></pre>
+</div>
+</section>
+
+<section class="block" id="engines">
+<h2>One call, four engines</h2>
+<p>Each engine stays available on its own, with its own API, MCP server and documentation. Watchpin runs the ones your request needs and puts their evidence side by side.</p>
+<div class="grid" style="margin-top:22px">
+<div class="card"><small>MCP security</small><h3>Watchpin inspection</h3><p>Fetches an MCP server's live tool definitions, flags hidden instructions and risky permissions, and reports drift against the version you pinned.</p><a class="use" href="https://api.blvkware.dev/watchpin">Use it on its own</a></div>
+<div class="card"><small>Content security</small><h3>CORDON</h3><p>Scans the server's tool text, a documentation page or your own content for prompt injection and hidden text.</p><a class="use" href="/cordon/">Use it on its own</a></div>
+<div class="card"><small>Dependency intelligence</small><h3>HALLUX</h3><p>Checks that packages and repositories exist in their registries, and that the server's domain is not a lookalike.</p><a class="use" href="/hallux/">Use it on its own</a></div>
+<div class="card"><small>Artifact intelligence</small><h3>FileHunter</h3><p>Reads a release's file listing, reports changes since your last snapshot, and compares your SHA-256 digests with the published ones.</p><a class="use" href="/filehunter/">Use it on its own</a></div>
+</div>
+</section>
+
+<section class="block" id="api">
+<h2>The request</h2>
+<p>Send any combination of fields. Watchpin validates the whole request before any engine is charged.</p>
+<pre tabindex="0" class="code">curl https://api.blvkware.dev/watchpin/v2/assess \
+  -H "Authorization: Bearer $BLVKWARE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "server": "https://learn.microsoft.com/api/mcp",
+    "packages": ["pkg.npm:@modelcontextprotocol/sdk"],
+    "repository": "modelcontextprotocol/typescript-sdk",
+    "release": {"source": "pypi", "project": "httpx",
+                "files": [{"filename": "httpx-0.28.1-py3-none-any.whl", "sha256": "..."}]},
+    "documentationUrl": "https://github.com/modelcontextprotocol/typescript-sdk"
+  }'</pre>
+<div class="tw" style="margin-top:22px"><table>
+<tr><th>Field</th><th>Engine</th><th>What it checks</th></tr>
+<tr><td><code>server</code></td><td>Watchpin, CORDON, HALLUX ORIGIN</td><td>Tool definitions and drift, prompt injection in the tool text, the domain itself. <code>inspect</code> is <code>auto</code>, <code>true</code> or <code>false</code>; <code>pin</code> reports drift against an approved fingerprint.</td></tr>
+<tr><td><code>packages</code>, <code>command</code>, <code>repository</code></td><td>HALLUX</td><td>Whether each package or repository exists, was never published, or was registered by someone else after models started inventing it.</td></tr>
+<tr><td><code>release</code></td><td>FileHunter</td><td>GitHub, PyPI or Hugging Face listing, changes since <code>previous_sha256</code>, and up to 25 local digests.</td></tr>
+<tr><td><code>content</code>, <code>documentationUrl</code></td><td>CORDON</td><td>Hidden or injected instructions. Your content is stored only as a SHA-256.</td></tr>
+<tr><td><code>urls</code>, <code>brand</code></td><td>HALLUX ORIGIN</td><td>Whether a URL belongs to the brand it claims.</td></tr>
+</table></div>
+<h3 style="margin-top:28px">What comes back</h3>
+<ul>
+<li><code>verdict</code>: ALLOW, UNVERIFIED, REVIEW or BLOCK, the most serious result of any engine that ran. Anything left unchecked turns ALLOW into UNVERIFIED.</li>
+<li><code>recommended_action</code>: PROCEED_WITH_PIN, VERIFY_MANUALLY, REQUIRE_APPROVAL or DO_NOT_PROCEED.</li>
+<li><code>parts</code>: each engine's own evidence with its inspection time and rule version. <code>reasons</code> lists what drove the verdict.</li>
+<li><code>unknowns</code> and <code>limits</code>: what could not be checked and why, such as a server that needs your login or a file with no published digest. There is no blended confidence score.</li>
+<li><code>history</code>: earlier observations of the same subjects, and for MCP servers the inspections, tool versions and change events on record.</li>
+<li><code>billing</code> and <code>provenance</code>: credits each engine charged, and the stored record you can fetch again at <code>/watchpin/v2/assessments/{id}</code>.</li>
+</ul>
+<p><a href="https://api.blvkware.dev/watchpin/v2/openapi.json">OpenAPI document</a> · <a href="https://api.blvkware.dev/watchpin/v2">Service index</a> · <a href="/watchpin-feed/">Watchpin Feed for registries and gateways</a></p>
+</section>
+
+<section class="block" id="billing">
+<h2>What it costs</h2>
+<p>The assessment adds nothing on top of the engines. Each engine charges the same as when you call it directly, from one key: your Team or Feed allowance, prepaid credits at $0.0008 each, or the free daily allowance of your address. FileHunter and the history lookup are free.</p>
+<p>A typical check of an MCP server inspected in the last day uses 4 credits: 3 for the domain check and 1 for scanning its tool text. A live inspection adds 10, and each package adds 1. Pay-per-call x402 payments work on the individual engines but not on the combined call yet.</p>
+</section>
+
+<section class="block" id="record">
+<h2>The record behind every verdict</h2>
+<p>Watchpin's crawl of public MCP registries has kept every inspection, every distinct set of tool definitions and every change event since December 13, 2026. A new crawl can show you today's state. It cannot show you what a server said last month.</p>
+<p>Every assessment adds to that record. Each engine result is stored as its own observation: what was observed, when, which engine and rule version, the source of the evidence, and the rights BlvkWare holds over it. First-party observations of public endpoints are BlvkWare's to license. Registry facts keep the registry's attribution. Content you send is never stored, only its SHA-256.</p>
+<p>Anyone can see how often a subject has been observed at <code>/watchpin/v2/history?subject=</code>. Team and Feed keys see each observation with its evidence. Bulk history is licensed under Feed, Embed and Enterprise.</p>
+</section>
+
+<section class="block" id="plans">
+<h2>Plans and licensing</h2>
+<p>One key works across Watchpin, HALLUX and CORDON.</p>
+<div class="plans" style="margin-top:22px">
+<div class="card"><small>Developers</small><strong>Free</strong><p>500 credits a day per address on HALLUX and Watchpin, 50 on CORDON. Then prepaid credits at $0.0008 each, from $5.</p><a class="use" href="/pricing/#credits">Prepaid credits</a></div>
+<div class="card"><small>Teams</small><strong>$299<small> /month</small></strong><p>5,000,000 credits a month across the engines, signed receipts and 25 drift monitors. $2,990 a year.</p><a class="use" href="/hallux/checkout/?plan=team-monthly&amp;product=watchpin">Subscribe to Team</a></div>
+<div class="card featured"><small>Registries and gateways</small><strong>$1,500<small> /month</small></strong><p>Watchpin Feed: the live change stream, stored definitions where permitted, unlimited monitors, the right to show verdicts to your users, and 25,000,000 credits a month. $15,000 a year.</p><a class="use" href="/watchpin-feed/#price">Watchpin Feed</a></div>
+<div class="card"><small>MCP directories</small><strong>$495<small> once</small></strong><p>A catalog review: which listed servers changed and which approvals to revisit.</p><a class="use" href="/watchpin-feed/#pilot">Catalog review</a></div>
+<div class="card"><small>Commercial platforms</small><strong>From $4,000<small> /month</small></strong><p>Embed: ship Watchpin verdicts inside a product you sell to other organisations. By invoice, with a written scope.</p><a class="use" href="mailto:russ@blvkware.dev?subject=Watchpin%20Embed%20licence">Ask about Embed</a></div>
+<div class="card" id="enterprise"><small>Security and AI platforms</small><strong>From $10,000<small> /month</small></strong><p>Enterprise: access to the historical record itself. Bulk history and exports with provenance on every observation, redistribution rights set by written scope, and service levels agreed in writing. Annual term, billed by invoice.</p><a class="use" href="mailto:russ@blvkware.dev?subject=Watchpin%20Enterprise&amp;body=Company%20and%20product%3A%0AData%20and%20history%20you%20need%3A%0AWho%20will%20see%20it%3A%0ATimeline%3A">Contact us about Enterprise</a></div>
+</div>
+<p style="margin-top:18px">Team and Feed are sold through Paddle, which handles tax, invoices and cancellation. Embed and Enterprise are scoped and invoiced directly. <a href="/pricing/">Full pricing</a> · <a href="/refund/">Refund policy</a></p>
+</section>
+</main>
+<footer><a class="logo" href="/">BlvkWare<b>.</b></a><nav aria-label="Legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refunds</a> · <a href="/legal/">Licences and contact</a></nav></footer>
+<script>
+(function () {
+  var API = "https://api.blvkware.dev/watchpin/v2/assess";
+  var f = document.getElementById("assess"), out = document.getElementById("out"), st = document.getElementById("status"), vd = document.getElementById("verdict"), btn = document.getElementById("run");
+  function say(t) { st.innerHTML = ""; var s = document.createElement("small"); s.textContent = t; st.appendChild(s); }
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var body = {}, v;
+    if ((v = document.getElementById("f-server").value.trim())) body.server = v;
+    if ((v = document.getElementById("f-packages").value.trim())) body.packages = v.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+    if ((v = document.getElementById("f-repo").value.trim())) body.repository = v;
+    var ins = document.getElementById("f-inspect").value; body.inspect = ins === "auto" ? "auto" : ins === "true";
+    if (!body.server && !body.packages && !body.repository) { say("Enter a server, a package or a repository."); return; }
+    var headers = { "content-type": "application/json" }, key = document.getElementById("f-key").value.trim();
+    if (key) headers.authorization = "Bearer " + key;
+    btn.disabled = true; vd.textContent = ""; vd.className = ""; out.hidden = true; say("Running the engines your request needs...");
+    fetch(API, { method: "POST", headers: headers, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); }).then(function (x) {
+      var s = x[0], j = x[1];
+      if (j && j.verdict) { vd.textContent = j.verdict + " · " + j.recommended_action; vd.className = j.verdict; say((j.advice || "") + " Credits charged: " + (j.billing ? j.billing.totalCredits : 0) + "."); }
+      else say("HTTP " + s + ": " + ((j && (j.message || j.error)) || "no answer"));
+      out.textContent = JSON.stringify(j, null, 2); out.hidden = false;
+    }).catch(function () { say("The request did not complete. Check your connection and try again."); }).then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
