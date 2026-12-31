@@ -595,13 +595,13 @@ def build(out_dir):
     written = []
     by_slug = {s["slug"]: server_card(s) for s in MCP_SERVERS}
     by_slug["watchpin"]["authentication"] = {"required": False, "schemes": [{"type": "http", "scheme": "bearer"}]}
-    by_slug["watchpin"]["protocolVersion"] = "2025-06-18"
+    by_slug["watchpin"]["registryName"] = "dev.blvkware.watchpin/watchpin"
     by_slug["filehunter"]["registryName"] = "dev.blvkware.filehunter/filehunter"
     # /.well-known/mcp/server-card.json is the primary server; the plural file
     # lists both, and each has its own stable URL for the catalog to point at.
     written.append(_write(out_dir, ".well-known/mcp/server-card.json", _json(by_slug["hallux"])))
     written.append(_write(out_dir, ".well-known/mcp/server-cards.json",
-                            _json({"servers": [by_slug["hallux"], by_slug["cordon"], by_slug["filehunter"]]})))
+                            _json({"servers": [by_slug["hallux"], by_slug["cordon"], by_slug["filehunter"], by_slug["watchpin"]]})))
     for slug, card in by_slug.items():
         written.append(_write(out_dir, ".well-known/mcp/%s.json" % slug, _json(card)))
     written.append(_write(out_dir, ".well-known/mcp.json",

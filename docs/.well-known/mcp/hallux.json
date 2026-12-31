@@ -64,6 +64,10 @@
       "description": "Look up a public MCP endpoint's last recorded verdict and fingerprint for free."
     },
     {
+      "name": "trust_check",
+      "description": "Check packages, URLs and MCP reputation. Uses credits and records a signed verdict in the public witness log."
+    },
+    {
       "name": "watchpin_inspect",
       "description": "Inspect public MCP tool definitions and compare with an approved pin. Paid inspection."
     },

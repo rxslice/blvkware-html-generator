@@ -160,6 +160,7 @@
         "witness_verify",
         "hallux_report",
         "watchpin_reputation",
+        "trust_check",
         "watchpin_inspect",
         "watchpin_monitor",
         "hallux_account"
@@ -208,7 +209,13 @@
       ],
       "protocol": "application/openapi+json",
       "identifier": "urn:air:blvkware.dev:api:watchpin",
-      "displayName": "Watchpin"
+      "displayName": "Watchpin",
+      "assess": {
+        "endpoint": "https://api.blvkware.dev/watchpin/v2/assess",
+        "openapi": "https://api.blvkware.dev/watchpin/v2/openapi.json",
+        "mcp": "https://api.blvkware.dev/watchpin/mcp",
+        "description": "Assess MCP servers, packages, content and release files in one call. Review evidence, unknowns and observation history."
+      }
     },
     {
       "id": "cordon",
@@ -330,6 +337,31 @@
       "identifier": "urn:air:blvkware.dev:server:filehunter-mcp",
       "displayName": "FileHunter MCP server",
       "endpoint": "https://filehunter.blvkware.dev/mcp"
+    },
+    {
+      "id": "watchpin-v2",
+      "name": "Watchpin unified assessment",
+      "displayName": "Watchpin unified assessment",
+      "identifier": "urn:air:blvkware.dev:api:watchpin-v2",
+      "protocol": "openapi",
+      "type": "application/openapi+json",
+      "endpoint": "https://api.blvkware.dev/watchpin/v2/assess",
+      "openapi": "https://api.blvkware.dev/watchpin/v2/openapi.json",
+      "mcp": "https://api.blvkware.dev/watchpin/mcp",
+      "description": "Assess MCP servers, packages, content and release files in one call. Review evidence, unknowns and observation history.",
+      "url": "https://api.blvkware.dev/watchpin/v2/openapi.json",
+      "documentation": "https://blvkware.dev/watchpin/",
+      "status": "live",
+      "tools": [
+        "watchpin_assess",
+        "watchpin_history",
+        "watchpin_get_assessment"
+      ],
+      "representativeQueries": [
+        "check an MCP server and its packages",
+        "review a release before installation",
+        "retrieve assessment evidence"
+      ]
     }
   ],
   "collections": [],

@@ -77,6 +77,196 @@
           "description": "One CORDON page read for 0.0016 USDC on Base (6 decimals)."
         }
       }
+    },
+    "/watchpin/v2/assess": {
+      "post": {
+        "operationId": "watchpinAssess",
+        "summary": "Assess what an agent is about to connect to, install, download or read",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "server": {
+                    "type": "string",
+                    "description": "https URL of a remote MCP endpoint"
+                  },
+                  "inspect": {
+                    "description": "true: live inspection (10 credits). false: last record only. auto (default): inspect when there is no record or it is over 24 hours old.",
+                    "oneOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "auto"
+                        ]
+                      }
+                    ]
+                  },
+                  "pin": {
+                    "type": "string",
+                    "description": "Fingerprint from an earlier inspection, to report drift against it"
+                  },
+                  "packages": {
+                    "type": "array",
+                    "items": {},
+                    "description": "HALLUX identifiers, e.g. pkg.npm:react or {namespace, value, version}"
+                  },
+                  "command": {
+                    "type": "string",
+                    "description": "An install command; packages are extracted"
+                  },
+                  "repository": {
+                    "type": "string",
+                    "description": "GitHub owner/repo (checked by HALLUX)"
+                  },
+                  "release": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "github",
+                          "pypi",
+                          "huggingface"
+                        ]
+                      },
+                      "project": {
+                        "type": "string"
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "previous_sha256": {
+                        "type": "string"
+                      },
+                      "files": {
+                        "type": "array",
+                        "maxItems": 25,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "filename": {
+                              "type": "string"
+                            },
+                            "sha256": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "filename",
+                            "sha256"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "project"
+                    ]
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "Text or HTML to scan with CORDON (stored as SHA-256 only)"
+                  },
+                  "documentationUrl": {
+                    "type": "string",
+                    "description": "A public page to read and scan with CORDON"
+                  },
+                  "urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "URLs to check with HALLUX ORIGIN"
+                  },
+                  "brand": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assessment: verdict (ALLOW, UNVERIFIED, REVIEW, BLOCK), recommended_action, reasons, parts, unknowns, limits, coverage, history, billing, provenance"
+          },
+          "400": {
+            "description": "Invalid input; nothing was charged"
+          },
+          "401": {
+            "description": "Invalid API key"
+          },
+          "402": {
+            "description": "Every engine that applies needs credits"
+          }
+        }
+      },
+      "servers": [
+        {
+          "url": "https://api.blvkware.dev"
+        }
+      ]
+    },
+    "/watchpin/v2/assessments/{id}": {
+      "get": {
+        "operationId": "watchpinAssessment",
+        "summary": "Retrieve a stored assessment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored assessment"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "servers": [
+        {
+          "url": "https://api.blvkware.dev"
+        }
+      ]
+    },
+    "/watchpin/v2/history": {
+      "get": {
+        "operationId": "watchpinHistory",
+        "summary": "Observation history for one subject across engines (counts; full rows for Team and Feed keys)",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "History"
+          }
+        }
+      },
+      "servers": [
+        {
+          "url": "https://api.blvkware.dev"
+        }
+      ]
     }
   },
   "x-service-info": {
