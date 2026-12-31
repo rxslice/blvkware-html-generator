@@ -93,6 +93,11 @@ ul{color:var(--soft);padding-left:1.2em}li+li{margin-top:6px}
 </section>
 
 <section class="block" id="api">
+<h2>Connect Watchpin over MCP</h2>
+<p>Use Streamable HTTP with the endpoint below. No key is needed within the free allowance.</p>
+<pre><code>https://api.blvkware.dev/watchpin/mcp</code></pre>
+<p>Start with <code>watchpin_history</code> for an exact subject. Use <code>watchpin_assess</code> to run checks and <code>watchpin_get_assessment</code> to retrieve a saved result. Keep the ID private. The MCP tool uses cached server records unless you request a live inspection. Engine charges apply.</p>
+<p><a href="/.well-known/mcp/watchpin.json">MCP server card</a> · <a href="/.well-known/agent-skills/watchpin/SKILL.md">Agent instructions</a></p>
 <h2>The request</h2>
 <p>Send any combination of fields. Watchpin validates the whole request before any engine is charged.</p>
 <pre class="code">curl https://api.blvkware.dev/watchpin/v2/assess \
