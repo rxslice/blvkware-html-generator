@@ -1,1 +1,31 @@
-*{box-sizing:border-box}dialog,button,input,select,textarea{font:15px/1.45 system-ui;color:#f2f5e8;background:#161c15;border:1px solid #53644a;border-radius:12px;padding:10px}button,summary{cursor:pointer}button:hover,button:focus-visible{border-color:#ddff72}#launch,form button{background:#d7f75e;color:#131610;font-weight:700}#launch{position:fixed;z-index:10000;bottom:16px;right:16px;border-radius:30px;padding:12px 18px;box-shadow:0 6px 24px #0006}dialog{width:min(400px,96vw);max-height:92dvh;padding:0;position:fixed;inset:auto 2vw 3vh auto;margin:0;box-shadow:0 18px 60px #0008}dialog::backdrop{background:#0006}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #394732;padding:12px 16px}#close{margin-left:auto;font-size:22px;padding:2px 12px}section{padding:15px;max-height:calc(92dvh - 84px);overflow:auto}#log{max-height:30dvh;overflow:auto;overflow-wrap:anywhere}p{background:#283124;padding:12px;margin:0 0 10px;border-radius:10px}.user{background:#3e4936;margin-left:24px}small,label{color:#c3ccb9;font-size:13px}summary,a{color:#d7f75e}details{margin-top:12px}form,#quick{display:flex;gap:6px;margin:10px 0}#quick{flex-wrap:wrap}#quick button{font-size:13px;padding:6px}#chat input{min-width:0;flex:1}#ticket{flex-direction:column}p:empty{display:none}button:disabled{opacity:.6}.talk #mouth{transform-origin:center 38px;animation:speak .18s infinite alternate}@keyframes speak{to{transform:scaleY(4)}}@media(prefers-reduced-motion:reduce){.talk #mouth{animation:none}}
+*{box-sizing:border-box}dialog,button,input,select,textarea{font:15px/1.45 system-ui;color:#f2f5e8;background:#161c15;border:1px solid #53644a;border-radius:12px;padding:10px}button,summary{cursor:pointer}button:hover,button:focus-visible{border-color:#ddff72}#launch,form button{background:#d7f75e;color:#131610;font-weight:700}#launch{position:fixed;z-index:10000;bottom:16px;right:16px;border-radius:30px;padding:12px 18px;box-shadow:0 6px 24px #0006}dialog{width:min(400px,96vw);max-height:92dvh;padding:0;position:fixed;inset:auto 2vw 3vh auto;margin:0;box-shadow:0 18px 60px #0008}dialog::backdrop{background:#0006}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #394732;padding:12px 16px}#close{margin-left:auto;font-size:22px;padding:2px 12px}section{padding:15px;max-height:calc(92dvh - 84px);overflow:auto}#log{max-height:30dvh;overflow:auto;overflow-wrap:anywhere}p{background:#283124;padding:12px;margin:0 0 10px;border-radius:10px}.user{background:#3e4936;margin-left:24px}small,label{color:#c3ccb9;font-size:13px}summary,a{color:#d7f75e}details{margin-top:12px}form,#quick{display:flex;gap:6px;margin:10px 0}#quick{flex-wrap:wrap}#quick button{font-size:13px;padding:6px}#chat input{min-width:0;flex:1}#ticket{flex-direction:column}p:empty{display:none}button:disabled{opacity:.6}
+#launch{display:flex;align-items:center;gap:9px;padding:6px 16px 6px 6px}
+#launch span,#face,#face i{background:url(/assets/vera/portrait-v1.webp) 0 0/200% 200% no-repeat}
+#launch span{width:38px;height:38px;border-radius:50%}
+dialog[open]{display:flex;flex-direction:column;overflow:hidden;width:min(422px,96vw)}
+header{flex:none;padding:0;gap:18px;background:linear-gradient(110deg,#242d2b,#101613);position:relative}
+#face{width:min(44%,22dvh);aspect-ratio:1;position:relative;flex:none}
+#face[data-pose="1"]{background-position:100% 0}
+#face[data-pose="2"]{background-position:0 100%}
+#face i{position:absolute;inset:0;background-position:100% 100%;clip-path:inset(23% 0 55%);opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open] #face i{animation:blink 8.7s infinite}
+ @keyframes blink{0%,31%,33%,82%,84%,100%{opacity:0}31.6%,32.4%,82.6%,83.4%{opacity:1}}
+}
+#identity{display:grid;gap:3px}
+#identity strong{font-size:22px;letter-spacing:.09em}
+#presence{display:flex;align-items:center;gap:7px;font-size:13px;color:#daf982;margin-top:6px}
+#presence:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+#close{position:absolute;right:7px;top:7px;border:0;background:transparent}
+section{min-height:0}
+#sound,#listen{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sound{margin:0 0 12px}
+#voice{accent-color:#d7f75e;vertical-align:middle}
+#log{max-height:23dvh}
+@media(max-height:540px),(max-width:360px){
+ header{gap:10px}
+ #face{width:84px}
+ #identity strong{font-size:16px}
+ #presence{margin:0}
+ #log{max-height:32dvh}
+}

@@ -1,13 +1,13 @@
-import {cards,route,sensitive} from './desk.mjs?v=786233ccb72e'
+import {cards,route,sensitive} from './desk.mjs?v=c14102f3a069'
 const root=document.createElement('div')
 document.body.append(root)
 const ui=root.attachShadow({mode:'open'})
-ui.innerHTML='<link rel="stylesheet" href="/assets/vera.css">'+
-'<button id="launch" aria-haspopup="dialog">◉ Ask VERA · AI</button>'+
-'<dialog aria-label="VERA sales and support"><header><svg width="50" height="50" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="#d7f75e"/><rect x="9" y="11" width="42" height="38" rx="17" fill="#192016"/><g fill="#d7f75e"><ellipse cx="22" cy="26" rx="3" ry="5"/><ellipse cx="38" cy="26" rx="3" ry="5"/><rect id="mouth" x="24" y="37" width="12" height="2" rx="2"/></g></svg><strong>VERA<br><small>BlvkWare AI assistant</small></strong><button id="close" aria-label="Close">×</button></header>'+
+ui.innerHTML='<link rel="stylesheet" href="/assets/vera.css?v=portrait1">'+
+'<button id="launch" aria-haspopup="dialog"><span aria-hidden="true"></span>Ask VERA &middot; AI</button>'+
+'<dialog aria-label="VERA sales and support"><header><div id="face" aria-hidden="true"><i></i></div><div id="identity"><strong>VERA</strong><small>BlvkWare AI assistant</small><span id="presence">Ready</span></div><button id="close" aria-label="Close">×</button></header>'+
 '<section><div id="log" role="log"></div><div id="quick"><button>Stripe upgrade</button><button>Feed</button><button>Support</button><button>Meeting</button></div>'+
 '<small id="thinking" aria-live="polite"></small><form id="chat"><input aria-label="Question" placeholder="Ask about a product" required maxlength="300"><button>Ask</button></form>'+
-'<div><button id="mic">Speak</button> <div id="listen"><label><input type="checkbox" id="voice"> Read aloud</label><div id="controls" hidden><button id="replay">Replay</button> <small id="audioNote" aria-live="polite"></small></div></div></div>'+
+'<div id="sound"><button id="mic">Speak</button> <div id="listen"><label><input type="checkbox" id="voice"> Read aloud</label><div id="controls" hidden><button id="replay">Replay</button> <small id="audioNote" aria-live="polite"></small></div></div></div>'+
 '<small>Cloudflare AI uses your question and previous topic to select answers from our product guide. Microphone input may use your browser provider. Leave out secrets and personal data.</small>'+
 '<details><summary>Contact the team</summary><form id="ticket"><select name="kind" aria-label="Request type"><option>Assessment</option><option>Support</option><option>Meeting</option><option>Invoice</option><option>Sales</option></select><input name="email" type="email" placeholder="Work email" aria-label="Reply email" maxlength="200" required><textarea name="note" aria-label="Request" required minlength="8" maxlength="600" rows="4"></textarea><input name="website" hidden><label><input name="consent" type="checkbox" required> Send only this form to BlvkWare for a reply. Requests are queued for up to 30 days. No charge or booking.</label><button>Submit request</button></form><p role="status"></p><a href="mailto:russ@blvkware.dev">russ@blvkware.dev</a> · <a href="/privacy/">Privacy</a></details></section></dialog>'
 const $=s=>ui.querySelector(s),dialog=$('dialog'),ticket=$('#ticket'),voice=$('#voice'),log=$('#log'),field=$('#chat input')
@@ -83,6 +83,99 @@ const clips={
 
 let lastReply='', active
 const replay=$('#replay'),note=$('#audioNote')
+// Speech energy sampled at 60 ms intervals from the local MP3 recordings.
+const poses={
+ "book-0-78f930a436.mp3": "011222111222111100222112210210211111111110012112221111000",
+ "book-1-a4013aabb3.mp3": "0222222221111121112222211101111122211111100001211212211001100",
+ "book-2-9d38713aa2.mp3": "022222211122211011111111111000012122111111111000",
+ "catalog-0-0ae985d545.mp3": "011022211221111000012222220222112111110122221111111121110000001212222011111221022210121111111011101210",
+ "catalog-1-a2b052e527.mp3": "01121112212211211211111021222211111100",
+ "catalog-2-47aed1bb6e.mp3": "012112222112222111111221112211221111000",
+ "cordon-0-fc7037b7d0.mp3": "02221221101212101111111110000022122111112221222122211112221122111100000021221212222211211121110100",
+ "cordon-1-299856ee97.mp3": "010122211111100022101112222210221112222211221221111110102111101100",
+ "cordon-2-d4eb4ae477.mp3": "02212221111021111011111111000120222122222121111121111000",
+ "cordon-e3a7f1276d.mp3": "001222201221111111012111221111000",
+ "discount-0-2f5342f3f0.mp3": "012211211221121002111111011022221112221111100",
+ "discount-1-21d344b940.mp3": "022222122222211111111100122221122211111122001111110000002222122222111111210112101111000",
+ "discount-2-d9a1dfed96.mp3": "02211122002222122211101112212201121112100100",
+ "discount-3-05fd5abf3a.mp3": "01212222211211221111111101211211221111111100",
+ "evidence-0-60a0f3331a.mp3": "001222112221111210102221111111000222221221102102222112211111111000001221121110121101121111111111100",
+ "evidence-1-025cae61ef.mp3": "01222221122212122111111211011000",
+ "evidence-2-f721f6b53b.mp3": "012222222222111011111111111111100002201122112221111101110100",
+ "evidence-3-30e6d20f50.mp3": "00121122202110000222122222122211222211211101111110110000000122221222221100211112111111111121121111222221110111111111111000",
+ "feed-0-d5c0b43fae.mp3": "01112022222212221111222111101211100000002112112211222211212211111111100000221222221211222110122221111111111111111100",
+ "feed-1-8c018727b1.mp3": "0221221221111111000222222101111011111100",
+ "feed-2-c80cfa7eb5.mp3": "01221221221121111121111110000212112222111000",
+ "file-0-4922bb833b.mp3": "0012222222211111111100000221222212212221111120012111101111211111100",
+ "file-1-0ab7c48561.mp3": "0022222222210222111122210221112221111111000000022222120022222211221111222211100001212221011201212211211111111000",
+ "file-3a2917182d.mp3": "002222221112111111001211122211211110000",
+ "hallux-0-1058f7b0ce.mp3": "0122011212112111000001222212222111221122122212111111111111211111111110000002211222220022111122222112222112222212101211111110001211122111111000",
+ "hallux-1-3daf776de7.mp3": "02212221211121212211111111000222221211211110000",
+ "hallux-2-16a3e2d20b.mp3": "0222212222222102111122122112111110000002111222220022111222221121221112110000221211111111001100",
+ "hallux-91ce639c92.mp3": "0012122121122111121111110012212211011100",
+ "hello-570ad7d6bc.mp3": "00122221022212211110000000221222211200122222221122122111001111102221121112221111111100000022222220121111100",
+ "human-0-628bbbb186.mp3": "01212221102222012210111111111000002211122022112211110100",
+ "human-1-8eab0c446b.mp3": "011122112221111110000012211211122111100222211212211111111212111111111000012222121122121121111100",
+ "human-2-5532dc9665.mp3": "001212221122112221111000",
+ "invoice-0-5c66c8c677.mp3": "00222212221012201221111111111110000000121221112122211222202102212221122211111222112111111101111111122111011100",
+ "invoice-1-481b1e902c.mp3": "011221222111211000001212112211211122110121111100",
+ "invoice-2-e176d57de9.mp3": "0121102221111122111111101000",
+ "invoice-3-635a91998a.mp3": "00122222012111011101221222211222111111100",
+ "mic-error-eca7c761ba.mp3": "0112221221121021122212211111000000022211122110221112111112111000",
+ "payment-0-a654bf7bc6.mp3": "022222111220112222111111111000022202202212221222111110122211111111211110000",
+ "payment-1-0d335c13fd.mp3": "01112221121212211222211122210111000",
+ "payment-2-27e133a374.mp3": "0111211211221110121012211111010111110000012212101122211110021122222212221111011110000",
+ "payment-3-3d72457183.mp3": "01211012222111212112112111111000",
+ "pricing-0-6e028141af.mp3": "00222211110011221221222211101211111100011122101211110111112222200221011222221121211112111101210111111111001100",
+ "pricing-1-9f81a2a1c7.mp3": "0012211122210222112111111100",
+ "pricing-2-329ce05f15.mp3": "0122222112211111122111110000022022122211211211111011122222111111111000",
+ "privacy-0-b380d90230.mp3": "0122112202211110011221111111111000001221222220121112222111222111111011111000",
+ "privacy-1-7b6224e791.mp3": "01221102112221122111111000",
+ "privacy-2-55ee371df9.mp3": "022211012212112211001112112122211111221111111000",
+ "privacy-alert-7e826260f3.mp3": "00122211222221112222211112111111000000222221121111111222111111111100",
+ "refund-0-0b037d7aeb.mp3": "01222212112221101211111100000022211221221222222111111111101222210101210121112101110100",
+ "refund-1-079c892447.mp3": "0021122211222211122100111211221210211111100",
+ "scope-0-e7393c45bf.mp3": "01122211221221111111111000022222002211111011111021111000",
+ "scope-1-d5868625f9.mp3": "022112211221121112221122111221110000002221222220222221022211112211111100",
+ "scope-2-d91b946357.mp3": "0222222112221021111111000021210112112111022112211111111110100",
+ "scope-3-089ea384cc.mp3": "01200222211100000222122211112111121222222221211111110111011021110000",
+ "stripe-0-13d0b2c018.mp3": "00220122222212221111110122212111122212212111111110000002220120022220122211210011111100",
+ "stripe-1-b455229745.mp3": "022122022212122111111110111110000012221021111111100000121122222122111111111101000121211222122222211111110212102121110211111000",
+ "stripe-2-c300a6b530.mp3": "01211122212221122220011111112120121121111000",
+ "support-0-fc6a72e2d3.mp3": "00222211122111111111000001222212221212210022211022211211112112111111211111000",
+ "support-1-3a78cb0a6c.mp3": "002222212211111001211220112111211210111000",
+ "support-2-76ec3d9a2c.mp3": "002222211211211111111100001221112222111112121111111100",
+ "support-3-7635f624bc.mp3": "02212220022121101000001122222222221211222112211122210111100012211012110121011100",
+ "watchpin-0-1715ae2f90.mp3": "022112210122222112201121122122011111111100000022122222211220111211001211222121111211111100",
+ "watchpin-1-a586e511fe.mp3": "0122212212101111100001211111222210221111222211222211210111111111101100",
+ "watchpin-2-929e783d05.mp3": "012222222211121111222122121111111111001101211111111000002222111111111000",
+ "watchpin-3-4c33c6f9fa.mp3": "020122212111222211111111000002111222222212211111100",
+ "watchpin-6eca547a2a.mp3": "002212222121112111111100012112221101111000"
+}
+const face=$('#face'), motion=matchMedia('(prefers-reduced-motion: reduce)')
+let frame
+function presence(){
+ $('#presence').textContent=recognition?'Listening':pending?'Checking guide':dialog.classList.contains('talk')?'Speaking':'Ready'
+}
+function rest(){
+ cancelAnimationFrame(frame)
+ face.dataset.pose='0'
+ dialog.classList.remove('talk')
+ presence()
+}
+function animate(player){
+ rest()
+ dialog.classList.add('talk')
+ presence()
+ const track=poses[player.src.split('/').pop()]
+ function tick(){
+  if(active!==player||player.paused||!dialog.open)return rest()
+  const pose=motion.matches?'0':track?.[Math.floor(player.currentTime/.06)]||'0'
+  if(face.dataset.pose!==pose)face.dataset.pose=pose
+  frame=requestAnimationFrame(tick)
+ }
+ tick()
+}
 function silence(){
  const player=active
  active=null
@@ -92,7 +185,7 @@ function silence(){
   player.load()
  }
  replay.textContent='Replay'
- dialog.classList.remove('talk')
+ rest()
  note.textContent=''
 }
 function read(){
@@ -104,10 +197,12 @@ function read(){
  if(!file){note.textContent='Audio unavailable for this reply.';return}
  const player=active=new Audio('/assets/vera/'+file)
  replay.textContent='Stop'
- player.onplaying=()=>{if(active===player)dialog.classList.add('talk')}
+ player.onplaying=()=>{if(active===player)animate(player)}
+ player.onwaiting=()=>{if(active===player)rest()}
  player.onended=()=>{
   if(active!==player)return
   if(!files.length)return silence()
+  rest()
   player.src='/assets/vera/'+files.shift()
   player.play().catch(player.onerror)
  }
@@ -155,6 +250,7 @@ function cancelQuestion(){
  pending?.abort()
  pending=null
  $('#thinking').textContent=''
+ presence()
 }
 async function ask(q){
  if(!q.trim())return
@@ -163,6 +259,7 @@ async function ask(q){
  if(sensitive(q)||q.length>300)return say('Please remove email addresses, credentials and payment details.')
  say(q,true)
  const turn=pending=new AbortController()
+ presence()
  $('#thinking').textContent='Checking the product guide…'
  const timeout=setTimeout(()=>turn.abort(),5000)
  let parts=[]
@@ -211,9 +308,9 @@ $('#mic').onclick=()=>{
  let transcript,failed
  recognition.onresult=e=>{transcript=e.results[0][0].transcript}
  recognition.onerror=e=>{failed=e.error!=='aborted'}
- recognition.onend=()=>{recognition=null;$('#mic').textContent='Speak';if(dialog.open){if(transcript)ask(transcript);else if(failed)say('Voice input is unavailable. Please type your question instead.')}}
+ recognition.onend=()=>{recognition=null;presence();$('#mic').textContent='Speak';if(dialog.open){if(transcript)ask(transcript);else if(failed)say('Voice input is unavailable. Please type your question instead.')}}
  $('#mic').textContent='Stop listening'
- try{recognition.start()}catch{recognition=null;$('#mic').textContent='Speak';say('Voice input is unavailable. Please type your question instead.')}
+ try{recognition.start();presence()}catch{recognition=null;presence();$('#mic').textContent='Speak';say('Voice input is unavailable. Please type your question instead.')}
 }
 ticket.onsubmit=async e=>{
  e.preventDefault()
