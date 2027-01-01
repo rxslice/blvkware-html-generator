@@ -3,7 +3,21 @@ import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 
 const widget=readFileSync(new URL('../site/vera.mjs',import.meta.url),'utf8')
-const analyze=runInNewContext(widget.slice(widget.indexOf('const clamp='),widget.indexOf('function draw('))+'\nanalyze')
+const {analyze,articulate,speechMap}=runInNewContext(widget.slice(widget.indexOf('const speechMap='),widget.indexOf('function draw('))+'\n;({analyze,articulate,speechMap})')
+import clips from '../site/vera-clips.mjs'
+assert.deepEqual(Object.keys(speechMap).sort(),Object.values(clips).sort())
+for(const [loudness,cues] of Object.values(speechMap)){
+ assert(loudness>-35&&loudness<-10)
+ let end=0
+ for(const [start,width,kind] of cues){
+  assert(start>=end&&width>=3&&'mpuf'.includes(kind))
+  end=start+width
+ }
+}
+for(const kind of 'mp')assert.equal(articulate([[15,7,kind]],17,.9,.5)[0],0)
+assert.equal(articulate([[15,7,'f']],17,.9,.5)[2],1)
+assert.equal(articulate([[15,7,'u']],17,.9,.5)[1],1)
+assert.equal(articulate([[15,7,'p']],30,.9,.5)[0],.9)
 function sample(hz,level,rate){
  const data=new Float32Array(rate)
  for(let i=rate/5;i<rate*.8;i++)data[i]=level*Math.sin(2*Math.PI*hz*i/rate)
@@ -24,3 +38,4 @@ for(const rate of [24000,44100,48000]){
 }
 assert.throws(()=>sample(0,0,48000),/Silent clip/)
 console.log('VERA speech envelope, consonant, timing and peak checks passed')
+assert.equal(articulate([[10,3,'p'],[13,7,'f']],11,.9,.5)[0],0)

@@ -8,18 +8,11 @@ header{flex:none;padding:0;gap:18px;background:linear-gradient(110deg,#242d2b,#1
 #face b,#face em,#face i{position:absolute;inset:0;pointer-events:none}
 #face b,#face em{
  mask-image:radial-gradient(ellipse 16% 13% at 53% 59%,black 62%,transparent);
- transform-origin:53% 57%;transform:scaleX(var(--width,1))
+ transform-origin:53% 57%;transform:scale(var(--width,1),var(--bite,1))
 }
 #face b{background-position:100% 0;opacity:var(--part,0)}
 #face em{background-position:0 100%;opacity:var(--wide,0)}
 #face i{background-position:100% 100%;mask-image:linear-gradient(transparent 24%,black 31% 39%,transparent 46%);opacity:0}
-@media(prefers-reduced-motion:no-preference){
- dialog[open] #face i{animation:blink 13s infinite}
- @keyframes blink{
-  0%,19%,20.6%,53%,54.5%,60%,61.4%,93%,94.6%,100%{opacity:0}
-  19.55%,19.9%,53.5%,53.8%,60.45%,60.7%,93.5%,93.85%{opacity:1}
- }
-}
 #identity{display:grid;gap:3px}
 #identity strong{font-size:22px;letter-spacing:.09em}
 #presence{display:flex;align-items:center;gap:7px;font-size:13px;color:#daf982;margin-top:6px}
