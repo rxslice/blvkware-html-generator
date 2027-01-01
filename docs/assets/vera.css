@@ -30,3 +30,25 @@ section{min-height:0}
  #presence{margin:0}
  #log{max-height:32dvh}
 }
+
+#face .eyes,#face .brows,#face .chin,#face .breath{position:absolute;inset:0;pointer-events:none;background:url(/assets/vera/portrait-v1.webp) 0 0/200% 200% no-repeat}
+#face .eyes{
+ mask-image:radial-gradient(ellipse 4.3% 1.95% at 42.5% 36.35%,black 57%,transparent),radial-gradient(ellipse 4.3% 2% at 60.6% 35.5%,black 57%,transparent);
+ transform:translate(var(--gx,0),var(--gy,0))
+}
+#face .brows{mask-image:radial-gradient(ellipse 8% 3.5% at 42% 31%,black 55%,transparent),radial-gradient(ellipse 8% 3.5% at 61% 30%,black 55%,transparent)}
+#face .chin{mask-image:radial-gradient(ellipse 14% 7% at 53% 67%,black 45%,transparent)}
+#face .breath{mask-image:linear-gradient(transparent 72%,black 96%)}
+@media(prefers-reduced-motion:no-preference){
+ #face .eyes{transition:transform 86ms cubic-bezier(.24,.86,.38,1)}
+ #face .brows{transition:transform .32s ease-out}
+ #face[data-expression="ask"] .brows{transform:translateY(-.58%)}
+ #face[data-expression="listen"] .brows{transform:translateY(-.36%)}
+ #face[data-expression="think"] .brows{transform:translateY(.22%)}
+ #face .chin{transform:translateY(var(--jaw,0));transition:transform 55ms linear}
+ dialog[open] .breath{animation:vera-breathe 4.85s ease-in-out infinite}
+ @keyframes vera-breathe{0%,100%{transform:translateY(0)}41%{transform:translateY(-.52%)}}
+}
+#mode{padding:4px 6px;font-size:13px;max-width:130px}
+#listen{gap:6px}
+#controls button{padding:5px 9px}

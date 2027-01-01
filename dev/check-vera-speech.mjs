@@ -39,3 +39,38 @@ for(const rate of [24000,44100,48000]){
 assert.throws(()=>sample(0,0,48000),/Silent clip/)
 console.log('VERA speech envelope, consonant, timing and peak checks passed')
 assert.equal(articulate([[10,3,'p'],[13,7,'f']],11,.9,.5)[0],0)
+
+import {cards} from '../site/desk.mjs'
+const liveCode=widget.slice(widget.indexOf('function spokenText('),widget.indexOf('async function read('))
+const {estimate,spokenText,livePose,speechTrack}=runInNewContext(liveCode+';({estimate,spokenText,livePose,speechTrack})',{cards})
+assert.match(estimate('How much for 12,500 Hallux identifiers?').answer,/\$10\.00/)
+assert.match(estimate('what about 25k?','cordon').answer,/\$40\.00/)
+assert.match(estimate('1 page').answer,/\$0\.0016/)
+for(const q of ['Hallux 500 pages','-50 pages','0 packages','1000001 pages','100K annual plan','send a $99 invoice'])assert.equal(estimate(q),undefined)
+assert.equal(spokenText('$0.0008 per API'),'0 point zero zero zero eight dollars per A P I')
+assert.equal(spokenText('$1.01'),'1 dollar and 1 cent')
+const testTrack=speechTrack('please move',1)
+assert.equal(livePose(testTrack,.001)[0],0)
+assert.equal(livePose(testTrack,testTrack.duration+1)[0],0)
+const queue=[],timers=new Map(),events=[]
+let id=0
+const run=new AbortController()
+const sandbox={
+ selectedVoice:{name:'Test',lang:'en-US'},active:run,engine:{speak:u=>queue.push(u),cancel:()=>events.push('cancel')},
+ SpeechSynthesisUtterance:class{constructor(text){this.text=text}},performance:{now:()=>1234},
+ presence(){},dialog:{classList:{add(){}}},pose(...args){events.push(args)},motion:{matches:false},
+ frame:0,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:fn=>{timers.set(++id,fn);return id},clearTimeout:k=>timers.delete(k)
+}
+runInNewContext(liveCode+";speakLive(active,['It costs $5.','What about you?'])",sandbox)
+assert.equal(queue[0].text,'It costs 5 dollars.')
+queue[0].onstart()
+queue[0].onboundary({name:'word',charIndex:3})
+queue[0].onend()
+assert.equal(timers.size,1)
+;[...timers.values()][0]()
+assert(queue[1].pitch>queue[0].pitch)
+assert(queue[1].rate>queue[0].rate)
+run.abort()
+assert.equal(events.at(-1),'cancel')
+assert.equal(queue[1].onstart,null)
+console.log('VERA dynamic estimates, speech timing and simulated device voice checks passed')
