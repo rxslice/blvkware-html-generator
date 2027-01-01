@@ -1,4 +1,4 @@
-import {cards,route,sensitive} from './desk.mjs?v=c14102f3a069'
+import {cards,route,sensitive} from './desk.mjs?v=786233ccb72e'
 const root=document.createElement('div')
 document.body.append(root)
 const ui=root.attachShadow({mode:'open'})
