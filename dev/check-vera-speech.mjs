@@ -56,7 +56,7 @@ const queue=[],timers=new Map(),events=[]
 let id=0
 const run=new AbortController()
 const sandbox={
- selectedVoice:{name:'Test',lang:'en-US'},active:run,engine:{speak:u=>queue.push(u),cancel:()=>events.push('cancel')},
+ mode:{value:'live'},selectedVoice:{name:'Test',lang:'en-US'},active:run,engine:{speak:u=>queue.push(u),cancel:()=>events.push('cancel')},
  SpeechSynthesisUtterance:class{constructor(text){this.text=text}},performance:{now:()=>1234},
  presence(){},dialog:{classList:{add(){}}},pose(...args){events.push(args)},motion:{matches:false},
  frame:0,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:fn=>{timers.set(++id,fn);return id},clearTimeout:k=>timers.delete(k)
@@ -74,3 +74,15 @@ run.abort()
 assert.equal(events.at(-1),'cancel')
 assert.equal(queue[1].onstart,null)
 console.log('VERA dynamic estimates, speech timing and simulated device voice checks passed')
+for(const key of ['cordon','hallux']){
+ const summary=cards[key][1].split(/(?<=[.?]) /).find(line=>line.includes('$0.00')&&!line.includes('ORIGIN'))
+ assert(clips[summary])
+}
+const selector=widget.slice(widget.indexOf('const engine='),widget.indexOf('function spokenText('))
+for(const [available,expected] of [[[],'studio'],[[{name:'Google US English',lang:'en-US',localService:false}],'studio'],[[{name:'Samantha',lang:'en-US',localService:true}],'live']]){
+ const choice={options:[{},{},{}],value:'studio'}
+ const helper={getVoices:()=>available}
+ runInNewContext(selector,{window:{speechSynthesis:helper,SpeechSynthesisUtterance:class{}},$:()=>choice,voice:{checked:false}})
+ assert.equal(choice.value,expected)
+ assert.equal(choice.hidden,!available.length)
+}

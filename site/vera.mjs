@@ -2,13 +2,13 @@ import {cards,route,sensitive} from './desk.mjs'
 const root=document.createElement('div')
 document.body.append(root)
 const ui=root.attachShadow({mode:'open'})
-ui.innerHTML='<link rel="stylesheet" href="/assets/vera.css?v=live4">'+
+ui.innerHTML='<link rel="stylesheet" href="/assets/vera.css?v=live5">'+
 '<button id="launch" aria-haspopup="dialog"><span aria-hidden="true"></span>Ask VERA &middot; AI</button>'+
 '<dialog aria-label="VERA sales and support"><header><div id="face" aria-hidden="true"><span class="breath"></span><span class="chin"></span><b></b><em></em><span class="eyes"></span><span class="brows"></span><i></i></div><div id="identity"><strong>VERA</strong><small>BlvkWare AI assistant</small><span id="presence">Ready</span></div><button id="close" aria-label="Close">×</button></header>'+
 '<section><div id="log" role="log"></div><div id="quick"><button>Stripe upgrade</button><button>Feed</button><button>Support</button><button>Meeting</button></div>'+
 '<small id="thinking" aria-live="polite"></small><form id="chat"><input aria-label="Question" placeholder="Ask about a product" required maxlength="300"><button>Ask</button></form>'+
-'<div id="sound"><button id="mic">Speak</button> <div id="listen"><label><input type="checkbox" id="voice"> Read aloud</label><div id="controls" hidden><select id="mode" aria-label="Voice" hidden><option value="studio">Studio</option><option value="live">Live voice</option></select> <button id="replay">Replay</button> <small id="audioNote" aria-live="polite"></small></div></div></div>'+
-'<small>Cloudflare AI uses your question and previous topic to select answers from our product guide. Microphone input may use your browser provider. Leave out secrets and personal data.</small>'+
+'<div id="sound"><button id="mic">Speak</button> <div id="listen"><label><input type="checkbox" id="voice"> Read aloud</label><div id="controls" hidden><select id="mode" aria-label="Voice" hidden><option value="studio">Studio</option><option value="live" hidden>Live · device</option><option value="online" hidden>Live · online</option></select> <button id="replay">Replay</button> <small id="audioNote" aria-live="polite"></small></div></div></div>'+
+'<small>Cloudflare AI uses your question and previous topic to select answers from our product guide. Online voice sends Vera’s reply to your browser’s speech provider. Microphone input may use your browser provider. Leave out secrets and personal data.</small>'+
 '<details><summary>Contact the team</summary><form id="ticket"><select name="kind" aria-label="Request type"><option>Assessment</option><option>Support</option><option>Meeting</option><option>Invoice</option><option>Sales</option></select><input name="email" type="email" placeholder="Work email" aria-label="Reply email" maxlength="200" required><textarea name="note" aria-label="Request" required minlength="8" maxlength="600" rows="4"></textarea><input name="website" hidden><label><input name="consent" type="checkbox" required> Send only this form to BlvkWare for a reply. Requests are queued for up to 30 days. No charge or booking.</label><button>Submit request</button></form><p role="status"></p><a href="mailto:russ@blvkware.dev">russ@blvkware.dev</a> · <a href="/privacy/">Privacy</a></details></section></dialog>'
 const $=s=>ui.querySelector(s),dialog=$('dialog'),ticket=$('#ticket'),voice=$('#voice'),log=$('#log'),field=$('#chat input')
 let prior,recognition
@@ -234,18 +234,24 @@ function unlock(){
 // Local voice selection stays stable for the life of the dialog.
 const engine=window.speechSynthesis
 const mode=$('#mode')
-let selectedVoice
+let selectedVoice,onlineVoice,studioSummary
 function refreshVoice(){
  if(!engine||!window.SpeechSynthesisUtterance)return
- const english=engine.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang)&&v.localService)
+ const english=engine.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang))
  const female=/samantha|ava\b|allison|susan|victoria|karen|moira|serena|zira|aria|jenny|sara\b|hazel|sonia|female|tessa|stephanie|joanna|salli|siri.*(2|4)\b/i
- const score=v=>(female.test(v.name)?20:0)+(/premium|natural|enhanced|neural/i.test(v.name)?8:0)+(/en[-_]US/i.test(v.lang)?3:0)+(v.default?1:0)
- const best=english.sort((a,b)=>score(b)-score(a))[0]
- if(!best)return
+ const score=v=>(female.test(v.name)||v.name==='Google US English'?20:0)+(/premium|natural|enhanced|neural/i.test(v.name)?8:0)+(/en[-_]US/i.test(v.lang)?3:0)+(v.default?1:0)
+ english.sort((a,b)=>score(b)-score(a))
+ const best=english.find(v=>v.localService)
+ onlineVoice=english.find(v=>!v.localService)
+ mode.options[1].hidden=!best
+ mode.options[2].hidden=!onlineVoice
+ mode.hidden=!(best||onlineVoice)
+ if(mode.value==='online'&&!onlineVoice||mode.value==='live'&&!best)mode.value='studio'
+ if(!best){selectedVoice=null;return}
  if(!selectedVoice){
   selectedVoice=best
   mode.hidden=false
-  if(female.test(best.name)&&!voice.checked&&/enhanced|premium|natural|neural|samantha|ava\b/i.test(best.name))mode.value='live'
+  if(mode.value==='studio'&&female.test(best.name)&&!voice.checked&&/enhanced|premium|natural|neural|samantha|ava\b/i.test(best.name))mode.value='live'
  }
 }
 refreshVoice()
@@ -282,7 +288,7 @@ function livePose(track,t){
  return [open*(.89+.11*Math.sin(Math.PI*pos)),/[ouw]/.test(ch) ? .94:0,/[fv]/.test(ch)?1:0]
 }
 function speakLive(run,lines){
- const speaker=selectedVoice
+ const speaker=mode.value==='online'?onlineVoice:selectedVoice
  let utterance,deadline,gap,clock,track,previous=[0,0,0],index=0
  run.signal.addEventListener('abort',()=>{
   clearTimeout(deadline)
@@ -291,7 +297,7 @@ function speakLive(run,lines){
  })
  function fail(){
   if(active!==run)return
-  if(index===0&&(clips[lastReply]||lines.every(line=>clips[line]))){mode.value='studio';return read(true)}
+  if(index===0&&(studioSummary||clips[lastReply]||lines.every(line=>clips[line]))){mode.value='studio';return read(true)}
   silence()
   note.textContent='Device speech paused. Tap Replay.'
  }
@@ -366,9 +372,10 @@ function estimate(q,prior){
 async function read(studioOnly=false){
  silence()
  if(!lastReply||!dialog.open||!voice.checked||recognition)return
- const lines=clips[lastReply]?[lastReply]:lastReply.split(/(?<=[.?]) /)
+ const lines=studioSummary?[studioSummary]:clips[lastReply]?[lastReply]:lastReply.split(/(?<=[.?]) /)
  const files=lines.map(line=>clips[line])
- const useLive=selectedVoice&&!studioOnly&&(mode.value==='live'||!files.every(Boolean))
+ const useLive=!studioOnly&&(mode.value==='online'&&onlineVoice||selectedVoice&&(mode.value==='live'||studioSummary))
+ if(studioSummary&&!useLive)note.textContent='Reading the unit rate. Your total is shown above.'
  if(!useLive&&!files.every(Boolean)){
   note.textContent='Live speech needs an English device voice.'
   return
@@ -438,7 +445,7 @@ async function read(studioOnly=false){
 }
 voice.onchange=()=>{refreshVoice();$('#controls').hidden=!voice.checked;voice.checked?read():silence()}
 replay.onclick=()=>active?silence():read()
-function say(message,user=false,url){
+function say(message,user=false,url,summary){
  const p=document.createElement('p')
  p.textContent=message
  if(user)p.className='user'
@@ -452,7 +459,7 @@ function say(message,user=false,url){
  log.append(p)
  while(log.children.length>20)log.firstChild.remove()
  log.scrollTop=log.scrollHeight
- if(!user){lastReply=message;if(voice.checked)read()}
+ if(!user){studioSummary=summary;lastReply=message;if(voice.checked)read()}
 }
 say("Hi, I'm Vera. I can help with pricing, a Stripe upgrade, or an API error. What are you working on?")
 function hint(){
@@ -484,7 +491,8 @@ async function ask(q){
  const quote=estimate(q,prior)
  if(quote){
   prior=quote.key
-  return say(quote.answer,false,'https://blvkware.dev/pricing/')
+  const summary=cards[quote.key][1].split(/(?<=[.?]) /).find(line=>line.includes('$0.00')&&!line.includes('ORIGIN'))
+  return say(quote.answer,false,'https://blvkware.dev/pricing/',summary)
  }
  const turn=pending=new AbortController()
  presence()
