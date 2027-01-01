@@ -2,9 +2,9 @@ import {cards,route,sensitive} from './desk.mjs?v=786233ccb72e'
 const root=document.createElement('div')
 document.body.append(root)
 const ui=root.attachShadow({mode:'open'})
-ui.innerHTML='<link rel="stylesheet" href="/assets/vera.css?v=portrait1">'+
+ui.innerHTML='<link rel="stylesheet" href="/assets/vera.css?v=speech2">'+
 '<button id="launch" aria-haspopup="dialog"><span aria-hidden="true"></span>Ask VERA &middot; AI</button>'+
-'<dialog aria-label="VERA sales and support"><header><div id="face" aria-hidden="true"><i></i></div><div id="identity"><strong>VERA</strong><small>BlvkWare AI assistant</small><span id="presence">Ready</span></div><button id="close" aria-label="Close">×</button></header>'+
+'<dialog aria-label="VERA sales and support"><header><div id="face" aria-hidden="true"><b></b><em></em><i></i></div><div id="identity"><strong>VERA</strong><small>BlvkWare AI assistant</small><span id="presence">Ready</span></div><button id="close" aria-label="Close">×</button></header>'+
 '<section><div id="log" role="log"></div><div id="quick"><button>Stripe upgrade</button><button>Feed</button><button>Support</button><button>Meeting</button></div>'+
 '<small id="thinking" aria-live="polite"></small><form id="chat"><input aria-label="Question" placeholder="Ask about a product" required maxlength="300"><button>Ask</button></form>'+
 '<div id="sound"><button id="mic">Speak</button> <div id="listen"><label><input type="checkbox" id="voice"> Read aloud</label><div id="controls" hidden><button id="replay">Replay</button> <small id="audioNote" aria-live="polite"></small></div></div></div>'+
@@ -83,135 +83,159 @@ const clips={
 
 let lastReply='', active
 const replay=$('#replay'),note=$('#audioNote')
-// Speech energy sampled at 60 ms intervals from the local MP3 recordings.
-const poses={
- "book-0-78f930a436.mp3": "011222111222111100222112210210211111111110012112221111000",
- "book-1-a4013aabb3.mp3": "0222222221111121112222211101111122211111100001211212211001100",
- "book-2-9d38713aa2.mp3": "022222211122211011111111111000012122111111111000",
- "catalog-0-0ae985d545.mp3": "011022211221111000012222220222112111110122221111111121110000001212222011111221022210121111111011101210",
- "catalog-1-a2b052e527.mp3": "01121112212211211211111021222211111100",
- "catalog-2-47aed1bb6e.mp3": "012112222112222111111221112211221111000",
- "cordon-0-fc7037b7d0.mp3": "02221221101212101111111110000022122111112221222122211112221122111100000021221212222211211121110100",
- "cordon-1-299856ee97.mp3": "010122211111100022101112222210221112222211221221111110102111101100",
- "cordon-2-d4eb4ae477.mp3": "02212221111021111011111111000120222122222121111121111000",
- "cordon-e3a7f1276d.mp3": "001222201221111111012111221111000",
- "discount-0-2f5342f3f0.mp3": "012211211221121002111111011022221112221111100",
- "discount-1-21d344b940.mp3": "022222122222211111111100122221122211111122001111110000002222122222111111210112101111000",
- "discount-2-d9a1dfed96.mp3": "02211122002222122211101112212201121112100100",
- "discount-3-05fd5abf3a.mp3": "01212222211211221111111101211211221111111100",
- "evidence-0-60a0f3331a.mp3": "001222112221111210102221111111000222221221102102222112211111111000001221121110121101121111111111100",
- "evidence-1-025cae61ef.mp3": "01222221122212122111111211011000",
- "evidence-2-f721f6b53b.mp3": "012222222222111011111111111111100002201122112221111101110100",
- "evidence-3-30e6d20f50.mp3": "00121122202110000222122222122211222211211101111110110000000122221222221100211112111111111121121111222221110111111111111000",
- "feed-0-d5c0b43fae.mp3": "01112022222212221111222111101211100000002112112211222211212211111111100000221222221211222110122221111111111111111100",
- "feed-1-8c018727b1.mp3": "0221221221111111000222222101111011111100",
- "feed-2-c80cfa7eb5.mp3": "01221221221121111121111110000212112222111000",
- "file-0-4922bb833b.mp3": "0012222222211111111100000221222212212221111120012111101111211111100",
- "file-1-0ab7c48561.mp3": "0022222222210222111122210221112221111111000000022222120022222211221111222211100001212221011201212211211111111000",
- "file-3a2917182d.mp3": "002222221112111111001211122211211110000",
- "hallux-0-1058f7b0ce.mp3": "0122011212112111000001222212222111221122122212111111111111211111111110000002211222220022111122222112222112222212101211111110001211122111111000",
- "hallux-1-3daf776de7.mp3": "02212221211121212211111111000222221211211110000",
- "hallux-2-16a3e2d20b.mp3": "0222212222222102111122122112111110000002111222220022111222221121221112110000221211111111001100",
- "hallux-91ce639c92.mp3": "0012122121122111121111110012212211011100",
- "hello-570ad7d6bc.mp3": "00122221022212211110000000221222211200122222221122122111001111102221121112221111111100000022222220121111100",
- "human-0-628bbbb186.mp3": "01212221102222012210111111111000002211122022112211110100",
- "human-1-8eab0c446b.mp3": "011122112221111110000012211211122111100222211212211111111212111111111000012222121122121121111100",
- "human-2-5532dc9665.mp3": "001212221122112221111000",
- "invoice-0-5c66c8c677.mp3": "00222212221012201221111111111110000000121221112122211222202102212221122211111222112111111101111111122111011100",
- "invoice-1-481b1e902c.mp3": "011221222111211000001212112211211122110121111100",
- "invoice-2-e176d57de9.mp3": "0121102221111122111111101000",
- "invoice-3-635a91998a.mp3": "00122222012111011101221222211222111111100",
- "mic-error-eca7c761ba.mp3": "0112221221121021122212211111000000022211122110221112111112111000",
- "payment-0-a654bf7bc6.mp3": "022222111220112222111111111000022202202212221222111110122211111111211110000",
- "payment-1-0d335c13fd.mp3": "01112221121212211222211122210111000",
- "payment-2-27e133a374.mp3": "0111211211221110121012211111010111110000012212101122211110021122222212221111011110000",
- "payment-3-3d72457183.mp3": "01211012222111212112112111111000",
- "pricing-0-6e028141af.mp3": "00222211110011221221222211101211111100011122101211110111112222200221011222221121211112111101210111111111001100",
- "pricing-1-9f81a2a1c7.mp3": "0012211122210222112111111100",
- "pricing-2-329ce05f15.mp3": "0122222112211111122111110000022022122211211211111011122222111111111000",
- "privacy-0-b380d90230.mp3": "0122112202211110011221111111111000001221222220121112222111222111111011111000",
- "privacy-1-7b6224e791.mp3": "01221102112221122111111000",
- "privacy-2-55ee371df9.mp3": "022211012212112211001112112122211111221111111000",
- "privacy-alert-7e826260f3.mp3": "00122211222221112222211112111111000000222221121111111222111111111100",
- "refund-0-0b037d7aeb.mp3": "01222212112221101211111100000022211221221222222111111111101222210101210121112101110100",
- "refund-1-079c892447.mp3": "0021122211222211122100111211221210211111100",
- "scope-0-e7393c45bf.mp3": "01122211221221111111111000022222002211111011111021111000",
- "scope-1-d5868625f9.mp3": "022112211221121112221122111221110000002221222220222221022211112211111100",
- "scope-2-d91b946357.mp3": "0222222112221021111111000021210112112111022112211111111110100",
- "scope-3-089ea384cc.mp3": "01200222211100000222122211112111121222222221211111110111011021110000",
- "stripe-0-13d0b2c018.mp3": "00220122222212221111110122212111122212212111111110000002220120022220122211210011111100",
- "stripe-1-b455229745.mp3": "022122022212122111111110111110000012221021111111100000121122222122111111111101000121211222122222211111110212102121110211111000",
- "stripe-2-c300a6b530.mp3": "01211122212221122220011111112120121121111000",
- "support-0-fc6a72e2d3.mp3": "00222211122111111111000001222212221212210022211022211211112112111111211111000",
- "support-1-3a78cb0a6c.mp3": "002222212211111001211220112111211210111000",
- "support-2-76ec3d9a2c.mp3": "002222211211211111111100001221112222111112121111111100",
- "support-3-7635f624bc.mp3": "02212220022121101000001122222222221211222112211122210111100012211012110121011100",
- "watchpin-0-1715ae2f90.mp3": "022112210122222112201121122122011111111100000022122222211220111211001211222121111211111100",
- "watchpin-1-a586e511fe.mp3": "0122212212101111100001211111222210221111222211222211210111111111101100",
- "watchpin-2-929e783d05.mp3": "012222222211121111222122121111111111001101211111111000002222111111111000",
- "watchpin-3-4c33c6f9fa.mp3": "020122212111222211111111000002111222222212211111100",
- "watchpin-6eca547a2a.mp3": "002212222121112111111100012112221101111000"
-}
 const face=$('#face'), motion=matchMedia('(prefers-reduced-motion: reduce)')
-let frame
+let frame,context
 function presence(){
- $('#presence').textContent=recognition?'Listening':pending?'Checking guide':dialog.classList.contains('talk')?'Speaking':'Ready'
+ $('#presence').textContent=recognition?'Listening':pending?'Checking guide':dialog.classList.contains('talk')?'Speaking':active?'Preparing audio':'Ready'
 }
-function rest(){
- cancelAnimationFrame(frame)
- face.dataset.pose='0'
- dialog.classList.remove('talk')
- presence()
-}
-function animate(player){
- rest()
- dialog.classList.add('talk')
- presence()
- const track=poses[player.src.split('/').pop()]
- function tick(){
-  if(active!==player||player.paused||!dialog.open)return rest()
-  const pose=motion.matches?'0':track?.[Math.floor(player.currentTime/.06)]||'0'
-  if(face.dataset.pose!==pose)face.dataset.pose=pose
-  frame=requestAnimationFrame(tick)
- }
- tick()
+const clamp=x=>Math.max(0,Math.min(1,x))
+function pose(open=0,round=0){
+ face.dataset.pose=open>.59?'2':open>.08?'1':'0'
+ face.style.setProperty('--part',clamp(open*3.3).toFixed(3))
+ face.style.setProperty('--wide',clamp((open-.32)*1.55).toFixed(3))
+ face.style.setProperty('--width',(1-.12*round).toFixed(3))
 }
 function silence(){
- const player=active
+ const run=active
  active=null
- if(player){
-  player.pause()
-  player.removeAttribute('src')
-  player.load()
- }
+ run?.abort()
+ cancelAnimationFrame(frame)
+ pose()
+ dialog.classList.remove('talk')
  replay.textContent='Replay'
- rest()
  note.textContent=''
+ presence()
 }
-function read(){
+// Measure voiced energy, brightness and low-frequency dominance every 10 ms.
+// The lip cues are acoustic estimates. No transcript or microphone data is sent.
+function analyze(buffer){
+ const samples=buffer.getChannelData(0),rate=buffer.sampleRate,hop=Math.round(rate/100)
+ const low=1-Math.exp(-2*Math.PI*500/rate),mid=1-Math.exp(-2*Math.PI*2450/rate)
+ let bass=0,body=0
+ const frames=[]
+ for(let i=0;i<samples.length;i+=hop){
+  let energy=0,high=0,bottom=0
+  for(let j=i;j<Math.min(i+hop,samples.length);j++){
+   const x=samples[j]
+   bass+=low*(x-bass)
+   body+=mid*(x-body)
+   energy+=x*x
+   high+=(x-body)**2
+   bottom+=bass*bass
+  }
+  frames.push({level:Math.sqrt(energy/hop),hiss:high/(energy+1e-8),low:bottom/(energy+1e-8)})
+ }
+ const levels=frames.map(f=>f.level).sort((a,b)=>a-b)
+ const ref=Math.max(.01,levels[Math.floor(levels.length*.93)])
+ const voiced=f=>f.level>ref*.024
+ const onset=frames.findIndex(voiced)
+ if(onset<0)throw Error('Silent clip')
+ const first=Math.max(0,onset-5)
+ const last=Math.min(frames.length,frames.findLastIndex(voiced)+9)
+ for(const f of frames){
+  const power=clamp((f.level/ref-.035)*1.15)
+  f.open=Math.sqrt(power)*(1-.76*clamp(f.hiss*1.7))
+  f.round=clamp((f.low-.36)*2.1)*clamp(power*4)
+  f.deEss=clamp((f.hiss-.28)*2)*clamp(f.level/ref*5)
+ }
+ // Level clips consistently and soften bright consonants with a smooth gain envelope.
+ const gain=Math.min(2,.155/ref)
+ let scale=gain
+ for(let i=0;i<samples.length;i++){
+  const f=frames[Math.floor(i/hop)]
+  scale+=(gain*(1-.32*f.deEss)-scale)*200/rate
+  const x=samples[i]*scale
+  samples[i]=Math.abs(x)<.74?x:Math.sign(x)*(.74+.23*Math.tanh((Math.abs(x)-.74)/.23))
+ }
+ const offset=first/100
+ return {buffer,frames,offset,duration:Math.min(buffer.duration,last/100)-offset}
+}
+function draw(run){
+ if(active!==run)return
+ const stamp=context.getOutputTimestamp?.()
+ const now=stamp?.performanceTime>0?stamp.contextTime+(performance.now()-stamp.performanceTime)/1000:context.currentTime-(context.outputLatency||0)
+ const clip=run.timeline.find(c=>now>=c.start-.04&&now<c.end)
+ if(clip&&!motion.matches){
+  const index=Math.round(100*(now-clip.start+clip.offset+.03))
+  let open=0,round=0
+  for(let i=-3;i<=3;i++){
+   const f=clip.frames[index+i]
+   if(!f)continue
+   const weight=(4-Math.abs(i))/16
+   open+=weight*f.open
+   round+=weight*f.round
+  }
+  pose(open,round)
+ }else pose()
+ if(run.done&&now>=run.end)return silence()
+ frame=requestAnimationFrame(()=>draw(run))
+}
+function unlock(){
+ if(!window.AudioContext)return
+ context??=new AudioContext({latencyHint:'interactive'})
+ if(context.state!=='running')context.resume().catch(()=>{})
+}
+async function read(){
  silence()
  if(!lastReply||!dialog.open||!voice.checked||recognition)return
- const files=lastReply.split(/(?<=[.?]) /).map(s=>clips[s])
- if(clips[lastReply])files.splice(0,files.length,clips[lastReply])
- const file=files.every(Boolean)&&files.shift()
- if(!file){note.textContent='Audio unavailable for this reply.';return}
- const player=active=new Audio('/assets/vera/'+file)
+ const files=clips[lastReply]?[clips[lastReply]]:lastReply.split(/(?<=[.?]) /).map(s=>clips[s])
+ if(!files.every(Boolean)){note.textContent='Audio unavailable for this reply.';return}
+ const run=active=new AbortController()
+ let deadline
  replay.textContent='Stop'
- player.onplaying=()=>{if(active===player)animate(player)}
- player.onwaiting=()=>{if(active===player)rest()}
- player.onended=()=>{
-  if(active!==player)return
-  if(!files.length)return silence()
-  rest()
-  player.src='/assets/vera/'+files.shift()
-  player.play().catch(player.onerror)
+ presence()
+ try{
+  unlock()
+  if(!context)throw Error('Web Audio unavailable')
+  deadline=setTimeout(()=>{if(active===run&&!run.done){silence();note.textContent='Tap Replay to start audio.'}},10000)
+  run.signal.addEventListener('abort',()=>clearTimeout(deadline))
+  run.timeline=[]
+  const jobs=files.map(async file=>{
+   const r=await fetch('/assets/vera/'+file,{signal:run.signal})
+   if(!r.ok)throw Error('Missing clip')
+   return analyze(await context.decodeAudioData(await r.arrayBuffer()))
+  })
+  // Observe later failures while earlier sentences are still decoding.
+  for(const job of jobs)job.catch(()=>{})
+  await context.resume()
+  for(const job of jobs){
+   const clip=await job
+   if(active!==run)return
+   const source=context.createBufferSource()
+   source.buffer=clip.buffer
+   const volume=context.createGain()
+   source.connect(volume).connect(context.destination)
+   const start=Math.max(context.currentTime+.045,run.end?run.end+.14:0)
+   const end=run.end=start+clip.duration
+   volume.gain.setValueAtTime(0,start).linearRampToValueAtTime(1,start+.006)
+   volume.gain.setValueAtTime(1,end-.012).linearRampToValueAtTime(0,end)
+   source.start(start,clip.offset,clip.duration)
+   run.signal.addEventListener('abort',()=>{source.stop();source.disconnect();volume.disconnect()})
+   run.timeline.push({...clip,start,end})
+   if(run.timeline.length===1){
+    dialog.classList.add('talk')
+    presence()
+    draw(run)
+   }
+  }
+  clearTimeout(deadline)
+  run.done=true
+ }catch{
+  if(active!==run)return
+  clearTimeout(deadline)
+  const player=new Audio()
+  run.signal.addEventListener('abort',()=>player.pause())
+  player.onerror=()=>{if(active===run){silence();note.textContent='Audio unavailable. Tap Replay to try again.'}}
+  player.onended=()=>{
+   if(active!==run)return
+   if(!files.length)return silence()
+   player.src='/assets/vera/'+files.shift()
+   player.play().catch(player.onerror)
+  }
+  if(run.timeline?.length)return player.onerror()
+  player.onplaying=()=>{if(active===run){dialog.classList.add('talk');presence()}}
+  player.onended()
  }
- player.onerror=()=>{
-  if(active!==player)return
-  silence()
-  note.textContent='Audio unavailable. Tap Replay to try again.'
- }
- player.play().catch(player.onerror)
 }
 voice.onchange=()=>{$('#controls').hidden=!voice.checked;voice.checked?read():silence()}
 replay.onclick=()=>active?silence():read()
@@ -301,6 +325,7 @@ $('#mic').hidden=!Speech
 $('#mic').onclick=()=>{
  if(recognition){recognition.stop();return}
  stop()
+ try{unlock()}catch{}
  voice.checked=true
  $('#controls').hidden=false
  recognition=new Speech()
