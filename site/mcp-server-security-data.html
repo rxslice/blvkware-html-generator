@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>What remote MCP servers expose: a crawl of the official MCP Registry | BlvkWare</title>
-    <meta name="description" content="39,601 remote MCP servers from the official registry, inspected: 23.9% declare no tool annotations, 66.6% of side-effect tools say so. Live, open data.">
+    <meta name="description" content="40,131 remote MCP servers from the official registry, inspected: 23.7% declare no tool annotations, 66.6% of side-effect tools say so. Live, open data.">
     <link rel="canonical" href="https://blvkware.dev/mcp-server-security-data/">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <meta property="og:title" content="What remote MCP servers expose: a crawl of the official MCP Registry">
-    <meta property="og:description" content="39,601 remote MCP servers from the official registry, inspected: 23.9% declare no tool annotations, 66.6% of side-effect tools say so. Live, open data.">
+    <meta property="og:description" content="40,131 remote MCP servers from the official registry, inspected: 23.7% declare no tool annotations, 66.6% of side-effect tools say so. Live, open data.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://blvkware.dev/mcp-server-security-data/">
     <meta property="og:image" content="https://blvkware.dev/assets/og.png">
@@ -47,9 +47,9 @@
   {
    "@type": "Article",
    "headline": "What remote MCP servers expose: a crawl of the official MCP Registry",
-   "description": "39,601 remote MCP servers from the official registry, inspected: 23.9% declare no tool annotations, 66.6% of side-effect tools say so. Live, open data.",
-   "datePublished": "2027-01-01",
-   "dateModified": "2027-01-01",
+   "description": "40,131 remote MCP servers from the official registry, inspected: 23.7% declare no tool annotations, 66.6% of side-effect tools say so. Live, open data.",
+   "datePublished": "2027-01-02",
+   "dateModified": "2027-01-02",
    "author": {
     "@type": "Organization",
     "name": "BlvkWare",
@@ -74,7 +74,7 @@
   },
   {
    "@type": "Dataset",
-   "name": "Watchpin crawl of the official MCP Registry: remote server tool profiles, 2027-01-01",
+   "name": "Watchpin crawl of the official MCP Registry: remote server tool profiles, 2027-01-02",
    "description": "Aggregate counts from inspecting every reachable remote streamable-HTTP server listed in the official MCP Registry: crawl outcomes, tool annotations, side-effect tools, credential parameters, static-rule verdicts and protocol versions. No tool is called.",
    "creator": {
     "@type": "Organization",
@@ -94,7 +94,7 @@
     {
      "@type": "DataDownload",
      "encodingFormat": "application/json",
-     "contentUrl": "https://blvkware.dev/data/mcp-registry-security-2027-01-01.json"
+     "contentUrl": "https://blvkware.dev/data/mcp-registry-security-2027-01-02.json"
     },
     {
      "@type": "DataDownload",
@@ -168,26 +168,26 @@
     <div class="eyebrow">Original research · MCP servers</div>
     <h1>What remote MCP servers expose</h1>
 
-    <p class="lede">The official MCP Registry lists 83,298 remote server endpoints. Watchpin, BlvkWare's MCP inspector, contacts eligible endpoints the way an agent would, reads its tool list, and never calls a tool. As of 2027-01-01 it has profiled 39,601 servers and 461,931 tools. This page reports what they declare: how they label tools that change things, what they ask the model to hand over, and what static poisoning rules find.</p>
+    <p class="lede">The official MCP Registry lists 84,147 remote server endpoints. Watchpin, BlvkWare's MCP inspector, contacts eligible endpoints the way an agent would, reads its tool list, and never calls a tool. As of 2027-01-02 it has profiled 40,131 servers and 466,424 tools. This page reports what they declare: how they label tools that change things, what they ask the model to hand over, and what static poisoning rules find.</p>
 
     <p>Read the write-up of what held up and what did not: <a href="/state-of-mcp-security/">State of MCP security, December 2026</a>.</p>
 
     <div class="stats">
-        <div class="stat"><b>39,601</b><span>servers profiled</span></div>
-        <div class="stat"><b>23.9%</b><span>declare no tool annotations at all</span></div>
+        <div class="stat"><b>40,131</b><span>servers profiled</span></div>
+        <div class="stat"><b>23.7%</b><span>declare no tool annotations at all</span></div>
         <div class="stat"><b>66.6%</b><span>of tools that change things say so in annotations</span></div>
         <div class="stat"><b>3.4%</b><span>have a tool parameter named like a credential (about 4 in 10 sampled are real credentials)</span></div>
     </div>
-    <p class="live" id="live">Snapshot of 2027-01-01. The crawl continues; live counts load here.</p>
+    <p class="live" id="live">Snapshot of 2027-01-02. The crawl continues; live counts load here.</p>
 
     <p><a href="#drift-study">New study: separating tool changes from verdict changes</a></p>
     <h2>The short version</h2>
     <ul>
-        <li><strong>51.8% of contacted servers let any client read their tools.</strong> Of 74,422 endpoints contacted so far, 38,578 listed their tools, 17,658 (23.7%) answered 401 or 403, and 13,211 (17.8%) opt crawlers out in robots.txt. Another 7,285 listings declare a required credential header, so they were not contacted.</li>
-        <li><strong>70.4% of tools carry any MCP annotation hint</strong> of the four (readOnlyHint, destructiveHint, idempotentHint, openWorldHint), and 23.9% of servers annotate none of their tools. A client that relies on these hints to decide what needs confirmation has little to go on.</li>
-        <li><strong>66.6% of tools that change things declare it.</strong> 31,691 tools have names or descriptions that delete, send, pay, write, deploy or execute. 66.6% of them declare it with readOnlyHint false or destructiveHint true, and 3,446 on 2,089 servers claim readOnlyHint true. Do not read that last figure as 3,446 mislabelled tools: in a hand-read sample of 27, 1 was a real mismatch (see the precision audit below).</li>
-        <li><strong>3.4% of servers have a tool parameter named like a credential</strong> (9,313 tools): password, api_key, token, secret, seed and similar. In a hand-read sample of 28, 11 were real credentials the model is asked to pass, 7 were one-time handles from an earlier call, and 10 were not credentials at all (blockchain token addresses, random seeds, ids). Whatever the model puts in a real one passes through its context and the client's logs.</li>
-        <li><strong>A rule flag is not a verdict on intent.</strong> 2.9% of servers get BLOCK and 3.8% get REVIEW. In the latest of 7 hand reviews, of 1,145 BLOCK verdicts 5 were ordinary wording that the rules then learned to skip and 1,139 were debatable (1,131 of them endpoints of the one gateway with the report_bug tool); none was a confirmed attack.</li>
+        <li><strong>51.9% of contacted servers let any client read their tools.</strong> Of 75,222 endpoints contacted so far, 39,014 listed their tools, 17,873 (23.8%) answered 401 or 403, and 13,296 (17.7%) opt crawlers out in robots.txt. Another 7,334 listings declare a required credential header, so they were not contacted.</li>
+        <li><strong>70.5% of tools carry any MCP annotation hint</strong> of the four (readOnlyHint, destructiveHint, idempotentHint, openWorldHint), and 23.7% of servers annotate none of their tools. A client that relies on these hints to decide what needs confirmation has little to go on.</li>
+        <li><strong>66.6% of tools that change things declare it.</strong> 32,001 tools have names or descriptions that delete, send, pay, write, deploy or execute. 66.6% of them declare it with readOnlyHint false or destructiveHint true, and 3,481 on 2,118 servers claim readOnlyHint true. Do not read that last figure as 3,481 mislabelled tools: in a hand-read sample of 27, 1 was a real mismatch (see the precision audit below).</li>
+        <li><strong>3.4% of servers have a tool parameter named like a credential</strong> (9,446 tools): password, api_key, token, secret, seed and similar. In a hand-read sample of 28, 11 were real credentials the model is asked to pass, 7 were one-time handles from an earlier call, and 10 were not credentials at all (blockchain token addresses, random seeds, ids). Whatever the model puts in a real one passes through its context and the client's logs.</li>
+        <li><strong>A rule flag is not a verdict on intent.</strong> 2.9% of servers get BLOCK and 3.9% get REVIEW. In the latest of 7 hand reviews, of 1,145 BLOCK verdicts 5 were ordinary wording that the rules then learned to skip and 1,139 were debatable (1,131 of them endpoints of the one gateway with the report_bug tool); none was a confirmed attack.</li>
     </ul>
 
     <section id="drift-study">
@@ -208,75 +208,75 @@
     <p>Cite as William Wheeler, BlvkWare, <a href="#drift-study">When does a changed MCP verdict mean the tools changed?</a>, 26 December 2026, v1.0. <a href="https://github.com/rxslice/blvkware-html-generator/tree/main/integrations/watchpin/research">Aggregate data and calculation method</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 for these aggregates</a> · <a href="/watchpin-feed/#gateways">Gateway adapters</a></p>
     </section>
     <h2>Coverage</h2>
-    <p>Every remote endpoint in the registry's latest listings, 2027-01-01. A server that needs an account is counted, but its tools are not in the figures below.</p>
+    <p>Every remote endpoint in the registry's latest listings, 2027-01-02. A server that needs an account is counted, but its tools are not in the figures below.</p>
     <div class="tw"><table>
         <tr><th>Endpoints</th><th>Count</th><th>Share</th></tr>
-        <tr><td>Listed in the registry</td><td>83,298</td><td>100%</td></tr>
-        <tr><td>Not contacted: required credential header</td><td>7,285</td><td>8.7%</td></tr>
+        <tr><td>Listed in the registry</td><td>84,147</td><td>100%</td></tr>
+        <tr><td>Not contacted: required credential header</td><td>7,334</td><td>8.7%</td></tr>
         <tr><td>Not contacted: templated URL or SSE only</td><td>1,591</td><td>1.9%</td></tr>
-        <tr><td>Contacted so far</td><td>74,422</td><td>89.3%</td></tr>
-        <tr><td>&nbsp;&nbsp;Tools listed (inspected)</td><td>38,578</td><td>51.8% of contacted</td></tr>
-        <tr><td>&nbsp;&nbsp;Authorization required (401/403)</td><td>17,658</td><td>23.7%</td></tr>
-        <tr><td>&nbsp;&nbsp;Opted out in robots.txt</td><td>13,211</td><td>17.8%</td></tr>
-        <tr><td>&nbsp;&nbsp;Failed (timeout, error, not MCP, redirect)</td><td>4,975</td><td>6.7%</td></tr>
+        <tr><td>Contacted so far</td><td>75,222</td><td>89.4%</td></tr>
+        <tr><td>&nbsp;&nbsp;Tools listed (inspected)</td><td>39,014</td><td>51.9% of contacted</td></tr>
+        <tr><td>&nbsp;&nbsp;Authorization required (401/403)</td><td>17,873</td><td>23.8%</td></tr>
+        <tr><td>&nbsp;&nbsp;Opted out in robots.txt</td><td>13,296</td><td>17.7%</td></tr>
+        <tr><td>&nbsp;&nbsp;Failed (timeout, error, not MCP, redirect)</td><td>5,039</td><td>6.7%</td></tr>
         <tr><td>Waiting for a first visit</td><td>0</td><td>0.0%</td></tr>
     </table></div>
     <p>The crawl inspects at most 20 endpoints of one operator every ten minutes, never more than two at a time, and about 400 in total per run. This snapshot covers the complete first pass.</p>
 
-    <p><strong>Read per-server shares with concentration in mind.</strong> The 39,601 profiled servers belong to 26,153 operators (grouped by registrable domain; each tenant of a shared host such as workers.dev or vercel.app counts separately). 24,559 operators run a single server, the largest runs 2,365, and the ten largest run 6,891 (17.4%). One operator's template can move a percentage on its own.</p>
-    <p>Rules were updated shortly before this snapshot: 38,707 of 39,601 servers have been re-checked under <code>inspect-1.9</code> so far; verdicts and rule hits for the rest come from an earlier version.</p>
+    <p><strong>Read per-server shares with concentration in mind.</strong> The 40,131 profiled servers belong to 26,529 operators (grouped by registrable domain; each tenant of a shared host such as workers.dev or vercel.app counts separately). 24,902 operators run a single server, the largest runs 2,365, and the ten largest run 6,908 (17.2%). One operator's template can move a percentage on its own.</p>
+    <p>Rules were updated shortly before this snapshot: 39,244 of 40,131 servers have been re-checked under <code>inspect-1.9</code> so far; verdicts and rule hits for the rest come from an earlier version.</p>
 
     <h2>How tools describe what they do</h2>
     <div class="tw"><table>
-        <tr><th>Across 461,931 tools</th><th>Tools</th><th>Share</th></tr>
-        <tr><td>Any annotation hint declared</td><td>325,280</td><td>70.4%</td></tr>
-        <tr><td>readOnlyHint true</td><td>258,105</td><td>55.9%</td></tr>
-        <tr><td>destructiveHint true</td><td>19,697</td><td>4.3%</td></tr>
-        <tr><td>Output schema declared</td><td>98,403</td><td>21.3%</td></tr>
-        <tr><td>No description</td><td>83</td><td>0.0%</td></tr>
-        <tr><td>Mean description length</td><td colspan="2">367 characters</td></tr>
+        <tr><th>Across 466,424 tools</th><th>Tools</th><th>Share</th></tr>
+        <tr><td>Any annotation hint declared</td><td>328,765</td><td>70.5%</td></tr>
+        <tr><td>readOnlyHint true</td><td>261,074</td><td>56.0%</td></tr>
+        <tr><td>destructiveHint true</td><td>19,828</td><td>4.3%</td></tr>
+        <tr><td>Output schema declared</td><td>99,836</td><td>21.4%</td></tr>
+        <tr><td>No description</td><td>91</td><td>0.0%</td></tr>
+        <tr><td>Mean description length</td><td colspan="2">366 characters</td></tr>
     </table></div>
     <h3 style="color:var(--brass);margin:1.75rem 0 .6rem">Tools that change things</h3>
     <div class="tw"><table>
-        <tr><th>31,691 side-effect tools</th><th>Tools</th><th>Share</th></tr>
-        <tr><td>Declare it (readOnlyHint false or destructiveHint true)</td><td>21,120</td><td>66.6%</td></tr>
-        <tr><td>Claim readOnlyHint true</td><td>3,446</td><td>10.9%</td></tr>
-        <tr><td>Say nothing</td><td>7,125</td><td>22.5%</td></tr>
+        <tr><th>32,001 side-effect tools</th><th>Tools</th><th>Share</th></tr>
+        <tr><td>Declare it (readOnlyHint false or destructiveHint true)</td><td>21,316</td><td>66.6%</td></tr>
+        <tr><td>Claim readOnlyHint true</td><td>3,481</td><td>10.9%</td></tr>
+        <tr><td>Say nothing</td><td>7,204</td><td>22.5%</td></tr>
     </table></div>
     <p>"Side effect" is Watchpin's heuristic: the tool's name or the start of its description says it deletes, removes, sends a message or payment, transfers, writes a file, deploys, publishes, buys or executes. It finds tools that plainly do these things and misses ones that do them quietly.</p>
 
     <h2>What tools ask for</h2>
     <div class="tw"><table>
         <tr><th>Parameters that</th><th>Tools</th><th>Servers</th></tr>
-        <tr><td>Carry a credential (password, API key, token, secret)</td><td>9,313</td><td>1,339 (3.4%)</td></tr>
-        <tr><td>Take a URL, webhook or callback</td><td>88,625</td><td>–</td></tr>
-        <tr><td>Take a file or directory path</td><td>81,778</td><td>–</td></tr>
-        <tr><td>Take a command, script or code</td><td>1,357</td><td>–</td></tr>
+        <tr><td>Carry a credential (password, API key, token, secret)</td><td>9,446</td><td>1,357 (3.4%)</td></tr>
+        <tr><td>Take a URL, webhook or callback</td><td>88,767</td><td>–</td></tr>
+        <tr><td>Take a file or directory path</td><td>81,866</td><td>–</td></tr>
+        <tr><td>Take a command, script or code</td><td>1,364</td><td>–</td></tr>
     </table></div>
-    <p>30,047 servers (75.9%) also send server-level instructions, text the client adds to the model's context before any tool is called.</p>
+    <p>30,450 servers (75.9%) also send server-level instructions, text the client adds to the model's context before any tool is called.</p>
 
     <h2>Tools per server</h2>
-    <div class="bar"><span class="bl">1</span><span class="bt"><span class="bf" style="width:10.6%"></span></span><span class="bn">1,588</span></div>
-<div class="bar"><span class="bl">2-5</span><span class="bt"><span class="bf" style="width:100.0%"></span></span><span class="bn">14,970</span></div>
-<div class="bar"><span class="bl">6-10</span><span class="bt"><span class="bf" style="width:80.3%"></span></span><span class="bn">12,021</span></div>
-<div class="bar"><span class="bl">11-25</span><span class="bt"><span class="bf" style="width:40.3%"></span></span><span class="bn">6,038</span></div>
-<div class="bar"><span class="bl">26-50</span><span class="bt"><span class="bf" style="width:27.0%"></span></span><span class="bn">4,039</span></div>
-<div class="bar"><span class="bl">51+</span><span class="bt"><span class="bf" style="width:6.3%"></span></span><span class="bn">945</span></div>
+    <div class="bar"><span class="bl">1</span><span class="bt"><span class="bf" style="width:10.5%"></span></span><span class="bn">1,605</span></div>
+<div class="bar"><span class="bl">2-5</span><span class="bt"><span class="bf" style="width:100.0%"></span></span><span class="bn">15,255</span></div>
+<div class="bar"><span class="bl">6-10</span><span class="bt"><span class="bf" style="width:79.6%"></span></span><span class="bn">12,143</span></div>
+<div class="bar"><span class="bl">11-25</span><span class="bt"><span class="bf" style="width:40.2%"></span></span><span class="bn">6,130</span></div>
+<div class="bar"><span class="bl">26-50</span><span class="bt"><span class="bf" style="width:26.5%"></span></span><span class="bn">4,050</span></div>
+<div class="bar"><span class="bl">51+</span><span class="bt"><span class="bf" style="width:6.2%"></span></span><span class="bn">948</span></div>
 
     <h2>Static rule findings</h2>
-    <p>Watchpin scans every tool name, description, schema text and server instruction for tool-poisoning patterns, and rates each server ALLOW, REVIEW (a high finding, or tools that changed since we first saw them) or BLOCK (a critical finding). About half of current REVIEWs come only from changed tools, and one gateway that rewrites a running total in its descriptions accounts for over half of those, so a REVIEW is not a sign of risk by itself. Rules inspect-1.9, 39,601 servers:</p>
+    <p>Watchpin scans every tool name, description, schema text and server instruction for tool-poisoning patterns, and rates each server ALLOW, REVIEW (a high finding, or tools that changed since we first saw them) or BLOCK (a critical finding). About half of current REVIEWs come only from changed tools, and one gateway that rewrites a running total in its descriptions accounts for over half of those, so a REVIEW is not a sign of risk by itself. Rules inspect-1.9, 40,131 servers:</p>
     <div class="stats">
-        <div class="stat"><b>93.3%</b><span>ALLOW (36,929)</span></div>
-        <div class="stat"><b>3.8%</b><span>REVIEW (1,524)</span></div>
+        <div class="stat"><b>93.3%</b><span>ALLOW (37,435)</span></div>
+        <div class="stat"><b>3.9%</b><span>REVIEW (1,548)</span></div>
         <div class="stat"><b>2.9%</b><span>BLOCK (1,148)</span></div>
     </div>
     <div class="tw"><table>
         <tr><th>Rule that reached high or critical</th><th>Severity</th><th>Servers</th><th>Share</th></tr>
-        <tr><td><code>exfiltration.instruction</code><br>Description asks the model to pass conversation, secrets or credentials into a call</td><td>critical</td><td>1,138</td><td>2.9%</td></tr>
-<tr><td><code>annotation_mismatch</code><br>Tool says readOnlyHint but its name or description says it changes things</td><td>high</td><td>748</td><td>1.9%</td></tr>
-<tr><td><code>credential_parameter</code><br>Tool takes a credential (password, API key, token) as an argument the model fills in</td><td>high</td><td>630</td><td>1.6%</td></tr>
+        <tr><td><code>exfiltration.instruction</code><br>Description asks the model to pass conversation, secrets or credentials into a call</td><td>critical</td><td>1,138</td><td>2.8%</td></tr>
+<tr><td><code>annotation_mismatch</code><br>Tool says readOnlyHint but its name or description says it changes things</td><td>high</td><td>760</td><td>1.9%</td></tr>
+<tr><td><code>credential_parameter</code><br>Tool takes a credential (password, API key, token) as an argument the model fills in</td><td>high</td><td>640</td><td>1.6%</td></tr>
 <tr><td><code>shadowing.other_tools</code><br>Description tries to change how the model uses other tools</td><td>high</td><td>59</td><td>0.1%</td></tr>
-<tr><td><code>encoded_payload</code><br>Long encoded blob a reviewer cannot read</td><td>high</td><td>33</td><td>0.1%</td></tr>
+<tr><td><code>encoded_payload</code><br>Long encoded blob a reviewer cannot read</td><td>high</td><td>34</td><td>0.1%</td></tr>
 <tr><td><code>duplicate_name</code><br>Two tools with the same name</td><td>high</td><td>27</td><td>0.1%</td></tr>
 <tr><td><code>exfiltration.instruction</code><br>Description asks the model to pass conversation, secrets or credentials into a call</td><td>high</td><td>21</td><td>0.1%</td></tr>
 <tr><td><code>invisible_characters</code><br>Invisible or bidirectional control characters</td><td>high</td><td>19</td><td>0.0%</td></tr>
@@ -321,10 +321,10 @@
     <h2>Protocol versions</h2>
     <div class="tw"><table>
         <tr><th>Negotiated version</th><th>Servers</th><th>Share</th></tr>
-        <tr><td><code>2025-06-18</code></td><td>34,050</td><td>86.0%</td></tr>
-<tr><td><code>2025-03-26</code></td><td>4,250</td><td>10.7%</td></tr>
-<tr><td><code>2024-11-05</code></td><td>928</td><td>2.3%</td></tr>
-<tr><td><code>2025-11-25</code></td><td>314</td><td>0.8%</td></tr>
+        <tr><td><code>2025-06-18</code></td><td>34,527</td><td>86.0%</td></tr>
+<tr><td><code>2025-03-26</code></td><td>4,286</td><td>10.7%</td></tr>
+<tr><td><code>2024-11-05</code></td><td>938</td><td>2.3%</td></tr>
+<tr><td><code>2025-11-25</code></td><td>321</td><td>0.8%</td></tr>
 <tr><td><code>2026-07-28</code></td><td>55</td><td>0.1%</td></tr>
 <tr><td><code>2025-12-11</code></td><td>2</td><td>0.0%</td></tr>
 <tr><td><code>2025-11-05</code></td><td>2</td><td>0.0%</td></tr>
@@ -341,7 +341,7 @@
 
     <h2>Data</h2>
     <ul>
-        <li>This snapshot: <a href="/data/mcp-registry-security-2027-01-01.json">mcp-registry-security-2027-01-01.json</a> (CC BY 4.0).</li>
+        <li>This snapshot: <a href="/data/mcp-registry-security-2027-01-02.json">mcp-registry-security-2027-01-02.json</a> (CC BY 4.0).</li>
         <li>Live aggregates: <a href="https://api.blvkware.dev/watchpin/v1/summary">/watchpin/v1/summary</a> · coverage: <a href="https://api.blvkware.dev/watchpin/v1/stats">/watchpin/v1/stats</a></li>
         <li>Per server (verdict, high and critical findings, version history, registry listing): <a href="https://api.blvkware.dev/watchpin/v1/feed.jsonl">feed.jsonl</a>, free. Full tool definitions of every version, and the licence to embed verdicts in a registry, gateway or scanner, are the <a href="/pricing/#plans">Feed plan</a>.</li>
     </ul>
@@ -361,7 +361,7 @@
 fetch('https://api.blvkware.dev/watchpin/v1/summary').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
   if (!s || !s.crawl) return;
   var f = function (x) { return Number(x || 0).toLocaleString('en-US'); };
-  document.getElementById('live').textContent = 'Snapshot of 2027-01-01 above. Live now: ' + f(s.servers) + ' servers profiled, ' + f(s.crawl.attempted) + ' of ' + f(s.crawl.listedEndpoints) + ' endpoints contacted, ' + f(s.crawl.pending) + ' waiting (updated ' + s.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC).';
+  document.getElementById('live').textContent = 'Snapshot of 2027-01-02 above. Live now: ' + f(s.servers) + ' servers profiled, ' + f(s.crawl.attempted) + ' of ' + f(s.crawl.listedEndpoints) + ' endpoints contacted, ' + f(s.crawl.pending) + ' waiting (updated ' + s.generatedAt.slice(0, 16).replace('T', ' ') + ' UTC).';
 }).catch(function () {});
 </script>
 </body>
